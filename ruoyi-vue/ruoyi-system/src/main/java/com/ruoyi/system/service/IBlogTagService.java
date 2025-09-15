@@ -1,17 +1,16 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
-import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.system.domain.BlogTag;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.common.core.service.BaseService;
 
 /**
  * 博客标签Service接口
  * 
- * @author ruoyi
- * @date 2025-06-01
+ * @author nevell
+ * @date 2025-09-08
  */
-public interface IBlogTagService extends IService<BlogTag>
+public interface IBlogTagService extends BaseService<BlogTag>
 {
     /**
      * 查询博客标签列表
@@ -22,18 +21,17 @@ public interface IBlogTagService extends IService<BlogTag>
     public List<BlogTag> selectBlogTagList(BlogTag blogTag);
 
     /**
-     * 导出博客标签列表
+     * 查询所有标签列表
      * 
-     * @param blogTag 博客标签
-     * @return 数组
+     * @return 标签列表
      */
-    public AjaxResult exportBlogTag(BlogTag blogTag);
+    public List<BlogTag> selectAllTagList();
 
     /**
-     * 获取博客标签详细信息
+     * 通过ID查询单条数据
      * 
-     * @param tagId 博客标签ID
-     * @return 博客标签
+     * @param tagId 标签ID
+     * @return 实例对象
      */
     public BlogTag selectBlogTagById(Long tagId);
 
@@ -54,33 +52,34 @@ public interface IBlogTagService extends IService<BlogTag>
     public int updateBlogTag(BlogTag blogTag);
 
     /**
-     * 批量删除博客标签
+     * 通过主键删除数据
      * 
-     * @param tagIds 需要删除的博客标签ID
-     * @return 结果
-     */
-    public int deleteBlogTagByIds(Long[] tagIds);
-
-    /**
-     * 删除博客标签信息
-     * 
-     * @param tagId 博客标签ID
-     * @return 结果
+     * @param tagId 标签ID
+     * @return 影响行数
      */
     public int deleteBlogTagById(Long tagId);
 
     /**
-     * 获取所有标签列表（用于文章编辑时选择）
+     * 批量删除博客标签
      * 
-     * @return 标签列表
+     * @param tagIds 需要删除的数据ID
+     * @return 影响行数
      */
-    public List<BlogTag> getAllTagList();
+    public int deleteBlogTagByIds(Long[] tagIds);
 
     /**
-     * 验证标签名称是否唯一
+     * 校验标签名称是否唯一
      * 
      * @param blogTag 标签信息
      * @return 结果
      */
-    public String checkTagNameUnique(BlogTag blogTag);
+    public boolean checkTagNameUnique(BlogTag blogTag);
+    
+    /**
+     * 检查标签是否已被文章使用
+     * 
+     * @param tagId 标签ID
+     * @return 结果
+     */
+    public boolean checkTagExistArticle(Long tagId);
 }
