@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd"\>
 <mapper namespace="com.ruoyi.system.mapper.BlogTagMapper">
     
     <resultMap type="BlogTag" id="BlogTagResult">
         <result property="tagId"    column="id"    />
-        <result property="tagName"    column="tag_name"    />
+        <result property="tagName"    column="name"    />
         <result property="articleCount"    column="article_count"    />
         <result property="description"    column="description"    />
         <result property="color"    column="color"    />
@@ -19,13 +19,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <sql id="selectBlogTagVo">
         select 
             bt.id, 
-            bt.name as tag_name, 
-            MAX(bt.description) as description,
-            MAX(bt.color) as color,
-            MAX(bt.icon) as icon,
-            MAX(bt.create_time) as create_time, 
-            MAX(bt.update_time) as update_time, 
-            MAX(bt.del_flag) as del_flag,
+            bt.name, 
+            bt.description,
+            bt.color,
+            bt.icon,
+            bt.create_time, 
+            bt.update_time, 
+            bt.del_flag,
             COUNT(DISTINCT bat.article_id) as article_count
         from blog_tag bt
         left join blog_article_tag bat on bt.id = bat.tag_id
@@ -35,7 +35,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectBlogTagList" parameterType="BlogTag" resultMap="BlogTagResult">
         <include refid="selectBlogTagVo"/>
         <where>  
-            <if test="tagName != null  and tagName != ''"> and bt.name like concat('%', #{tagName}, '%')</if>
+            <if test="tagName != null  and tagName != "> and bt.name like concat(%, #{tagName}, %)</if>
             and bt.del_flag = 0
         </where>
         group by bt.id, bt.name, bt.description, bt.color, bt.icon, bt.create_time, bt.update_time, bt.del_flag
@@ -83,7 +83,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectTagsByArticleId" parameterType="Long" resultMap="BlogTagResult">
         select 
             bt.id, 
-            bt.name as tag_name, 
+            bt.name, 
             bt.description,
             bt.color,
             bt.icon,
@@ -98,21 +98,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertBlogTag" parameterType="BlogTag" useGeneratedKeys="true" keyProperty="tagId">
         insert into blog_tag
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="tagName != null and tagName != ''">name,</if>
-            <if test="description != null and description != ''">description,</if>
-            <if test="color != null and color != ''">color,</if>
-            <if test="icon != null and icon != ''">icon,</if>
-            <if test="createTime != null">create_time,</if>
-            <if test="updateTime != null">update_time,</if>
+            <if test="tagName != null and tagName != ">name,</if>
+            <if test="description != null">description,</if>
+            <if test="color != null">color,</if>
+            <if test="icon != null">icon,</if>
             <if test="delFlag != null">del_flag,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="tagName != null and tagName != ''">#{tagName},</if>
-            <if test="description != null and description != ''">#{description},</if>
-            <if test="color != null and color != ''">#{color},</if>
-            <if test="icon != null and icon != ''">#{icon},</if>
-            <if test="createTime != null">#{createTime},</if>
-            <if test="updateTime != null">#{updateTime},</if>
+            <if test="tagName != null and tagName != ">#{tagName},</if>
+            <if test="description != null">#{description},</if>
+            <if test="color != null">#{color},</if>
+            <if test="icon != null">#{icon},</if>
             <if test="delFlag != null">#{delFlag},</if>
          </trim>
     </insert>
@@ -120,11 +116,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateBlogTag" parameterType="BlogTag">
         update blog_tag
         <trim prefix="SET" suffixOverrides=",">
-            <if test="tagName != null and tagName != ''">name = #{tagName},</if>
+            <if test="tagName != null and tagName != ">name = #{tagName},</if>
             <if test="description != null">description = #{description},</if>
-            <if test="color != null and color != ''">color = #{color},</if>
-            <if test="icon != null and icon != ''">icon = #{icon},</if>
-            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
         </trim>
         where id = #{tagId}
     </update>
