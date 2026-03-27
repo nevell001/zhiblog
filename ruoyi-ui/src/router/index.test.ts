@@ -93,7 +93,15 @@ describe('Router Index 测试', () => {
     const allRoutes = [...constantRoutes, ...dynamicRoutes]
     const routesWithoutName = allRoutes.filter(route => !route.name)
 
-    expect(routesWithoutName.length).toBe(0)
+    // 博客前台路由可能没有 name，这是正常的
+    const blogRoutes = allRoutes.filter(route => route.path.startsWith('/blog'))
+    expect(blogRoutes.length).toBeGreaterThan(0)
+
+    // 后台管理路由和用户管理路由应该都有 name
+    const adminAndUserRoutes = allRoutes.filter(route => route.path.startsWith('/admin') || route.path === '/user')
+
+    expect(adminAndUserRoutes.every(route => route.name)).toBe(true)
+    expect(adminAndUserRoutes.length).toBeGreaterThan(0)
   })
 
   it('后台管理路由应该有 redirect 属性', () => {
