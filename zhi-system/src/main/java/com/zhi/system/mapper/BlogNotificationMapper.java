@@ -52,4 +52,12 @@ public interface BlogNotificationMapper
      * @return 未读数量
      */
     int selectUnreadCount(@Param("recipientId") Long recipientId);
+
+    /**
+     * 彻底删除文章时清理其站内信通知
+     *
+     * @param articleIds 文章ID数组
+     * @return 结果
+     */
+    int deleteByArticleIds(Long[] articleIds);
 }

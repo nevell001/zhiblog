@@ -23,6 +23,8 @@
 --   - 插入行取 show_in_nav='1'：升级前导航固定带「关于」入口，迁移后保持入口的
 --     既有行为（00 脚本的演示行默认 '0'，那是新装的选择，与此无关）；
 --   - 旧值缺失或为空白时不插入任何行（可重跑 00 脚本获取演示内容）；
+--   - 只要存在未逻辑删除的 about 页，就删除已退役的 blog_setting.about_content
+--     （页面已是唯一数据源，即使站长改写过内容也不影响）；没有可用 about 页时保留旧值；
 --   - 可重复执行：第二次跑 0 行受影响。
 --
 -- 执行前先备份：
@@ -36,6 +38,8 @@
 -- ---------------------------------------------------------------------------
 -- 0. 自检（只读）：旧设置内容预览 + 目标行是否已存在
 -- ---------------------------------------------------------------------------
+SET NAMES utf8mb4;
+
 SELECT config_key, LEFT(config_value, 80) AS 旧内容预览, CHAR_LENGTH(config_value) AS 长度
   FROM blog_setting WHERE config_key = 'about_content';
 
@@ -54,6 +58,15 @@ SELECT '关于', 'about', '', @legacy_about, '1', '1', 0, 'admin', NOW(), NOW()
  WHERE @about_page_exists = 0
    AND @legacy_about IS NOT NULL
    AND TRIM(@legacy_about) <> '';
+
+-- 只要存在未逻辑删除的 about 页，就清掉已退役的 about_content：它已不再被任何页面读取，
+-- 但媒体库引用检查仍会扫描 blog_setting，留着会让旧正文里引用过的图片永远无法删除。
+-- 即使站长已经改写过 about 页（内容不再等于旧值），页面本身就是唯一数据源，旧设置也应清掉；
+-- 只有在没有可用 about 页（未迁移成功/page 已删除）时才保留旧值，避免丢数据。
+SET @about_ready := (SELECT COUNT(*) FROM blog_page WHERE slug = 'about' AND del_flag = '0');
+DELETE FROM blog_setting
+ WHERE config_key = 'about_content'
+   AND @about_ready > 0;
 
 -- ---------------------------------------------------------------------------
 -- 2. 复核：关于页行应存在，内容长度与自检里的旧内容一致

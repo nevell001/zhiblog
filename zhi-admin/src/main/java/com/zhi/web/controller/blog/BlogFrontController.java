@@ -199,6 +199,8 @@ public class BlogFrontController extends BaseController
 
         BlogComment commentQuery = new BlogComment();
         commentQuery.setStatus("1"); // 只统计已通过审核的评论
+        // 回收站/草稿文章不对外展示，其评论也不应计入公开统计
+        commentQuery.getParams().put("visibleArticleOnly", Boolean.TRUE);
         long commentCount = blogCommentService.selectBlogCommentCount(commentQuery);
 
         long categoryCount = blogCategoryService.selectBlogCategoryCount(new BlogCategory());
@@ -305,27 +307,6 @@ public class BlogFrontController extends BaseController
     {
         logger.info("请求文章详情，ID: {}", id);
 
-        // 检查浏览统计开关，决定是否增加浏览量
-        try {
-            String viewCountEnabled = blogSettingService.selectSettingValueByKey("view_count_enabled");
-
-            // 如果浏览统计开关为 true 或 "true"，或者未设置（默认启用），则增加浏览量
-            boolean shouldCount = BlogSwitchUtils.isOn(viewCountEnabled);
-
-            if (shouldCount) {
-                String viewerKey = buildViewerKey(request);
-                blogArticleService.addViewCount(id, viewerKey);
-                // 文章访问同样写入 blog_visit_log 明细，否则管理端文章 PV/UV 明细永远为空
-                blogVisitLogService.recordVisit("article", id, "/blog/article/" + id, viewerKey, request);
-                logger.info("文章浏览量已增加，ID: {}", id);
-            } else {
-                logger.info("浏览统计已禁用，跳过增加浏览量，ID: {}", id);
-            }
-        } catch (Exception e) {
-            logger.error("浏览量统计失败，ID: {}, 错误: {}", id, e.getMessage());
-            // 即使增加浏览量失败，也继续返回文章详情
-        }
-
         BlogArticle blogArticle = blogArticleService.selectBlogArticleById(id);
         if (blogArticle == null) {
             logger.warn("文章不存在，ID: {}", id);
@@ -365,6 +346,28 @@ public class BlogFrontController extends BaseController
         }
 
         logger.info("文章状态检查通过，ID: {}", id);
+
+        // 只有确认文章存在、已发布且未删除后才累计浏览量/写访问明细，
+        // 避免扫描不存在的 ID 或访问草稿/回收站文章污染 Redis 与 blog_visit_log。
+        try {
+            String viewCountEnabled = blogSettingService.selectSettingValueByKey("view_count_enabled");
+
+            // 如果浏览统计开关为 true 或 "true"，或者未设置（默认启用），则增加浏览量
+            boolean shouldCount = BlogSwitchUtils.isOn(viewCountEnabled);
+
+            if (shouldCount) {
+                String viewerKey = buildViewerKey(request);
+                blogArticleService.addViewCount(id, viewerKey);
+                // 文章访问同样写入 blog_visit_log 明细，否则管理端文章 PV/UV 明细永远为空
+                blogVisitLogService.recordVisit("article", id, "/blog/article/" + id, viewerKey, request);
+                logger.info("文章浏览量已增加，ID: {}", id);
+            } else {
+                logger.info("浏览统计已禁用，跳过增加浏览量，ID: {}", id);
+            }
+        } catch (Exception e) {
+            logger.error("浏览量统计失败，ID: {}, 错误: {}", id, e.getMessage());
+            // 即使增加浏览量失败，也继续返回文章详情
+        }
         
         // 确保所有必要字段都有默认值，防止前端显示问题
         if (blogArticle.getViewCount() == null) blogArticle.setViewCount(0L);
@@ -571,6 +574,14 @@ public class BlogFrontController extends BaseController
     @PostMapping("/article/view/{id}")
     public AjaxResult addArticleView(@PathVariable("id") Long id, HttpServletRequest request)
     {
+        BlogArticle article = blogArticleService.selectBlogArticleById(id);
+        if (article == null
+            || !Long.valueOf(1L).equals(article.getStatus())
+            || !Long.valueOf(0L).equals(article.getDelFlag()))
+        {
+            return error("文章不存在或未发布");
+        }
+
         // 检查浏览统计开关
         String viewCountEnabled = blogSettingService.selectSettingValueByKey("view_count_enabled");
 
@@ -609,6 +620,21 @@ public class BlogFrontController extends BaseController
     public TableDataInfo getArticleComments(@PathVariable("articleId") Long articleId,
                                             @RequestParam(value = "sort", required = false, defaultValue = "newest") String sort)
     {
+        // 文章不存在/未发布/回收站中时，不应继续暴露其历史评论；彻底删除后残留的评论
+        // 也由此兜底，避免只靠文章详情页 404。
+        BlogArticle article = blogArticleService.selectBlogArticleById(articleId);
+        if (article == null
+            || !Long.valueOf(1L).equals(article.getStatus())
+            || !Long.valueOf(0L).equals(article.getDelFlag()))
+        {
+            TableDataInfo empty = new TableDataInfo();
+            empty.setCode(200);
+            empty.setMsg("文章不存在或未发布");
+            empty.setRows(java.util.Collections.emptyList());
+            empty.setTotal(0);
+            return empty;
+        }
+
         String normalizedSort = "oldest".equals(sort) ? "oldest" : "newest";
 
         BlogComment topQuery = new BlogComment();
@@ -728,21 +754,27 @@ public class BlogFrontController extends BaseController
             return error("评论功能已关闭");
         }
 
-        // 先按登录账号补全 userId 与昵称，再校验：登录态的评论表单不采集昵称，
-        // 校验放在补全之前会把登录用户的评论一律拒成"昵称不能为空"
+        // 身份/时间只信服务端：匿名请求一律清空 userId，登录态强制覆盖为当前账号，
+        // 避免请求体伪造他人身份；createTime/createBy 也不允许客户端控制。
+        Long authenticatedUserId = null;
+        String authenticatedNickname = null;
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof LoginUser loginUser) {
-                if (blogComment.getUserId() == null) {
-                    blogComment.setUserId(loginUser.getUserId());
-                }
-                if (blogComment.getNickname() == null || blogComment.getNickname().isEmpty()) {
-                    blogComment.setNickname(loginUser.getUser().getNickName());
-                }
+                authenticatedUserId = loginUser.getUserId();
+                authenticatedNickname = loginUser.getUser().getNickName();
             }
         } catch (Exception ignored) {
             // 匿名用户，无需填充
         }
+        blogComment.setUserId(authenticatedUserId);
+        if (authenticatedUserId != null && authenticatedNickname != null && !authenticatedNickname.isEmpty()) {
+            blogComment.setNickname(authenticatedNickname);
+        }
+        blogComment.setCreateBy(null);
+        blogComment.setUpdateBy(null);
+        blogComment.setCreateTime(new java.util.Date());
+        blogComment.setUpdateTime(null);
 
         // 服务端校验，防止绕过前端限制
         String nickname = blogComment.getNickname();
@@ -750,6 +782,13 @@ public class BlogFrontController extends BaseController
         if (blogComment.getArticleId() == null)
         {
             return error("文章ID不能为空");
+        }
+        BlogArticle targetArticle = blogArticleService.selectBlogArticleById(blogComment.getArticleId());
+        if (targetArticle == null
+            || !Long.valueOf(1L).equals(targetArticle.getStatus())
+            || !Long.valueOf(0L).equals(targetArticle.getDelFlag()))
+        {
+            return error("文章不存在或未发布");
         }
         if (nickname == null || nickname.trim().isEmpty())
         {
@@ -919,6 +958,9 @@ public class BlogFrontController extends BaseController
         if (!"0".equals(categoryDelFlag)) {
             return error("分类不存在或已删除");
         }
+        if (category.getStatus() != null && !Integer.valueOf(1).equals(category.getStatus())) {
+            return error("分类不存在或已停用");
+        }
         return success(category);
     }
 
@@ -974,14 +1016,21 @@ public class BlogFrontController extends BaseController
      */
     @Anonymous
     @GetMapping(value = "/rss", produces = "application/xml;charset=UTF-8")
-    public void getRssFeed(HttpServletResponse response) throws IOException {
+    public void getRssFeed(HttpServletResponse response, HttpServletRequest request) throws IOException {
         response.setContentType("application/xml;charset=UTF-8");
         PrintWriter out = response.getWriter();
 
-        // 从配置中读取博客URL，如果配置不存在则使用默认值
+        // 从配置中读取博客URL；未配置时按当前请求推导，不再直接回落到 localhost
         String blogUrl = blogSettingService.selectSettingValueByKey("blog_url");
         if (blogUrl == null || blogUrl.trim().isEmpty()) {
+            blogUrl = resolveRssBaseUrl(request);
+        }
+        if (blogUrl == null || blogUrl.trim().isEmpty()) {
             blogUrl = "http://localhost:3000";
+        }
+        blogUrl = blogUrl.trim();
+        while (blogUrl.endsWith("/")) {
+            blogUrl = blogUrl.substring(0, blogUrl.length() - 1);
         }
 
         // 从配置中读取博客标题与描述，避免硬编码
@@ -1037,6 +1086,50 @@ public class BlogFrontController extends BaseController
         out.println("</channel>");
         out.println("</rss>");
         out.flush();
+    }
+
+    /**
+     * RSS 未配置 blog_url 时按请求推导站点地址；优先使用反向代理传入的
+     * X-Forwarded-Proto/Host，避免 nginx 后拿到内部端口或 http。
+     */
+    private String resolveRssBaseUrl(HttpServletRequest request)
+    {
+        if (request == null)
+        {
+            return null;
+        }
+        String scheme = request.getHeader("X-Forwarded-Proto");
+        if (scheme == null || scheme.trim().isEmpty())
+        {
+            scheme = request.getScheme();
+        }
+        if (scheme == null || scheme.trim().isEmpty())
+        {
+            scheme = "http";
+        }
+        scheme = scheme.split(",")[0].trim();
+
+        String host = request.getHeader("X-Forwarded-Host");
+        if (host == null || host.trim().isEmpty())
+        {
+            host = request.getHeader("Host");
+        }
+        if (host == null || host.trim().isEmpty())
+        {
+            host = request.getServerName();
+            int port = request.getServerPort();
+            boolean defaultPort = ("http".equalsIgnoreCase(scheme) && port == 80)
+                || ("https".equalsIgnoreCase(scheme) && port == 443) || port <= 0;
+            if (!defaultPort && host != null && !host.contains(":"))
+            {
+                host = host + ":" + port;
+            }
+        }
+        if (host == null || host.trim().isEmpty())
+        {
+            return null;
+        }
+        return scheme + "://" + host.trim();
     }
 
     /**

@@ -118,6 +118,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 
+    <delete id="deleteBlogVisitLogByTargetIds">
+        delete from blog_visit_log
+        where target_type = #{targetType}
+          and target_id in
+        <foreach collection="targetIds" item="targetId" open="(" separator="," close=")">
+            #{targetId}
+        </foreach>
+    </delete>
+
     <delete id="deleteBlogVisitLogBefore" parameterType="String">
         delete from blog_visit_log where visit_date &lt; #{date}
     </delete>

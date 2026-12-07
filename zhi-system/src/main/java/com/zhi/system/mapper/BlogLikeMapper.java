@@ -39,4 +39,10 @@ public interface BlogLikeMapper {
 
     /** 查询用户已点赞的评论ID集合 */
     public List<Long> selectLikedCommentIds(@Param("userId") Long userId, @Param("commentIds") List<Long> commentIds);
+
+    /** 彻底删除文章时清理该文章的全部点赞记录 */
+    public int deleteArticleLikesByArticleIds(@Param("articleIds") Long[] articleIds);
+
+    /** 彻底删除文章时清理其评论的点赞记录（需在删评论之前调用） */
+    public int deleteCommentLikesByArticleIds(@Param("articleIds") Long[] articleIds);
 }

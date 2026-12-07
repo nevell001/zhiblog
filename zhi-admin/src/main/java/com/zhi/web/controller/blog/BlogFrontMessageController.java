@@ -130,27 +130,32 @@ public class BlogFrontMessageController extends BaseController
             return error(DISABLED_TIP);
         }
 
-        // 先按登录账号补全 userId 与昵称，再校验：登录态的留言表单不采集昵称，
-        // 校验放在补全之前会把登录用户的留言一律拒成"昵称不能为空"
+        // 身份/时间只信服务端：匿名请求一律清空 userId，登录态强制覆盖为当前账号，
+        // 避免请求体伪造他人身份或用他人 userId 绕过留言冷却。
+        Long authenticatedUserId = null;
+        String authenticatedNickname = null;
         try
         {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof LoginUser loginUser)
             {
-                if (blogMessage.getUserId() == null)
-                {
-                    blogMessage.setUserId(loginUser.getUserId());
-                }
-                if (StringUtils.isEmpty(blogMessage.getNickname()))
-                {
-                    blogMessage.setNickname(loginUser.getUser().getNickName());
-                }
+                authenticatedUserId = loginUser.getUserId();
+                authenticatedNickname = loginUser.getUser().getNickName();
             }
         }
         catch (Exception ignored)
         {
             // 匿名用户，无需填充
         }
+        blogMessage.setUserId(authenticatedUserId);
+        if (authenticatedUserId != null && StringUtils.isNotEmpty(authenticatedNickname))
+        {
+            blogMessage.setNickname(authenticatedNickname);
+        }
+        blogMessage.setCreateBy(null);
+        blogMessage.setUpdateBy(null);
+        blogMessage.setCreateTime(new java.util.Date());
+        blogMessage.setUpdateTime(null);
 
         String nickname = blogMessage.getNickname();
         String content = blogMessage.getContent();

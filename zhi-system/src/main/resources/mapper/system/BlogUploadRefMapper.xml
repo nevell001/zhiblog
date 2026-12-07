@@ -16,34 +16,42 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
       - blog_setting：站点设置值（如博主头像）
       - blog_friend_link：友链 Logo
       - sys_user：用户头像
-      用 like 匹配而不是等值，兼容正文里以绝对 URL（http://host/profile/...）引用的写法；
-      已删除（del_flag）的行不算引用。
+      用 like 匹配而不是等值，兼容正文里以绝对 URL（http://host/profile/...）引用的写法。
+      注意：文章回收站的 del_flag='1' 仍算引用（30 天内可恢复，图片不能提前删掉）；
+      只有彻底删除（行已不存在）或标记为其它删除标志的行才不算。
+      URL 里的 %/_ 必须按普通字符匹配（文件名常带下划线），因此统一用 ! 转义后 ESCAPE '!'。
     -->
+    <sql id="escapedUrlLike">
+        concat('%',
+            replace(replace(replace(#{url}, '!', '!!'), '%', '!%'), '_', '!_'),
+            '%')
+    </sql>
+
     <select id="countFileReferences" parameterType="String" resultMap="BlogUploadReferenceResult">
         select 'article' as ref_type, count(*) as ref_count
           from blog_article
-         where del_flag = '0'
-           and (cover_url like concat('%', #{url}, '%')
-                or content like concat('%', #{url}, '%')
-                or content_md like concat('%', #{url}, '%'))
+         where del_flag in ('0', '1')
+           and (cover_url like <include refid="escapedUrlLike"/> escape '!'
+                or content like <include refid="escapedUrlLike"/> escape '!'
+                or content_md like <include refid="escapedUrlLike"/> escape '!')
         union all
         select 'page' as ref_type, count(*) as ref_count
           from blog_page
          where del_flag = 0
-           and content like concat('%', #{url}, '%')
+           and content like <include refid="escapedUrlLike"/> escape '!'
         union all
         select 'setting' as ref_type, count(*) as ref_count
           from blog_setting
-         where config_value like concat('%', #{url}, '%')
+         where config_value like <include refid="escapedUrlLike"/> escape '!'
         union all
         select 'friendLink' as ref_type, count(*) as ref_count
           from blog_friend_link
          where del_flag = 0
-           and logo like concat('%', #{url}, '%')
+           and logo like <include refid="escapedUrlLike"/> escape '!'
         union all
         select 'userAvatar' as ref_type, count(*) as ref_count
           from sys_user
          where del_flag = '0'
-           and avatar like concat('%', #{url}, '%')
+           and avatar like <include refid="escapedUrlLike"/> escape '!'
     </select>
 </mapper>

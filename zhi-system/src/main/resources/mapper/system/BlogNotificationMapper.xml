@@ -89,4 +89,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where is_read = 0 and recipient_id = #{recipientId}
     </select>
 
+    <delete id="deleteByArticleIds" parameterType="Long">
+        delete from blog_notification
+        where article_id in
+        <foreach collection="array" item="articleId" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+
 </mapper>

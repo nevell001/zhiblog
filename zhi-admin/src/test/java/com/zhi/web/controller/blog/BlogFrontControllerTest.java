@@ -28,7 +28,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -38,6 +41,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -73,6 +78,12 @@ class BlogFrontControllerTest
         ReflectionTestUtils.setField(controller, "blogSettingService", blogSettingService);
         ReflectionTestUtils.setField(controller, "blogTagService", blogTagService);
         ReflectionTestUtils.setField(controller, "blogVisitLogService", blogVisitLogService);
+
+        BlogArticle published = new BlogArticle();
+        published.setId(1L);
+        published.setStatus(1L);
+        published.setDelFlag(0L);
+        when(blogArticleService.selectBlogArticleById(1L)).thenReturn(published);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         objectMapper = new ObjectMapper();
@@ -123,6 +134,11 @@ class BlogFrontControllerTest
             .andExpect(jsonPath("$.data.viewCount").value(567))
             // 公开接口不得泄露注册用户数等后台信息
             .andExpect(jsonPath("$.data.userCount").doesNotExist());
+
+        ArgumentCaptor<BlogComment> commentCaptor = ArgumentCaptor.forClass(BlogComment.class);
+        verify(blogCommentService).selectBlogCommentCount(commentCaptor.capture());
+        assertEquals(Boolean.TRUE, commentCaptor.getValue().getParams().get("visibleArticleOnly"),
+                "公开评论统计只应包含可见文章");
     }
 
     @Test
@@ -173,6 +189,42 @@ class BlogFrontControllerTest
         perform(comment)
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.code").value(500));
+
+        verify(blogCommentService, never()).insertBlogComment(any(BlogComment.class));
+    }
+
+    @Test
+    void addCommentShouldIgnoreForgedUserIdAndCreateTime() throws Exception
+    {
+        BlogComment comment = validComment();
+        comment.setUserId(999L);
+        java.util.Date forged = new java.util.Date(4102444800000L); // 2100-01-01
+        comment.setCreateTime(forged);
+        when(blogCommentService.insertBlogComment(any(BlogComment.class))).thenReturn(1);
+
+        perform(comment)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<BlogComment> captor = ArgumentCaptor.forClass(BlogComment.class);
+        verify(blogCommentService).insertBlogComment(captor.capture());
+        assertNull(captor.getValue().getUserId(), "匿名评论不得保留请求体伪造的 userId");
+        assertTrue(captor.getValue().getCreateTime().before(forged), "评论时间必须由服务端生成");
+    }
+
+    @Test
+    void addCommentShouldRejectUnpublishedArticle() throws Exception
+    {
+        BlogArticle draft = new BlogArticle();
+        draft.setId(1L);
+        draft.setStatus(0L);
+        draft.setDelFlag(0L);
+        when(blogArticleService.selectBlogArticleById(1L)).thenReturn(draft);
+
+        perform(validComment())
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(500))
+            .andExpect(jsonPath("$.msg").value("文章不存在或未发布"));
 
         verify(blogCommentService, never()).insertBlogComment(any(BlogComment.class));
     }
@@ -368,6 +420,20 @@ class BlogFrontControllerTest
     }
 
     @Test
+    void articleCommentsShouldBeHiddenWhenArticleMissingOrUnpublished() throws Exception
+    {
+        when(blogArticleService.selectBlogArticleById(999L)).thenReturn(null);
+
+        mockMvc.perform(get("/blog/comment/article/999"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200))
+            .andExpect(jsonPath("$.total").value(0))
+            .andExpect(jsonPath("$.rows").isEmpty());
+
+        verify(blogCommentService, never()).selectFrontCommentList(any(BlogComment.class));
+    }
+
+    @Test
     void deleteMyCommentShouldReturnFreshCommentCount() throws Exception
     {
         BlogComment existing = comment(5L, 1L, null, "博主", "待删除");
@@ -400,6 +466,46 @@ class BlogFrontControllerTest
         comment.setNickname(nickname);
         comment.setContent(content);
         return comment;
+    }
+
+    @Test
+    void articleDetailShouldNotCountViewsWhenArticleMissing() throws Exception
+    {
+        when(blogArticleService.selectBlogArticleById(999L)).thenReturn(null);
+
+        mockMvc.perform(get("/blog/article/999"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(500))
+            .andExpect(jsonPath("$.msg").value("文章不存在"));
+
+        verify(blogArticleService, never()).addViewCount(anyLong(), any());
+        verify(blogVisitLogService, never()).recordVisit(anyString(), anyLong(), anyString(), any(), any());
+    }
+
+    @Test
+    void addArticleViewShouldRejectMissingArticle() throws Exception
+    {
+        when(blogArticleService.selectBlogArticleById(999L)).thenReturn(null);
+
+        mockMvc.perform(post("/blog/article/view/999"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(500))
+            .andExpect(jsonPath("$.msg").value("文章不存在或未发布"));
+
+        verify(blogArticleService, never()).addViewCount(anyLong(), any());
+    }
+
+    @Test
+    void rssShouldFallBackToRequestHostWhenBlogUrlMissing() throws Exception
+    {
+        when(blogSettingService.selectSettingValueByKey("blog_url")).thenReturn(null);
+        when(blogArticleService.selectBlogArticleList(any(BlogArticle.class))).thenReturn(List.of());
+
+        mockMvc.perform(get("/blog/rss")
+                .header("X-Forwarded-Proto", "https")
+                .header("X-Forwarded-Host", "blog.example.com"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("https://blog.example.com")));
     }
 
     @Test

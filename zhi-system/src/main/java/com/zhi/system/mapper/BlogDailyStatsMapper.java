@@ -22,4 +22,9 @@ public interface BlogDailyStatsMapper
      * 查询某日起的全站每日 PV/UV 聚合
      */
     public List<Map<String, Object>> selectDailyAggregate(@Param("startDate") String startDate);
+
+    /**
+     * 彻底删除文章时清理其按日统计
+     */
+    public int deleteByArticleIds(Long[] articleIds);
 }

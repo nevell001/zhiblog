@@ -2,6 +2,7 @@ package com.zhi.system.mapper;
 
 import java.util.List;
 import java.util.Map;
+import org.apache.ibatis.annotations.Param;
 import com.zhi.system.domain.BlogVisitLog;
 
 /**
@@ -67,6 +68,16 @@ public interface BlogVisitLogMapper
      * @return 结果
      */
     public int deleteBlogVisitLogBefore(String date);
+
+    /**
+     * 按目标批量删除明细（彻底删除文章时清理 target_type='article' 的记录）
+     *
+     * @param targetType 目标类型
+     * @param targetIds 目标ID数组
+     * @return 结果
+     */
+    public int deleteBlogVisitLogByTargetIds(@Param("targetType") String targetType,
+            @Param("targetIds") Long[] targetIds);
 
     /**
      * 清空全部明细

@@ -67,6 +67,14 @@ public interface BlogCommentMapper
     public int deleteBlogCommentById(Long id);
 
     /**
+     * 按文章批量删除评论（彻底删除回收站文章时级联清理）
+     *
+     * @param articleIds 文章ID数组
+     * @return 结果
+     */
+    public int deleteBlogCommentByArticleIds(Long[] articleIds);
+
+    /**
      * 统计博客评论数量
      * 
      * @param blogComment 查询条件

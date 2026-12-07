@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.zhi.common.annotation.Anonymous;
+import com.zhi.common.utils.BlogSwitchUtils;
 import com.zhi.common.utils.ModernDateUtils;
 import com.zhi.system.domain.BlogArticle;
 import com.zhi.system.domain.BlogPage;
@@ -25,7 +26,7 @@ import com.zhi.system.service.IBlogSettingService;
 public class BlogSeoController
 {
     /** 页面地址集合 */
-    private static final String[] STATIC_PATHS = { "/blog", "/blog/about", "/blog/category", "/blog/tag", "/blog/archive", "/blog/guestbook" };
+    private static final String[] STATIC_PATHS = { "/blog", "/blog/category", "/blog/tag", "/blog/archive" };
 
     @Autowired
     private IBlogSettingService blogSettingService;
@@ -54,6 +55,26 @@ public class BlogSeoController
         for (String path : STATIC_PATHS)
         {
             writeUrl(out, baseUrl + path, null);
+        }
+        // 关于页由页面管理驱动：只有已发布的 slug=about 页面存在时才输出 /blog/about
+        try
+        {
+            BlogPage aboutPage = blogPageService.selectBlogPageBySlug("about");
+            if (aboutPage != null)
+            {
+                String aboutLastmod = aboutPage.getUpdateTime() == null ? null
+                    : ModernDateUtils.format(aboutPage.getUpdateTime(), ModernDateUtils.YYYY_MM_DD);
+                writeUrl(out, baseUrl + "/blog/about", aboutLastmod);
+            }
+        }
+        catch (Exception e)
+        {
+            // 关于页查询失败不阻塞整体 sitemap
+        }
+        // 留言板关闭时页面会拒绝访问，不应再出现在 sitemap 里
+        if (BlogSwitchUtils.isOn(readSetting("guestbook_enabled")))
+        {
+            writeUrl(out, baseUrl + "/blog/guestbook", null);
         }
         // 已发布文章
         try
@@ -88,6 +109,12 @@ public class BlogSeoController
                 for (BlogPage page : pages)
                 {
                     if (page.getSlug() == null || page.getSlug().isEmpty())
+                    {
+                        continue;
+                    }
+                    // /blog/about 已在上面的 STATIC_PATHS 中输出；about 页面行再输出
+                    // /blog/page/about 会造成同内容双 URL，跳过页面行的 about。
+                    if ("about".equals(page.getSlug()))
                     {
                         continue;
                     }

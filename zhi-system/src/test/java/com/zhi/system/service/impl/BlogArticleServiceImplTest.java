@@ -4,7 +4,12 @@ import com.zhi.system.domain.BlogArticle;
 import com.zhi.system.domain.BlogTag;
 import com.zhi.system.mapper.BlogArticleMapper;
 import com.zhi.system.mapper.BlogArticleTagMapper;
+import com.zhi.system.mapper.BlogCommentMapper;
+import com.zhi.system.mapper.BlogDailyStatsMapper;
+import com.zhi.system.mapper.BlogLikeMapper;
+import com.zhi.system.mapper.BlogNotificationMapper;
 import com.zhi.system.mapper.BlogTagMapper;
+import com.zhi.system.mapper.BlogVisitLogMapper;
 import com.zhi.common.core.redis.RedisCache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +54,21 @@ class BlogArticleServiceImplTest {
 
     @Mock
     private BlogTagMapper blogTagMapper;
+
+    @Mock
+    private BlogCommentMapper blogCommentMapper;
+
+    @Mock
+    private BlogLikeMapper blogLikeMapper;
+
+    @Mock
+    private BlogVisitLogMapper blogVisitLogMapper;
+
+    @Mock
+    private BlogDailyStatsMapper blogDailyStatsMapper;
+
+    @Mock
+    private BlogNotificationMapper blogNotificationMapper;
 
     @Mock
     private RedisCache redisCache;
@@ -493,6 +513,12 @@ class BlogArticleServiceImplTest {
         int result = blogArticleService.deleteRecycleBinByIds(new Long[]{1L, 2L});
 
         assertEquals(1, result);
+        verify(blogLikeMapper).deleteCommentLikesByArticleIds(new Long[]{1L});
+        verify(blogCommentMapper).deleteBlogCommentByArticleIds(new Long[]{1L});
+        verify(blogLikeMapper).deleteArticleLikesByArticleIds(new Long[]{1L});
+        verify(blogVisitLogMapper).deleteBlogVisitLogByTargetIds("article", new Long[]{1L});
+        verify(blogDailyStatsMapper).deleteByArticleIds(new Long[]{1L});
+        verify(blogNotificationMapper).deleteByArticleIds(new Long[]{1L});
         verify(blogArticleTagMapper).deleteByArticleIds(new Long[]{1L});
         verify(blogArticleMapper).deleteBlogArticlePermanentlyByIds(new Long[]{1L});
     }
@@ -507,6 +533,12 @@ class BlogArticleServiceImplTest {
         int result = blogArticleService.deleteRecycleBinByIds(new Long[]{1L});
 
         assertEquals(0, result);
+        verify(blogLikeMapper, never()).deleteCommentLikesByArticleIds(any(Long[].class));
+        verify(blogCommentMapper, never()).deleteBlogCommentByArticleIds(any(Long[].class));
+        verify(blogLikeMapper, never()).deleteArticleLikesByArticleIds(any(Long[].class));
+        verify(blogVisitLogMapper, never()).deleteBlogVisitLogByTargetIds(anyString(), any(Long[].class));
+        verify(blogDailyStatsMapper, never()).deleteByArticleIds(any(Long[].class));
+        verify(blogNotificationMapper, never()).deleteByArticleIds(any(Long[].class));
         verify(blogArticleTagMapper, never()).deleteByArticleIds(any(Long[].class));
         verify(blogArticleMapper, never()).deleteBlogArticlePermanentlyByIds(any(Long[].class));
     }
@@ -529,6 +561,12 @@ class BlogArticleServiceImplTest {
         long cutoffMillis = captor.getValue().getTime();
         long expected30DaysAgo = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000;
         assertTrue(Math.abs(cutoffMillis - expected30DaysAgo) < 5 * 60 * 1000, "默认截断点应约为 30 天前");
+        verify(blogLikeMapper).deleteCommentLikesByArticleIds(new Long[]{5L});
+        verify(blogCommentMapper).deleteBlogCommentByArticleIds(new Long[]{5L});
+        verify(blogLikeMapper).deleteArticleLikesByArticleIds(new Long[]{5L});
+        verify(blogVisitLogMapper).deleteBlogVisitLogByTargetIds("article", new Long[]{5L});
+        verify(blogDailyStatsMapper).deleteByArticleIds(new Long[]{5L});
+        verify(blogNotificationMapper).deleteByArticleIds(new Long[]{5L});
         verify(blogArticleTagMapper).deleteByArticleIds(new Long[]{5L});
         verify(blogArticleMapper).deleteBlogArticlePermanentlyByIds(new Long[]{5L});
     }

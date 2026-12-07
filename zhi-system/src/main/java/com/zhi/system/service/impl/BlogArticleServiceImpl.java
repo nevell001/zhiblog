@@ -18,7 +18,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.zhi.system.mapper.BlogArticleMapper;
 import com.zhi.system.mapper.BlogArticleTagMapper;
+import com.zhi.system.mapper.BlogCommentMapper;
+import com.zhi.system.mapper.BlogDailyStatsMapper;
+import com.zhi.system.mapper.BlogLikeMapper;
+import com.zhi.system.mapper.BlogNotificationMapper;
 import com.zhi.system.mapper.BlogTagMapper;
+import com.zhi.system.mapper.BlogVisitLogMapper;
 import com.zhi.system.domain.BlogArticle;
 import com.zhi.system.domain.BlogArticleTag;
 import com.zhi.system.domain.BlogTag;
@@ -48,6 +53,21 @@ public class BlogArticleServiceImpl implements IBlogArticleService
 
     @Autowired
     private BlogTagMapper blogTagMapper;
+
+    @Autowired
+    private BlogCommentMapper blogCommentMapper;
+
+    @Autowired
+    private BlogLikeMapper blogLikeMapper;
+
+    @Autowired
+    private BlogVisitLogMapper blogVisitLogMapper;
+
+    @Autowired
+    private BlogDailyStatsMapper blogDailyStatsMapper;
+
+    @Autowired
+    private BlogNotificationMapper blogNotificationMapper;
 
     @Autowired
     private com.zhi.common.core.redis.RedisCache redisCache;
@@ -438,6 +458,14 @@ public class BlogArticleServiceImpl implements IBlogArticleService
             return 0;
         }
         Long[] idArray = ids.toArray(new Long[0]);
+        // 先删评论点赞（它依赖 blog_comment 行），再删评论；随后清理文章点赞、
+        // 访问明细和标签关联，避免彻底删除后留下可被匿名接口读到的孤儿评论/统计。
+        blogLikeMapper.deleteCommentLikesByArticleIds(idArray);
+        blogCommentMapper.deleteBlogCommentByArticleIds(idArray);
+        blogLikeMapper.deleteArticleLikesByArticleIds(idArray);
+        blogVisitLogMapper.deleteBlogVisitLogByTargetIds("article", idArray);
+        blogDailyStatsMapper.deleteByArticleIds(idArray);
+        blogNotificationMapper.deleteByArticleIds(idArray);
         blogArticleTagMapper.deleteByArticleIds(idArray);
         return blogArticleMapper.deleteBlogArticlePermanentlyByIds(idArray);
     }

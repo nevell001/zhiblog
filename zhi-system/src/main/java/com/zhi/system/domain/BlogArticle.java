@@ -94,7 +94,7 @@ public class BlogArticle extends BaseEntity
     /** 标签列表（用于返回给前端） */
     private List<BlogTag> tags;
 
-    /** 删除标志（0代表存在 2代表删除） */
+    /** 删除标志（0正常 1回收站） */
     private Long delFlag;
 
     /** 归档日期（非数据库字段，用于查询） */

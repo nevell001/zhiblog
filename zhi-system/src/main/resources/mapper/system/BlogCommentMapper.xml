@@ -119,13 +119,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 
+    <delete id="deleteBlogCommentByArticleIds" parameterType="Long">
+        delete from blog_comment where article_id in
+        <foreach item="articleId" collection="array" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+
     <!-- 统计评论数量 -->
     <select id="selectBlogCommentCount" parameterType="BlogComment" resultType="Long">
-        select count(1) from blog_comment
+        select count(1) from blog_comment c
+        <if test="params.visibleArticleOnly != null">
+            inner join blog_article a on a.id = c.article_id
+        </if>
         <where>
-            <if test="articleId != null"> and article_id = #{articleId}</if>
-            <if test="userId != null"> and user_id = #{userId}</if>
-            <if test="status != null"> and status = #{status}</if>
+            <if test="articleId != null"> and c.article_id = #{articleId}</if>
+            <if test="userId != null"> and c.user_id = #{userId}</if>
+            <if test="status != null"> and c.status = #{status}</if>
+            <if test="params.visibleArticleOnly != null"> and a.status = 1 and a.del_flag = 0</if>
         </where>
     </select>
 </mapper>

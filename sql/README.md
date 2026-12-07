@@ -91,7 +91,9 @@ docker exec -i mysql mysql -uroot -p"$DB_PASSWORD" zhiblog < sql/99_fix_blog_use
 - **安全性**：只做「插入缺失行」——仅当 `blog_page` 中不存在 `slug='about'`
   （含逻辑删除，删除即删除，与 00 的 INSERT IGNORE 语义一致）且旧内容非空白时才插入，
   不覆盖页面管理里的任何现有编辑；迁移行取 `show_in_nav='1'` 保持升级前导航入口的既有行为
-  （00 种子的演示行默认 `'0'`，那是新装的选择）；旧内容为空或缺失时不插入任何行；
+  （00 种子的演示行默认 `'0'`，那是新装的选择）；旧内容为空或缺失时不插入任何行。
+  只要存在未逻辑删除的 about 页，迁移后会删除已退役的 `blog_setting.about_content`
+  （页面已是唯一数据源，即使内容被改写过也删除；没有可用 about 页时保留旧值）。
   可重复执行，第二次跑 0 行受影响。
 - **执行前请备份，脚本刻意不写 `CREATE DATABASE` / `USE`**，库名由命令行给出：
 

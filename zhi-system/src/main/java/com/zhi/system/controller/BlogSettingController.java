@@ -257,6 +257,7 @@ public class BlogSettingController extends BaseController
      * 提交空密码表示保留原密码。
      */
     @PreAuthorize("@ss.hasPermi('blog:setting:edit')")
+    @BlogCacheEvict(value = CacheConstants.BLOG_SETTINGS_ALL)
     @Log(title = "邮件服务配置", businessType = BusinessType.UPDATE)
     @PostMapping("/mail")
     public AjaxResult saveMailConfig(@RequestBody MailConfigForm form)

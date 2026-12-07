@@ -58,6 +58,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         WHERE id = #{commentId}
     </update>
 
+    <delete id="deleteArticleLikesByArticleIds">
+        DELETE FROM blog_article_like
+        WHERE article_id IN
+        <foreach collection="articleIds" item="articleId" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteCommentLikesByArticleIds">
+        DELETE cl FROM blog_comment_like cl
+        INNER JOIN blog_comment c ON c.id = cl.comment_id
+        WHERE c.article_id IN
+        <foreach collection="articleIds" item="articleId" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+
     <select id="selectLikedCommentIds" resultType="long">
         SELECT comment_id FROM blog_comment_like
         WHERE user_id = #{userId}

@@ -436,7 +436,12 @@ const menus = computed<NavMenuItem[]>(() => {
 
   customPages.value.forEach(page => {
     if (page?.showInNav === '1' && page.slug) {
-      items.push({ name: page.title, path: `/blog/page/${page.slug}` })
+      // about 是带统计/联系方式的专用页，不能落到通用正文页，否则导航和页脚两个入口
+      // 会渲染出不同内容；其它自定义页面继续走 /blog/page/:slug。
+      items.push({
+        name: page.title,
+        path: page.slug === 'about' ? '/blog/about' : `/blog/page/${page.slug}`
+      })
     }
   })
 

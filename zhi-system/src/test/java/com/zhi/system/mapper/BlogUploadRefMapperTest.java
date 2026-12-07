@@ -41,7 +41,7 @@ class BlogUploadRefMapperTest
 
     /**
      * 五个来源全部命中：封面、正文（相对路径）、正文（绝对 URL）、Markdown 源码、页面、
-     * 设置、友链 Logo、用户头像都算引用；已删除的行不算。
+     * 设置、友链 Logo、用户头像都算引用；文章回收站行仍算引用，彻底删除/其它删除标志不算。
      */
     @Test
     @Sql(scripts = "/schema-blog-upload-ref.sql", statements = {
@@ -67,7 +67,7 @@ class BlogUploadRefMapperTest
         Map<String, Long> counts = countByType(URL);
 
         assertEquals(5, counts.size(), "五个引用来源都应返回一行统计");
-        assertEquals(3L, counts.get("article").longValue(), "封面 + 正文相对/绝对路径 + Markdown 共 3 篇，已删除文章不算");
+        assertEquals(4L, counts.get("article").longValue(), "封面 + 正文相对/绝对路径 + Markdown + 回收站文章共 4 篇；回收站文章恢复后仍需图片");
         assertEquals(1L, counts.get("page").longValue(), "已删除的自定义页面不算引用");
         assertEquals(1L, counts.get("setting").longValue(), "站点设置（如博主头像）算引用");
         assertEquals(1L, counts.get("friendLink").longValue(), "已删除的友链不算引用");
@@ -97,7 +97,7 @@ class BlogUploadRefMapperTest
     }
 
     /**
-     * 相似文件名不能被误判：检查靠 url 子串匹配，验证不同文件名之间互不影响。
+     * 相似文件名不能被误判：URL 里的下划线必须按字面匹配，不能被 LIKE 当成单字符通配符。
      */
     @Test
     @Sql(scripts = "/schema-blog-upload-ref.sql", statements = {
@@ -106,13 +106,14 @@ class BlogUploadRefMapperTest
         "DELETE FROM blog_setting",
         "DELETE FROM blog_friend_link",
         "DELETE FROM sys_user",
-        "INSERT INTO blog_article (id, title, content, cover_url, del_flag) VALUES (1, '同目录另一个文件', '<p>正文</p>', '/profile/upload/2026/10/cover_20261002.jpg', '0')"
+        "INSERT INTO blog_article (id, title, content, cover_url, del_flag) VALUES (1, '同目录另一个文件', '<p>正文</p>', '/profile/upload/2026/10/coverX20261001.jpg', '0')"
     })
     void similarFileNamesInSameDirectoryDoNotMatch()
     {
         Map<String, Long> counts = countByType(URL);
 
-        assertEquals(0L, counts.get("article").longValue(), "同目录下另一个文件名不应算作对该文件的引用");
+        assertEquals(0L, counts.get("article").longValue(),
+                "coverX20261001.jpg 与 cover_20261001.jpg 只差一个字符，不能因 _ 通配符被误判");
     }
 
     private Map<String, Long> countByType(String url)

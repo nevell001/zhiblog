@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -175,6 +177,28 @@ class BlogFrontMessageControllerTest
      * 登录用户不带昵称提交留言：应按账号信息补全后放行。
      * 补全曾写在校验之后，登录态留言会被一律拒成"昵称不能为空"（与评论同一处顺序缺陷）。
      */
+    @Test
+    void addShouldIgnoreForgedUserIdAndCreateTime() throws Exception
+    {
+        BlogMessage message = validMessage();
+        message.setUserId(999L);
+        message.setCreateBy("attacker");
+        java.util.Date forged = new java.util.Date(4102444800000L); // 2100-01-01
+        message.setCreateTime(forged);
+        when(blogSettingService.selectSettingValueByKey("comment_review")).thenReturn("false");
+        when(blogMessageService.insertBlogMessage(any(BlogMessage.class))).thenReturn(1);
+
+        perform(message)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<BlogMessage> captor = ArgumentCaptor.forClass(BlogMessage.class);
+        verify(blogMessageService).insertBlogMessage(captor.capture());
+        assertNull(captor.getValue().getUserId(), "匿名留言不得保留请求体伪造的 userId");
+        assertNull(captor.getValue().getCreateBy(), "createBy 不得由客户端控制");
+        assertTrue(captor.getValue().getCreateTime().before(forged), "留言时间必须由服务端生成");
+    }
+
     @Test
     void addShouldFillNicknameFromAccountWhenLoggedIn() throws Exception
     {

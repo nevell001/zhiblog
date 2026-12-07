@@ -666,6 +666,7 @@ import { sanitizeArticleContent } from '@/utils/sanitize'
 import { renderMarkdown } from '@/utils/markdown'
 import { ElMessage, ElMessageBox } from '@/plugins/element-plus-service'
 import { useDraftAutosave } from '@/composables/useDraftAutosave'
+import { editorDirtySnapshot } from './editorDirty'
 
 const { proxy } = getCurrentInstance()
 const userStore = useUserStore()
@@ -738,7 +739,7 @@ const editorSaveStatusText = computed(() => {
 })
 
 watch(
-  () => [form.value.title, form.value.summary, form.value.content, form.value.categoryId],
+  () => editorDirtySnapshot(form.value),
   () => {
     if (open.value && editorSaveState.value !== 'saving') {
       editorSaveState.value = 'dirty'

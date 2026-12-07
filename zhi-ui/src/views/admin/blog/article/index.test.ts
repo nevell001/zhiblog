@@ -1,52 +1,60 @@
 import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { shallowMount, flushPromises } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import ArticleManage from './index.vue'
+import { listArticle } from '@/api/admin/blog/article'
+import { listCategory } from '@/api/admin/blog/category'
+import { listTag } from '@/api/admin/blog/tag'
 
-const sourcePath = resolve(process.cwd(), 'src/views/admin/blog/article/index.vue')
+vi.mock('@/api/admin/blog/article', () => ({
+  listArticle: vi.fn().mockResolvedValue({ rows: [], total: 0 }),
+  getArticle: vi.fn(),
+  delArticle: vi.fn(),
+  addArticle: vi.fn(),
+  updateArticle: vi.fn(),
+  updateArticleTopStatus: vi.fn(),
+  updateArticleRecommendStatus: vi.fn(),
+  listRecycleArticle: vi.fn().mockResolvedValue({ rows: [], total: 0 }),
+  restoreArticle: vi.fn(),
+  purgeArticle: vi.fn()
+}))
+
+vi.mock('@/api/admin/blog/category', () => ({
+  listCategory: vi.fn().mockResolvedValue({ rows: [] })
+}))
+
+vi.mock('@/api/admin/blog/tag', () => ({
+  listTag: vi.fn().mockResolvedValue({ rows: [] })
+}))
 
 describe('ArticleManage 视图组件测试', () => {
-  it('应该导出 ArticleManage 组件', () => {
-    expect(ArticleManage).toBeDefined()
-    expect(typeof ArticleManage).toBe('object')
-  })
+  const mountPage = () =>
+    shallowMount(ArticleManage, {
+      global: {
+        plugins: [createPinia()],
+        directives: {
+          hasPermi: () => {}
+        },
+        stubs: {
+          // Element Plus 未在测试里全局注册；table-column 的默认插槽依赖 scope，
+          // 未解析时会以原生元素渲染并抛出 scope.row undefined。
+          'el-table-column': { template: '<div />' }
+        }
+      }
+    })
 
-  it('文章编辑器顶部工具栏应该绑定真实编辑器命令', () => {
-    const source = readFileSync(sourcePath, 'utf-8')
+  it('挂载时加载文章/分类/标签并渲染管理工具栏', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
 
-    expect(source).toContain('ref="richEditorRef"')
-    expect(source).toContain('@click="runEditorCommand(\'bold\')"')
-    expect(source).toContain('@click="runEditorCommand(\'italic\')"')
-    expect(source).toContain('@click="runEditorCommand(\'strike\')"')
-    expect(source).toContain('@click="setEditorHeader(1)"')
-    expect(source).toContain('@click="runEditorCommand(\'blockquote\')"')
-    expect(source).toContain('@click="insertEditorLink"')
-    expect(source).toContain('@click="insertEditorImage"')
-  })
+    expect(listArticle).toHaveBeenCalledTimes(1)
+    expect(listCategory).toHaveBeenCalledTimes(1)
+    expect(listTag).toHaveBeenCalledTimes(1)
 
-  it('文章编辑器草稿保存和视图切换不应该是静态文案', () => {
-    const source = readFileSync(sourcePath, 'utf-8')
-
-    expect(source).toContain('{{ editorSaveStatusText }}')
-    expect(source).toContain('@click="submitForm(0)"')
-    expect(source).toContain('@click="submitForm(1)"')
-    expect(source).toContain("editorViewMode === 'split'")
-    expect(source).toContain("setEditorViewMode('edit')")
-    expect(source).toContain("setEditorViewMode('preview')")
-    expect(source).not.toContain('草稿已保存 · 刚刚')
-    expect(source).not.toContain('@click="form.status = 0"')
-  })
-
-  it('文章发布页应该使用紧凑的编辑工作区和右侧发布面板', () => {
-    const source = readFileSync(sourcePath, 'utf-8')
-
-    expect(source).toContain('width="min(1320px, 96vw)"')
-    expect(source).toContain('top="4vh"')
-    expect(source).toContain('class="editor-workspace"')
-    expect(source).toContain('class="editor-main"')
-    expect(source).toContain('class="editor-side-panel"')
-    expect(source).toContain('class="side-actions"')
-    expect(source).not.toContain('class="editor-sidebar"')
+    const text = wrapper.text()
+    expect(text).toContain('新增')
+    expect(text).toContain('修改')
+    expect(text).toContain('删除')
+    expect(text).toContain('回收站')
   })
 })

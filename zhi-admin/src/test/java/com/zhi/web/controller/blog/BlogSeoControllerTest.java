@@ -1,5 +1,6 @@
 package com.zhi.web.controller.blog;
 
+import com.zhi.system.domain.BlogPage;
 import com.zhi.system.service.IBlogArticleService;
 import com.zhi.system.service.IBlogPageService;
 import com.zhi.system.service.IBlogSettingService;
@@ -32,6 +33,8 @@ class BlogSeoControllerTest
 
     private IBlogArticleService blogArticleService;
 
+    private IBlogPageService blogPageService;
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -42,7 +45,8 @@ class BlogSeoControllerTest
         ReflectionTestUtils.setField(controller, "blogSettingService", blogSettingService);
         blogArticleService = mock(IBlogArticleService.class);
         ReflectionTestUtils.setField(controller, "blogArticleService", blogArticleService);
-        ReflectionTestUtils.setField(controller, "blogPageService", mock(IBlogPageService.class));
+        blogPageService = mock(IBlogPageService.class);
+        ReflectionTestUtils.setField(controller, "blogPageService", blogPageService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
@@ -65,13 +69,40 @@ class BlogSeoControllerTest
     void sitemapFallsBackToRequestHost() throws Exception
     {
         when(blogSettingService.selectSettingValueByKey(anyString())).thenReturn(null);
+        when(blogPageService.selectBlogPageBySlug("about")).thenReturn(new BlogPage());
 
         String xml = body("/sitemap.xml", "blog.example.com", 443);
 
         assertFalse(xml.contains("localhost"), "站点地图绝不能出现 localhost：\n" + xml);
         assertTrue(xml.contains("<loc>https://blog.example.com/</loc>"), xml);
         assertTrue(xml.contains("https://blog.example.com/blog/about"), xml);
+        assertTrue(xml.contains("https://blog.example.com/blog/guestbook"),
+                "guestbook_enabled 未配置时应按开启处理");
         verify(blogArticleService).selectSitemapArticles();
+    }
+
+    @Test
+    @DisplayName("没有已发布的关于页时 sitemap 不输出 /blog/about")
+    void sitemapOmitsAboutWhenPageMissing() throws Exception
+    {
+        when(blogSettingService.selectSettingValueByKey("blog_url")).thenReturn("https://blog.example.com");
+        when(blogPageService.selectBlogPageBySlug("about")).thenReturn(null);
+
+        String xml = body("/sitemap.xml", "blog.example.com", 443);
+
+        assertFalse(xml.contains("/blog/about"), "没有关于页时不应输出 /blog/about：\n" + xml);
+    }
+
+    @Test
+    @DisplayName("留言板关闭时 sitemap 不再输出 /blog/guestbook")
+    void sitemapOmitsGuestbookWhenDisabled() throws Exception
+    {
+        when(blogSettingService.selectSettingValueByKey("blog_url")).thenReturn("https://blog.example.com");
+        when(blogSettingService.selectSettingValueByKey("guestbook_enabled")).thenReturn("false");
+
+        String xml = body("/sitemap.xml", "blog.example.com", 443);
+
+        assertFalse(xml.contains("/blog/guestbook"), "关闭的留言板不应出现在 sitemap：\n" + xml);
     }
 
     @Test

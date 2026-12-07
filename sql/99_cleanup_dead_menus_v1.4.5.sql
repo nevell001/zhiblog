@@ -33,6 +33,8 @@
 -- ---------------------------------------------------------------------------
 -- 0. 自检（只读）：列出将被清理的菜单行与其授权数
 -- ---------------------------------------------------------------------------
+SET NAMES utf8mb4;
+
 SELECT m.menu_id, m.menu_name, m.perms,
        (SELECT COUNT(*) FROM sys_role_menu rm WHERE rm.menu_id = m.menu_id) AS 授权数
   FROM sys_menu m

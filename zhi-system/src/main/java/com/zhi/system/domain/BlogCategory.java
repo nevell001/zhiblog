@@ -42,8 +42,8 @@ public class BlogCategory extends BaseEntity
     @Excel(name = "文章数量")
     private Integer articleCount;
 
-    /** 状态 0正常 1停用 */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
+    /** 状态 0禁用 1启用（与 DDL 及前台筛选口径一致） */
+    @Excel(name = "状态", readConverterExp = "0=禁用,1=启用")
     private Integer status;
 
     /** 删除标志 0正常 1删除 */
