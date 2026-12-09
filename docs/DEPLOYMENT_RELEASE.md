@@ -16,7 +16,7 @@
 ## 2. 整理目录
 
 ```bash
-mkdir -p deploy/sql deploy/ssl uploadPath prometheus grafana
+mkdir -p deploy/sql deploy/ssl uploadPath backup prometheus grafana
 mv zhi-admin.jar deploy/
 unzip frontend-dist.zip -d deploy/frontend-dist
 unzip deploy-assets.zip -d deploy/tmp
@@ -45,6 +45,7 @@ prometheus/
 grafana/
 └── provisioning/           # 已自动配置 Prometheus 数据源
 uploadPath/                 # 图片上传目录（可预先创建，须可写）
+backup/                     # 全站备份目录（可预先创建，须可写）
 docker-compose.release.yml
 .env
 ```
@@ -57,6 +58,8 @@ docker-compose.release.yml
 - `R_TOKEN_SECRET`（>= 64 字符随机串，生产模式缺失会阻止启动）
 
 `DB_HOST`、`REDIS_HOST` 保持 `mysql` / `redis`（容器网络内服务名）。
+
+> 全站备份/恢复依赖容器内可执行 `mysqldump` / `mysql`。`docker-compose.release.yml` 默认使用的 JRE 镜像不含客户端；如需要该功能，请改用已安装 `mysql-client` 的自定义镜像，或在容器内自行安装。开发/生产 compose 使用的 `Dockerfile-admin` 已包含。
 
 ## 4. 启动
 

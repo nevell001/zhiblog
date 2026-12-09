@@ -512,6 +512,10 @@
             </el-form-item>
           </el-form>
         </el-tab-pane>
+
+        <el-tab-pane label="备份恢复" name="backup">
+          <BackupPanel v-if="activeTab === 'backup'" />
+        </el-tab-pane>
       </el-tabs>
     </el-card>
   </div>
@@ -519,6 +523,7 @@
 
 <script setup lang="ts" name="BlogSetting">
 import { isSwitchOn } from '@/utils/featureSwitch'
+import BackupPanel from './BackupPanel.vue'
 import { ref, computed, onMounted, getCurrentInstance, watch } from 'vue'
 import { useSettingsStore, type ThemeMode } from '@/stores/settings'
 import { handleThemeStyle, type AppTheme } from '@/utils/theme'
@@ -798,7 +803,8 @@ const tabTitle = computed(() => {
     author: '个人信息',
     legal: '协议页面',
     mail: '邮件服务',
-    seo: 'SEO优化'
+    seo: 'SEO优化',
+    backup: '备份恢复'
   }
   return titleMap[activeTab.value] || '博客设置管理'
 })

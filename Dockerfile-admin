@@ -29,7 +29,7 @@ WORKDIR /app
 
 # 设置时区并安装健康检查所需工具
 ENV TZ=Asia/Shanghai
-RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata \
+RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata default-mysql-client \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
     && rm -rf /var/lib/apt/lists/*

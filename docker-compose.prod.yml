@@ -16,6 +16,7 @@ services:
       - .env
     volumes:
       - ./uploadPath:/app/uploadPath
+      - ./backup:/app/backup
     deploy:
       resources:
         limits:

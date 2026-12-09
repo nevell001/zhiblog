@@ -106,3 +106,4 @@ CODEBUDDY.md
 sonar-project.properties
 # SonarQube 配置模板（需要提交）
 !sonar-project.properties.example
+backup/

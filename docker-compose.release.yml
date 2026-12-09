@@ -16,6 +16,7 @@ services:
     volumes:
       - ./deploy/zhi-admin.jar:/app/zhi-admin.jar:ro
       - ./uploadPath:/app/uploadPath
+      - ./backup:/app/backup
     depends_on:
       mysql:
         condition: service_healthy

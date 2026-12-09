@@ -53,3 +53,6 @@ src/test/
 # Python
 __pycache__/
 *.pyc
+
+# Runtime backup artifacts
+backup/
