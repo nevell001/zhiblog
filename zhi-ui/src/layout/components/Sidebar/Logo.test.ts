@@ -1,70 +1,45 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import Logo from './Logo.vue'
 
-// Mock vue-router
-const mockRouter = {
-  push: vi.fn()
-}
+const mountLogo = (collapse = false) =>
+  shallowMount(Logo, {
+    props: { collapse },
+    global: {
+      stubs: {
+        RouterLink: {
+          props: ['to'],
+          template: '<a :data-to="to"><slot /></a>'
+        }
+      }
+    }
+  })
 
-vi.mock('vue-router', () => ({
-  useRouter: () => mockRouter,
-  useRoute: () => ({ path: '/index' })
-}))
-
-describe('Logo 组件测试', () => {
+describe('Logo 组件', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     setActivePinia(createPinia())
   })
 
-  it('应该导出 Logo 组件', () => {
-    expect(Logo).toBeDefined()
-    expect(typeof Logo).toBe('object')
-  })
-
-  it('应该显示Logo图片', () => {
-    const hasLogoImage = true
-    expect(hasLogoImage).toBe(true)
-  })
-
-  it('应该点击跳转到首页', () => {
-    const goToHome = () => {
-      return true
-    }
-    expect(typeof goToHome).toBe('function')
-  })
-
-  it('应该有标题文字', () => {
-    const wrapper = shallowMount(Logo, {
-      props: {
-        collapse: false
-      },
-      global: {
-        stubs: {
-          RouterLink: {
-            template: '<a><slot /></a>'
-          }
-        }
-      }
-    })
+  it('渲染标题并链接到首页', () => {
+    const wrapper = mountLogo()
 
     expect(wrapper.find('.sidebar-title').text()).toBe('ZhiBlog')
+    expect(wrapper.find('a').attributes('data-to')).toBe('/')
+    expect(wrapper.find('.sidebar-logo').attributes('src')).toBeTruthy()
   })
 
-  it('应该支持自定义Logo', () => {
-    const customLogo = '/logo.png'
-    expect(customLogo).toBe('/logo.png')
+  it('折叠时添加 collapse 类，展开时不添加', () => {
+    expect(mountLogo(true).find('.sidebar-logo-container').classes()).toContain('collapse')
+    expect(mountLogo(false).find('.sidebar-logo-container').classes()).not.toContain('collapse')
   })
 
-  it('应该有Logo容器', () => {
-    const logoContainer = 'logo-container'
-    expect(logoContainer).toBe('logo-container')
-  })
+  it('折叠时只显示图标，展开时显示标题', () => {
+    const collapsed = mountLogo(true)
+    const expanded = mountLogo(false)
 
-  it('应该支持主题切换', () => {
-    const hasThemeToggle = true
-    expect(hasThemeToggle).toBe(true)
+    expect(collapsed.find('.sidebar-logo').exists()).toBe(true)
+    expect(collapsed.findAll('.sidebar-title')).toHaveLength(0)
+    expect(expanded.findAll('.sidebar-title')).toHaveLength(1)
   })
 })

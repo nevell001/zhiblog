@@ -1,55 +1,81 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { shallowMount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import Sidebar from './index.vue'
+import { useAppStore } from '@/stores/app'
+import { usePermissionStore } from '@/stores/permission'
+import { useSettingsStore } from '@/stores/settings'
 
-describe('Sidebar 组件测试', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
+const mockRoute = vi.hoisted(() => ({ path: '/dashboard', meta: {} as Record<string, string> }))
 
-  it('应该导出 Sidebar 组件', () => {
-    expect(Sidebar).toBeDefined()
-    expect(typeof Sidebar).toBe('object')
-  })
+vi.mock('@/router', () => ({
+  constantRoutes: []
+}))
 
-  it('应该有菜单列表', () => {
-    const hasMenuList = true
-    expect(hasMenuList).toBe(true)
-  })
+vi.mock('vue-router', () => ({
+  useRoute: () => mockRoute
+}))
 
-  it('应该支持折叠功能', () => {
-    const isCollapse = false
-    expect(typeof isCollapse).toBe('boolean')
-  })
+const routes = [
+  { path: '/dashboard', meta: { title: '首页' } },
+  { path: '/blog', meta: { title: '博客' } },
+  { path: '/hidden', hidden: true, meta: { title: '隐藏页' } },
+  { path: '/untitled', meta: {} }
+]
 
-  it('应该有Logo组件', () => {
-    const hasLogo = true
-    expect(hasLogo).toBe(true)
-  })
-
-  it('应该有展开/收起按钮', () => {
-    const hasToggleBtn = true
-    expect(hasToggleBtn).toBe(true)
-  })
-
-  it('应该支持深色主题', () => {
-    const hasDarkTheme = true
-    expect(hasDarkTheme).toBe(true)
-  })
-
-  it('应该支持响应式菜单', () => {
-    const isMobile = false
-    expect(typeof isMobile).toBe('boolean')
-  })
-
-  it('应该有子菜单', () => {
-    const hasSubMenu = true
-    expect(hasSubMenu).toBe(true)
-  })
-
-  it('应该支持菜单展开', () => {
-    const expandMenu = () => {
-      return true
+const mountSidebar = () =>
+  shallowMount(Sidebar, {
+    global: {
+      stubs: {
+        Logo: { template: '<div class="logo-stub" />' },
+        SidebarItem: { template: '<div class="sidebar-item-stub" />' },
+        'el-scrollbar': { template: '<div class="scrollbar-stub"><slot /></div>' },
+        'el-menu': {
+          props: ['defaultActive', 'collapse'],
+          template:
+            '<nav class="menu-stub" :data-active="defaultActive" :data-collapse="String(collapse)"><slot /></nav>'
+        }
+      }
     }
-    expect(typeof expandMenu).toBe('function')
+  })
+
+describe('Sidebar 组件', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    const settings = useSettingsStore()
+    settings.sidebarLogo = true
+    settings.sideTheme = 'theme-dark'
+    settings.isDark = false
+    useAppStore().sidebar.opened = false
+    usePermissionStore().setSidebarRouters(routes)
+  })
+
+  it('渲染菜单、Logo 和过滤后的路由项', () => {
+    const wrapper = mountSidebar()
+    const menu = wrapper.find('.menu-stub')
+
+    expect(wrapper.find('.sidebar-container').classes()).toContain('has-logo')
+    expect(wrapper.find('.logo-stub').exists()).toBe(true)
+    expect(menu.attributes('data-active')).toBe('/dashboard')
+    expect(menu.attributes('data-collapse')).toBe('true')
+    expect(menu.classes()).toContain('theme-dark')
+    expect(wrapper.findAll('.sidebar-item-stub')).toHaveLength(2)
+  })
+
+  it('关闭 Logo 开关时不渲染 Logo，也不添加 has-logo', () => {
+    useSettingsStore().sidebarLogo = false
+
+    const wrapper = mountSidebar()
+
+    expect(wrapper.find('.sidebar-container').classes()).not.toContain('has-logo')
+    expect(wrapper.find('.logo-stub').exists()).toBe(false)
+  })
+
+  it('展开侧边栏时把 collapse=false 传给菜单', () => {
+    useAppStore().sidebar.opened = true
+
+    const wrapper = mountSidebar()
+
+    expect(wrapper.find('.menu-stub').attributes('data-collapse')).toBe('false')
   })
 })
