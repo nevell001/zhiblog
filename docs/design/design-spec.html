@@ -292,19 +292,19 @@ button{font-family:inherit;cursor:pointer;border:none}
   </div>
 
   <h2 class="sub-title">字体层级</h2>
-  <p class="sub-desc">UI 界面使用系统无衬线字体栈（PingFang SC / Microsoft YaHei / system-ui）；文章正文使用 Georgia / Songti SC 衬线字体提升阅读体验；代码块使用 Fira Code / Consolas。实现以 <code>--mo-font-*</code> 为准，字重主要使用 400 / 500 / 600 / 700。</p>
+  <p class="sub-desc">UI 界面使用系统无衬线字体栈（PingFang SC / Microsoft YaHei / system-ui）；文章正文使用 Georgia / Songti SC 衬线字体提升阅读体验；代码块使用 Fira Code / Consolas。实现以 <code>--mo-font-*</code> 为准，字重以 400 / 500 / 600 / 700 为主，少量强调标题使用 750 / 800。</p>
   <div class="callout">
     <div class="ct">实现说明</div>
     <div class="cd">本文档是视觉方向稿；实际设计令牌以 <code>src/assets/styles/themes/mo-blog.scss</code> 为准（间距 <code>--mo-sp-1…12</code>，圆角 <code>--mo-r-*</code>）。页面骨架统一使用 <code>BlogPageShell</code> / <code>BlogPageHeader</code>，后台统计 KPI 统一使用 <code>StatCard</code>。后台 <code>default</code> 主题保留 Element Plus 交互，<code>mo-blog</code> 主题复用前台色板；<code>--tech-*</code> 仅作为后台壳层兜底变量。</div>
   </div>
   <div class="card" style="margin-bottom:24px">
     <div class="type-row" style="font-size:32px;font-weight:700;color:var(--n900);line-height:1.3"><span class="label">H1 / Display</span> 默 Blog 设计系统 <span class="spec">32px / 42px / 700</span></div>
-    <div class="type-row" style="font-size:24px;font-weight:600;color:var(--n800);line-height:1.4"><span class="label">H2 / Title</span> 博客系统的设计原则 <span class="spec">24px / 34px / 600</span></div>
-    <div class="type-row" style="font-size:18px;font-weight:600;color:var(--n800);line-height:1.5"><span class="label">H3 / Subtitle</span> 阅读体验优化策略 <span class="spec">18px / 28px / 600</span></div>
-    <div class="type-row" style="font-size:15px;font-weight:400;color:var(--n700);line-height:1.7"><span class="label">Body</span> 这是一段正文文字，用于描述界面中的常规内容。 <span class="spec">15px / 26px / 400</span></div>
-    <div class="type-row" style="font-family:var(--font-serif);font-size:17px;font-weight:400;color:var(--n700);line-height:1.9"><span class="label">Article</span> 文章正文使用衬线字体，行高 1.9，最大宽度 680px。 <span class="spec">17px / 32px / Serif</span></div>
-    <div class="type-row" style="font-size:13px;font-weight:400;color:var(--n500);line-height:1.5"><span class="label">Caption</span> 辅助说明文字、时间戳、标签 <span class="spec">13px / 20px / 400</span></div>
-    <div class="type-row" style="font-family:var(--font-mono);font-size:13px;font-weight:400;color:var(--p600);line-height:1.6"><span class="label">Code</span> <code style="background:var(--n100);padding:2px 6px;border-radius:4px">const blog = createApp()</code> <span class="spec">13px / Mono</span></div>
+    <div class="type-row" style="font-size:24px;font-weight:700;color:var(--n800);line-height:1.4"><span class="label">H2 / Title</span> 博客系统的设计原则 <span class="spec">24px / 34px / 700</span></div>
+    <div class="type-row" style="font-size:20px;font-weight:600;color:var(--n800);line-height:1.5"><span class="label">H3 / Subtitle</span> 阅读体验优化策略 <span class="spec">20px / 30px / 600</span></div>
+    <div class="type-row" style="font-size:16px;font-weight:400;color:var(--n700);line-height:1.75"><span class="label">Body</span> 这是一段正文文字，用于描述界面中的常规内容。 <span class="spec">16px / 28px / 400</span></div>
+    <div class="type-row" style="font-family:var(--font-serif);font-size:18px;font-weight:400;color:var(--n700);line-height:1.9"><span class="label">Article</span> 文章正文使用衬线字体，行高 1.9，最大宽度 680px。 <span class="spec">18px / 34px / Serif</span></div>
+    <div class="type-row" style="font-size:14px;font-weight:400;color:var(--n500);line-height:1.5"><span class="label">Caption</span> 辅助说明文字、时间戳、标签 <span class="spec">14px / 20px / 400</span></div>
+    <div class="type-row" style="font-family:var(--font-mono);font-size:14px;font-weight:400;color:var(--p600);line-height:1.6"><span class="label">Code</span> <code style="background:var(--n100);padding:2px 6px;border-radius:4px">const blog = createApp()</code> <span class="spec">14px / Mono</span></div>
   </div>
 
   <h2 class="sub-title">间距系统</h2>
@@ -382,13 +382,11 @@ button{font-family:inherit;cursor:pointer;border:none}
       <tr><td>BlogPageShell</td><td><code>width?: 'narrow' | 'standard' | 'wide'</code></td><td>default</td><td>前台页面骨架：统一顶部留白、内容宽度与移动端边距</td></tr>
       <tr><td>BlogPageHeader</td><td><code>title, description?</code></td><td>icon / meta / actions</td><td>分类/标签等列表页头部：标题 + 描述 + 统计 + 操作</td></tr>
       <tr><td>StatCard</td><td><code>label, value, align?</code></td><td>icon</td><td>后台统计 KPI 卡片，支持左侧图标布局</td></tr>
-      <tr><td>ArticleCard</td><td><code>article: Article</code></td><td>—</td><td>文章卡片：缩略图 + 标签 + 标题 + 摘要 + 元信息</td></tr>
-      <tr><td>TableOfContents</td><td><code>headings: Heading[]</code></td><td>—</td><td>自动从 Markdown 生成目录，滚动高亮</td></tr>
-      <tr><td>AuthorCard</td><td><code>author: User</code></td><td>action</td><td>作者信息卡片：头像 + 简介 + 统计 + 关注</td></tr>
-      <tr><td>CommentItem</td><td><code>comment: Comment</code></td><td>actions</td><td>评论项：头像 + 内容 + 回复 + 点赞</td></tr>
-      <tr><td>MarkdownEditor</td><td><code>modelValue: string</code></td><td>toolbar</td><td>Markdown 编辑器：分屏预览 + 工具栏</td></tr>
-      <tr><td>TagSelector</td><td><code>modelValue: string[]</code></td><td>—</td><td>标签选择器：输入 + 自动补全</td></tr>
-      <tr><td>NotificationItem</td><td><code>notification: Notif</code></td><td>actions</td><td>通知项：图标 + 内容 + 时间 + 操作</td></tr>
+      <tr><td>ArticleCard</td><td><code>article: ArticleCardItem, index?: number</code></td><td>default</td><td>文章卡片：缩略图 + 标签 + 标题 + 摘要 + 元信息</td></tr>
+      <tr><td>ArticleTOC</td><td><code>content: string</code></td><td>—</td><td>自动从 Markdown 生成目录，滚动高亮，emit <code>toc-ready</code></td></tr>
+      <tr><td>TagCategorySelector</td><td><code>selectedTags: Array, selectedCategory: number | string</code></td><td>—</td><td>文章分类与标签选择器</td></tr>
+      <tr><td>ShareButton</td><td><code>article: ArticleData</code></td><td>default</td><td>文章分享：链接、二维码与社交平台入口</td></tr>
+      <tr><td>Editor</td><td><code>modelValue: string, height?: number</code></td><td>—</td><td>富文本/Markdown 编辑器封装</td></tr>
     </tbody>
   </table>
 

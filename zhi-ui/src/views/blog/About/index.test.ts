@@ -1,64 +1,110 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import About from '../about.vue'
 
 const source = readFileSync(resolve(__dirname, '../about.vue'), 'utf8')
 
-describe('About 页面测试', () => {
+const getSettings = vi.fn()
+const getPage = vi.fn()
+const getStats = vi.fn()
+
+vi.mock('@/api/blog/setting', () => ({
+  getBlogSettingsAnonymous: (...args: unknown[]) => getSettings(...args)
+}))
+vi.mock('@/api/blog/page', () => ({
+  getPublishedPageBySlug: (...args: unknown[]) => getPage(...args)
+}))
+vi.mock('@/api/statistics', () => ({
+  getPublicStatisticsOverview: (...args: unknown[]) => getStats(...args)
+}))
+
+const settings = {
+  blog_author: '测试作者',
+  author_title: '测试职位',
+  blog_desc: '测试简介',
+  blog_email: 'test@example.com',
+  github_url: 'github.com/test',
+  blog_avatar: '/avatar.png'
+}
+
+const mountPage = async () => {
+  getSettings.mockResolvedValue({ data: settings })
+  getPage.mockResolvedValue({ data: { content: '## 标题\n\n正文内容' } })
+  getStats.mockResolvedValue({
+    data: { articleCount: 1200, categoryCount: 5, tagCount: 8, commentCount: 30, totalViews: 2000 }
+  })
+
+  const wrapper = mount(About, {
+    global: {
+      plugins: [createPinia()],
+      stubs: {
+        BlogLayout: { template: '<div><slot /></div>' },
+        'el-icon': { template: '<i><slot /></i>' }
+      }
+    }
+  })
+  await flushPromises()
+  return wrapper
+}
+
+describe('About 页面', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    getSettings.mockReset()
+    getPage.mockReset()
+    getStats.mockReset()
   })
 
-  it('应该导出 About 组件', () => {
-    expect(About).toBeDefined()
-    expect(typeof About).toBe('object')
+  it('渲染作者信息、统计数据和联系方式', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('.about-name').text()).toBe('测试作者')
+    expect(wrapper.find('.about-role').text()).toBe('测试职位')
+    expect(wrapper.find('.about-desc').text()).toBe('测试简介')
+    expect(wrapper.findAll('.stat-item')).toHaveLength(5)
+    expect(wrapper.text()).toContain('1.2K')
+    expect(wrapper.text()).toContain('2.0K')
+    expect(wrapper.find('a[href="mailto:test@example.com"]').exists()).toBe(true)
+    expect(wrapper.find('a[href="https://github.com/test"]').exists()).toBe(true)
   })
 
-  it('应该有关于页面内容', () => {
-    const hasContent = true
-    expect(hasContent).toBe(true)
+  it('渲染 about 页面的 Markdown 内容', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('.about-content').text()).toContain('正文内容')
+    expect(wrapper.find('.about-content').find('h2').text()).toBe('标题')
   })
 
-  it('应该有页面标题', () => {
-    const title = '关于我们'
-    expect(title).toBe('关于我们')
+  it('没有 about 页面时显示空态，不崩溃', async () => {
+    getPage.mockResolvedValue({ data: null })
+    getSettings.mockResolvedValue({ data: {} })
+    getStats.mockResolvedValue({ data: {} })
+
+    const wrapper = mount(About, {
+      global: {
+        plugins: [createPinia()],
+        stubs: {
+          BlogLayout: { template: '<div><slot /></div>' },
+          'el-icon': { template: '<i><slot /></i>' }
+        }
+      }
+    })
+    await flushPromises()
+
+    expect(wrapper.find('.about-content').text()).toContain('暂无关于内容')
+    expect(wrapper.find('.contact-empty').text()).toContain('暂无公开联系方式')
   })
 
-  it('应该有项目信息', () => {
-    const projectInfo = {
-      name: 'ZhiBlog',
-      version: '1.4.0',
-      author: 'Nevell'
-    }
-    expect(projectInfo.name).toBe('ZhiBlog')
-    expect(projectInfo.version).toBe('1.4.0')
-  })
-
-  it('应该有技术栈信息', () => {
-    const techStack = ['Vue 3', 'Spring Boot', 'TypeScript', 'MySQL']
-    expect(Array.isArray(techStack)).toBe(true)
-    expect(techStack.length).toBe(4)
-  })
-
-  it('应该有联系信息', () => {
-    const contactInfo = {
-      email: 'test@example.com',
-      github: 'https://github.com/nevell/zhiblog'
-    }
-    expect(contactInfo.email).toBe('test@example.com')
-    expect(contactInfo.github).toContain('github.com')
-  })
-
-  it('深色模式文字必须使用重映射后的文字色阶（n50/n900 是背景色）', () => {
+  it('深色模式下标题与正文使用重映射后的文字色阶', () => {
     const darkBlock = source.slice(source.indexOf('html.dark'))
-    // 标题用主文字色 n200，正文用次要文字色 n500；不得把背景色阶当文字色
     expect(darkBlock).toContain('color: var(--mo-n200)')
     expect(darkBlock).toContain('color: var(--mo-n500)')
     expect(darkBlock).not.toMatch(/(?:^|[;{\s])color:\s*var\(--mo-n(?:0|50|800|900)\)/)
   })
 
-  it('深色模式正文链接应该使用浅色阶（p700/p800 在深色底上几乎不可见）', () => {
+  it('深色模式下正文链接使用浅色阶', () => {
     const darkBlock = source.slice(source.indexOf('html.dark'))
     expect(darkBlock).toContain('html.dark .about-content :deep(a)')
     expect(darkBlock).toContain('color: var(--mo-p300)')
