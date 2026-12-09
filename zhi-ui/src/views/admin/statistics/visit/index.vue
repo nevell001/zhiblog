@@ -484,7 +484,7 @@ onMounted(() => {
 
 <style scoped>
 .summary-card {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 .summary-header {
@@ -492,23 +492,23 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--mo-sp-2);
 }
 
 .rank-card {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 /* 搜索表单样式优化 */
 .search-form {
-  margin-bottom: 12px;
-  padding: 16px 16px 4px 16px;
+  margin-bottom: var(--mo-sp-3);
+  padding: var(--mo-sp-4) var(--mo-sp-4) var(--mo-sp-1) var(--mo-sp-4);
   background-color: var(--el-bg-color-page, #f5f7fa);
   border-radius: 4px;
 }
 
 .search-form :deep(.el-form-item) {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 .search-form :deep(.el-form-item__label) {
@@ -527,9 +527,9 @@ onMounted(() => {
 .clean-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mo-sp-2);
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 .clean-label {
@@ -551,7 +551,7 @@ onMounted(() => {
 }
 
 .mb8 {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 .top-right-btn {
@@ -560,22 +560,22 @@ onMounted(() => {
 
 @media (max-width: 768px) {
   .app-container {
-    padding: 8px;
+    padding: var(--mo-sp-2);
   }
 
   .search-form {
-    padding: 12px;
-    margin-bottom: 8px;
+    padding: var(--mo-sp-3);
+    margin-bottom: var(--mo-sp-2);
   }
 
   .search-form :deep(.el-form-item) {
-    margin-bottom: 10px;
+    margin-bottom: var(--mo-sp-2);
     display: block;
   }
 
   .search-form :deep(.el-form-item__label) {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: var(--mo-sp-1);
     text-align: left;
     width: 100% !important;
   }
@@ -591,7 +591,7 @@ onMounted(() => {
 
   .btn-full-width {
     width: 100%;
-    margin-bottom: 8px;
+    margin-bottom: var(--mo-sp-2);
   }
 }
 </style>

@@ -1649,9 +1649,9 @@ onMounted(async () => {
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--mo-sp-3);
   height: 52px;
-  padding: 0 20px;
+  padding: 0 var(--mo-sp-5);
   background: #fff;
   border-bottom: 1px solid #e7e5e4;
 }
@@ -1659,7 +1659,7 @@ onMounted(async () => {
 .back-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--mo-sp-1);
   padding: 0;
   color: #57534e;
   font-size: var(--el-font-size-base);
@@ -1694,7 +1694,7 @@ onMounted(async () => {
 .save-status {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mo-sp-2);
   color: #a8a29e;
   font-size: var(--el-font-size-extra-small);
   white-space: nowrap;
@@ -1741,7 +1741,7 @@ onMounted(async () => {
   align-items: center;
   gap: 2px;
   min-height: 42px;
-  padding: 0 16px;
+  padding: 0 var(--mo-sp-4);
   overflow-x: auto;
   background: #fafaf9;
   border-bottom: 1px solid #e7e5e4;
@@ -1753,7 +1753,7 @@ onMounted(async () => {
   justify-content: center;
   min-width: 32px;
   height: 32px;
-  padding: 0 6px;
+  padding: 0 var(--mo-sp-2);
   color: #57534e;
   font: inherit;
   font-size: var(--el-font-size-base);
@@ -1775,7 +1775,7 @@ onMounted(async () => {
   flex-shrink: 0;
   width: 1px;
   height: 20px;
-  margin: 0 6px;
+  margin: 0 var(--mo-sp-2);
   background: #d6d3d1;
 }
 
@@ -1805,7 +1805,7 @@ onMounted(async () => {
 
 .editor-pane {
   min-width: 0;
-  padding: 16px 20px;
+  padding: var(--mo-sp-4) var(--mo-sp-5);
   overflow-y: auto;
 }
 
@@ -1833,8 +1833,8 @@ onMounted(async () => {
 }
 
 .editor-preview :deep(h2) {
-  margin: 18px 0 10px;
-  padding-bottom: 6px;
+  margin: var(--mo-sp-5) 0 var(--mo-sp-2);
+  padding-bottom: var(--mo-sp-2);
   color: #1c1917;
   font-size: var(--el-font-size-large);
   font-weight: 600;
@@ -1842,18 +1842,18 @@ onMounted(async () => {
 }
 
 .editor-preview :deep(h3) {
-  margin: 14px 0 8px;
+  margin: var(--mo-sp-3) 0 var(--mo-sp-2);
   color: #292524;
   font-size: var(--el-font-size-medium);
   font-weight: 600;
 }
 
 .editor-preview :deep(p) {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 .editor-preview :deep(code) {
-  padding: 2px 6px;
+  padding: 2px var(--mo-sp-2);
   color: #4f46e5;
   font-size: var(--el-font-size-small);
   background: #f5f5f4;
@@ -1861,8 +1861,8 @@ onMounted(async () => {
 }
 
 .editor-preview :deep(blockquote) {
-  margin: 12px 0;
-  padding: 10px 16px;
+  margin: var(--mo-sp-3) 0;
+  padding: var(--mo-sp-2) var(--mo-sp-4);
   color: #57534e;
   font-style: italic;
   background: #eef2ff;
@@ -1882,17 +1882,17 @@ onMounted(async () => {
 .editor-side-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--mo-sp-3);
   min-width: 0;
   max-height: min(760px, calc(92vh - 92px));
-  padding: 16px;
+  padding: var(--mo-sp-4);
   overflow-y: auto;
   background: #fcfcfb;
   border-left: 1px solid #e7e5e4;
 }
 
 .side-section {
-  padding-bottom: 14px;
+  padding-bottom: var(--mo-sp-3);
   border-bottom: 1px solid #e7e5e4;
 }
 
@@ -1902,7 +1902,7 @@ onMounted(async () => {
 
 .side-title {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: var(--mo-sp-2);
   color: #57534e;
   font-size: var(--el-font-size-extra-small);
   font-weight: 600;
@@ -1933,8 +1933,8 @@ onMounted(async () => {
 .cover-preview {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: var(--mo-sp-2);
+  margin-top: var(--mo-sp-2);
 }
 
 .cover-preview img {
@@ -1959,8 +1959,8 @@ onMounted(async () => {
   bottom: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 0 0;
+  gap: var(--mo-sp-2);
+  padding: var(--mo-sp-3) 0 0;
   margin-top: auto;
   background: linear-gradient(180deg, rgb(252 252 251 / 70%), #fcfcfb 18%);
   border-top: 1px solid #e7e5e4;
@@ -1974,7 +1974,7 @@ onMounted(async () => {
 .action-buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--mo-sp-2);
 }
 
 .side-actions .action-buttons :deep(.el-button) {
@@ -1984,7 +1984,7 @@ onMounted(async () => {
 /* 文章状态标签样式优化 */
 .article-status-tag {
   font-size: var(--el-font-size-small);
-  padding: 4px 10px;
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: 4px;
   font-weight: 500;
 }
@@ -1992,7 +1992,7 @@ onMounted(async () => {
 /* 分类标签样式优化 */
 .category-tag {
   font-size: var(--el-font-size-extra-small);
-  padding: 3px 8px;
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: 3px;
   font-weight: 500;
 }
@@ -2000,7 +2000,7 @@ onMounted(async () => {
 /* 置顶标签样式优化 */
 .article-top-tag {
   font-size: var(--el-font-size-extra-small);
-  padding: 2px 6px;
+  padding: 2px var(--mo-sp-2);
   border-radius: 3px;
   font-weight: 600;
 }
@@ -2008,7 +2008,7 @@ onMounted(async () => {
 /* 推荐标签样式优化 */
 .article-recommend-tag {
   font-size: var(--el-font-size-extra-small);
-  padding: 2px 6px;
+  padding: 2px var(--mo-sp-2);
   border-radius: 3px;
   font-weight: 600;
 }
@@ -2021,22 +2021,22 @@ onMounted(async () => {
 
 /* 标签样式优化 */
 .mr-1 {
-  margin-right: 4px;
+  margin-right: var(--mo-sp-1);
 }
 
 .ml-1 {
-  margin-left: 4px;
+  margin-left: var(--mo-sp-1);
 }
 
 .ml-2 {
-  margin-left: 8px;
+  margin-left: var(--mo-sp-2);
 }
 
 /* 文章标题包装器样式 */
 .article-title-wrapper {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mo-sp-2);
   width: 100%;
   overflow: hidden;
 }
@@ -2082,7 +2082,7 @@ onMounted(async () => {
   .article-title-wrapper {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: var(--mo-sp-1);
   }
 
   .article-title-text {
@@ -2129,15 +2129,15 @@ onMounted(async () => {
 /* 下拉选项样式优化 */
 :deep(.el-select-dropdown__item) {
   font-size: var(--el-font-size-small);
-  padding: 8px 12px;
+  padding: var(--mo-sp-2) var(--mo-sp-3);
   line-height: 1.4;
 }
 
 /* 响应式样式 */
 @media (max-width: 768px) {
   .editor-topbar {
-    gap: 8px;
-    padding: 0 16px;
+    gap: var(--mo-sp-2);
+    padding: 0 var(--mo-sp-4);
   }
 
   .save-status {
@@ -2145,7 +2145,7 @@ onMounted(async () => {
   }
 
   .editor-toolbar {
-    padding: 0 12px;
+    padding: 0 var(--mo-sp-3);
   }
 
   .editor-body {
@@ -2187,28 +2187,28 @@ onMounted(async () => {
 
   :deep(.el-select-dropdown__item) {
     font-size: var(--el-font-size-extra-small);
-    padding: 6px 10px;
+    padding: var(--mo-sp-2) var(--mo-sp-2);
   }
 
   :deep(.el-tag) {
     font-size: var(--el-font-size-extra-small);
-    padding: 3px 8px;
+    padding: var(--mo-sp-1) var(--mo-sp-2);
   }
 
   .article-status-tag {
     font-size: var(--el-font-size-extra-small);
-    padding: 3px 8px;
+    padding: var(--mo-sp-1) var(--mo-sp-2);
   }
 
   .category-tag {
     font-size: var(--el-font-size-extra-small);
-    padding: 2px 6px;
+    padding: 2px var(--mo-sp-2);
   }
 
   .article-top-tag,
   .article-recommend-tag {
     font-size: var(--el-font-size-extra-small);
-    padding: 1px 4px;
+    padding: 1px var(--mo-sp-1);
   }
 
   .text-muted {
@@ -2248,28 +2248,28 @@ onMounted(async () => {
 
   :deep(.el-select-dropdown__item) {
     font-size: var(--el-font-size-extra-small);
-    padding: 5px 8px;
+    padding: var(--mo-sp-1) var(--mo-sp-2);
   }
 
   :deep(.el-tag) {
     font-size: var(--el-font-size-extra-small);
-    padding: 2px 6px;
+    padding: 2px var(--mo-sp-2);
   }
 
   .article-status-tag {
     font-size: var(--el-font-size-extra-small);
-    padding: 2px 6px;
+    padding: 2px var(--mo-sp-2);
   }
 
   .category-tag {
     font-size: var(--el-font-size-extra-small);
-    padding: 2px 5px;
+    padding: 2px var(--mo-sp-1);
   }
 
   .article-top-tag,
   .article-recommend-tag {
     font-size: var(--el-font-size-extra-small);
-    padding: 1px 3px;
+    padding: 1px var(--mo-sp-1);
   }
 
   .text-muted {
@@ -2577,10 +2577,10 @@ html.dark .mo-editor-form :deep(.ql-selected) {
 }
 /* 定时发布时间选择 */
 .publish-time-picker {
-  margin-top: 8px;
+  margin-top: var(--mo-sp-2);
 }
 .schedule-tip {
-  margin-top: 6px;
+  margin-top: var(--mo-sp-2);
   font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
   color: var(--mo-n500);
@@ -2591,7 +2591,7 @@ html.dark .mo-editor-form :deep(.ql-selected) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 .recycle-toolbar .recycle-tip {
   font-size: var(--el-font-size-small);

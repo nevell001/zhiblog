@@ -602,14 +602,14 @@ onUnmounted(() => {
 <style scoped>
 /* 搜索表单样式优化 */
 .search-form {
-  margin-bottom: 12px;
-  padding: 16px 16px 4px 16px;
+  margin-bottom: var(--mo-sp-3);
+  padding: var(--mo-sp-4) var(--mo-sp-4) var(--mo-sp-1) var(--mo-sp-4);
   background-color: var(--el-bg-color-page, #f5f7fa);
   border-radius: 4px;
 }
 
 .search-form :deep(.el-form-item) {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 /* 查询输入框与状态下拉样式 */
@@ -630,7 +630,7 @@ onUnmounted(() => {
 
 /* 按钮区域样式 */
 .mb8 {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 @media (max-width: 768px) {

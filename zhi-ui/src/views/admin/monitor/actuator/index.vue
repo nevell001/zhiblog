@@ -13,14 +13,14 @@
           description="以下是 Spring Boot Actuator 提供的所有监控端点，点击链接可查看详细信息"
           :closable="false"
           show-icon
-          style="margin-bottom: 20px"
+          style="margin-bottom: var(--mo-sp-5)"
         />
         <el-row :gutter="20">
           <el-col
             v-for="(endpoint, key) in endpoints"
             :key="key"
             :span="12"
-            style="margin-bottom: 15px"
+            style="margin-bottom: var(--mo-sp-4)"
           >
             <el-card shadow="hover" class="endpoint-card">
               <template #header>
@@ -66,7 +66,7 @@
       <div v-loading="detailLoading">
         <div v-if="detailData" class="detail-content">
           <!-- 搜索框 -->
-          <div v-if="isEnvEndpoint" style="margin-bottom: 15px">
+          <div v-if="isEnvEndpoint" style="margin-bottom: var(--mo-sp-4)">
             <el-input v-model="searchText" placeholder="搜索配置项..." clearable>
               <template #prefix>
                 <el-icon><Search /></el-icon>
@@ -77,7 +77,7 @@
           <el-button
             type="primary"
             size="small"
-            style="margin-bottom: 10px"
+            style="margin-bottom: var(--mo-sp-2)"
             @click="copyToClipboard"
           >
             <el-icon><CopyDocument /></el-icon>
@@ -86,7 +86,7 @@
           <el-button
             type="success"
             size="small"
-            style="margin-bottom: 10px"
+            style="margin-bottom: var(--mo-sp-2)"
             @click="openInNewWindow"
           >
             <el-icon><View /></el-icon>
@@ -139,7 +139,7 @@
               v-model="searchText"
               placeholder="搜索配置类..."
               clearable
-              style="margin-bottom: 15px"
+              style="margin-bottom: var(--mo-sp-4)"
             >
               <template #prefix>
                 <el-icon><Search /></el-icon>
@@ -185,7 +185,7 @@
               v-model="searchText"
               placeholder="搜索配置项..."
               clearable
-              style="margin-bottom: 15px"
+              style="margin-bottom: var(--mo-sp-4)"
             >
               <template #prefix>
                 <el-icon><Search /></el-icon>
@@ -629,7 +629,7 @@ onMounted(async () => {
 .endpoint-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
 }
 
 .endpoint-name {
@@ -640,7 +640,7 @@ onMounted(async () => {
 .endpoint-content {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--mo-sp-2);
 }
 
 .endpoint-url {
@@ -648,7 +648,7 @@ onMounted(async () => {
   color: var(--el-text-color-secondary);
   word-break: break-all;
   margin: 0;
-  padding: 8px;
+  padding: var(--mo-sp-2);
   background-color: var(--el-fill-color-light);
   border-radius: 4px;
 }
@@ -659,17 +659,17 @@ onMounted(async () => {
 }
 
 .metrics-list {
-  margin-top: 10px;
+  margin-top: var(--mo-sp-2);
 }
 
 .health-display {
-  margin-top: 10px;
+  margin-top: var(--mo-sp-2);
 }
 
 .health-component-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 
@@ -680,17 +680,17 @@ onMounted(async () => {
 }
 
 .health-component-detail {
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .info-display {
-  margin-top: 10px;
+  margin-top: var(--mo-sp-2);
 }
 
 .info-item-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 
@@ -701,17 +701,17 @@ onMounted(async () => {
 }
 
 .info-item-detail {
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .configprops-display {
-  margin-top: 10px;
+  margin-top: var(--mo-sp-2);
 }
 
 .configprops-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 
@@ -722,17 +722,17 @@ onMounted(async () => {
 }
 
 .configprops-detail {
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .env-display {
-  margin-top: 10px;
+  margin-top: var(--mo-sp-2);
 }
 
 .env-source-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 
@@ -743,12 +743,12 @@ onMounted(async () => {
 }
 
 .empty-properties {
-  padding: 20px 0;
+  padding: var(--mo-sp-5) 0;
 }
 
 .json-display {
   background-color: var(--el-fill-color-light);
-  padding: 15px;
+  padding: var(--mo-sp-4);
   border-radius: 4px;
   font-family: 'Courier New', Courier, monospace;
   font-size: var(--el-font-size-small);

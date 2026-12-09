@@ -462,7 +462,7 @@ function onSwitchProfileTab(event: Event) {
 
 .profile-shell {
   max-width: 1240px;
-  padding: 24px 32px 32px;
+  padding: var(--mo-sp-6) var(--mo-sp-7) var(--mo-sp-7);
   margin: 0 auto;
 }
 
@@ -470,8 +470,8 @@ function onSwitchProfileTab(event: Event) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 18px 20px;
+  gap: var(--mo-sp-5);
+  padding: var(--mo-sp-5) var(--mo-sp-5);
   background: var(--mo-n0, #fff);
   border: 1px solid var(--mo-n200, #e7e5e4);
   border-radius: 12px;
@@ -482,7 +482,7 @@ function onSwitchProfileTab(event: Event) {
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: 16px;
+  gap: var(--mo-sp-4);
 }
 
 .profile-avatar {
@@ -517,7 +517,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .profile-kicker {
-  margin-bottom: 4px;
+  margin-bottom: var(--mo-sp-1);
   color: var(--mo-p700, #4338ca);
   font-size: var(--el-font-size-extra-small);
   font-weight: 700;
@@ -526,14 +526,14 @@ function onSwitchProfileTab(event: Event) {
 .name {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   color: var(--mo-n900, #1c1917);
   font-size: var(--el-font-size-extra-large);
   font-weight: 700;
 }
 
 .verify {
-  padding: 2px 8px;
+  padding: 2px var(--mo-sp-2);
   color: var(--mo-p700, #4338ca);
   font-size: var(--el-font-size-extra-small);
   font-weight: 600;
@@ -542,7 +542,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .bio {
-  margin-top: 4px;
+  margin-top: var(--mo-sp-1);
   overflow: hidden;
   color: var(--mo-n500, #78716c);
   font-size: var(--el-font-size-small);
@@ -553,14 +553,14 @@ function onSwitchProfileTab(event: Event) {
 .profile-actions {
   display: flex;
   flex-shrink: 0;
-  gap: 8px;
+  gap: var(--mo-sp-2);
 }
 
 .profile-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
+  gap: var(--mo-sp-3);
+  margin-top: var(--mo-sp-3);
 }
 
 .stat-card {
@@ -568,7 +568,7 @@ function onSwitchProfileTab(event: Event) {
   align-items: center;
   justify-content: space-between;
   min-height: 72px;
-  padding: 14px 16px;
+  padding: var(--mo-sp-3) var(--mo-sp-4);
   text-align: left;
   cursor: pointer;
   background: var(--mo-n0, #fff);
@@ -606,7 +606,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .profile-main-grid {
-  margin-top: 16px;
+  margin-top: var(--mo-sp-4);
 }
 
 .profile-workspace {
@@ -619,12 +619,12 @@ function onSwitchProfileTab(event: Event) {
 
 .profile-tabs {
   display: flex;
-  padding: 0 18px;
+  padding: 0 var(--mo-sp-5);
   border-bottom: 1px solid var(--mo-n200, #e7e5e4);
 }
 
 .profile-tabs .tab {
-  padding: 14px 16px;
+  padding: var(--mo-sp-3) var(--mo-sp-4);
   color: var(--mo-n500, #78716c);
   font-size: var(--el-font-size-base);
   font-weight: 500;
@@ -650,8 +650,8 @@ function onSwitchProfileTab(event: Event) {
   justify-content: center;
   min-width: 18px;
   height: 18px;
-  margin-left: 6px;
-  padding: 0 5px;
+  margin-left: var(--mo-sp-2);
+  padding: 0 var(--mo-sp-1);
   color: #fff;
   font-size: var(--el-font-size-extra-small);
   font-weight: 600;
@@ -661,14 +661,14 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .profile-content {
-  padding: 18px;
+  padding: var(--mo-sp-5);
 }
 
 /* 账号设置页签：账号信息 + 子 Tab */
 .profile-settings {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--mo-sp-4);
 }
 
 .settings-account-info {
@@ -683,18 +683,18 @@ function onSwitchProfileTab(event: Event) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: var(--mo-sp-3);
+  margin-bottom: var(--mo-sp-5);
 }
 
 .filter-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--mo-sp-2);
 }
 
 .ftag {
-  padding: 5px 14px;
+  padding: var(--mo-sp-1) var(--mo-sp-3);
   color: var(--mo-n600, #57534e);
   font-size: var(--el-font-size-small);
   cursor: pointer;
@@ -720,7 +720,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .article-table th {
-  padding: 12px 16px;
+  padding: var(--mo-sp-3) var(--mo-sp-4);
   color: var(--mo-n600, #57534e);
   font-size: var(--el-font-size-extra-small);
   font-weight: 600;
@@ -731,7 +731,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .article-table td {
-  padding: 14px 16px;
+  padding: var(--mo-sp-3) var(--mo-sp-4);
   color: var(--mo-n700, #44403c);
   border-bottom: 1px solid var(--mo-n100, #f5f5f4);
 }
@@ -757,7 +757,7 @@ function onSwitchProfileTab(event: Event) {
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   font-size: var(--el-font-size-extra-small);
   font-weight: 500;
   border-radius: 4px;
@@ -790,11 +790,11 @@ function onSwitchProfileTab(event: Event) {
 
 .actions {
   display: flex;
-  gap: 4px;
+  gap: var(--mo-sp-1);
 }
 
 .act {
-  padding: 4px 10px;
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   color: var(--mo-n500, #78716c);
   font: inherit;
   font-size: var(--el-font-size-extra-small);
@@ -820,7 +820,7 @@ function onSwitchProfileTab(event: Event) {
   align-items: center;
   justify-content: center;
   min-height: 220px;
-  padding: 32px;
+  padding: var(--mo-sp-7);
   text-align: center;
   background: var(--mo-n0, #fff);
   border: 1px solid var(--mo-n200, #e7e5e4);
@@ -834,7 +834,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .empty-desc {
-  margin: 8px 0 18px;
+  margin: var(--mo-sp-2) 0 var(--mo-sp-5);
   color: var(--mo-n500, #78716c);
   font-size: var(--el-font-size-small);
 }
@@ -849,9 +849,9 @@ function onSwitchProfileTab(event: Event) {
 .detail-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   min-width: 0;
-  padding: 11px 12px;
+  padding: var(--mo-sp-3) var(--mo-sp-3);
   color: var(--mo-n600, #57534e);
   font-size: var(--el-font-size-small);
   border-bottom: 1px solid var(--mo-n100, #f5f5f4);
@@ -876,12 +876,12 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .settings-tabs :deep(.el-tabs__header) {
-  margin-bottom: 14px;
+  margin-bottom: var(--mo-sp-3);
 }
 
 @media (max-width: 768px) {
   .profile-shell {
-    padding: 16px;
+    padding: var(--mo-sp-4);
   }
 
   .profile-summary {
@@ -909,7 +909,7 @@ function onSwitchProfileTab(event: Event) {
 
   .article-table th,
   .article-table td {
-    padding: 8px;
+    padding: var(--mo-sp-2);
   }
 
   .hide-mobile {
@@ -928,9 +928,9 @@ function onSwitchProfileTab(event: Event) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px 12px;
+  padding: 0 var(--mo-sp-1) var(--mo-sp-3);
   border-bottom: 1px solid var(--mo-n200, #e7e5e4);
-  margin-bottom: 4px;
+  margin-bottom: var(--mo-sp-1);
 }
 
 .notify-title {
@@ -943,8 +943,8 @@ function onSwitchProfileTab(event: Event) {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 4px;
+  gap: var(--mo-sp-3);
+  padding: var(--mo-sp-3) var(--mo-sp-1);
   border-bottom: 1px solid var(--mo-n100, #f5f5f4);
   transition: background 0.15s;
 }
@@ -966,7 +966,7 @@ function onSwitchProfileTab(event: Event) {
   flex-shrink: 0;
   width: 8px;
   height: 8px;
-  margin-top: 6px;
+  margin-top: var(--mo-sp-2);
   background: var(--mo-p600, #4f46e5);
   border-radius: 50%;
 }
@@ -984,7 +984,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .notify-preview {
-  margin: 4px 0 0;
+  margin: var(--mo-sp-1) 0 0;
   overflow: hidden;
   color: var(--mo-n400, #a8a29e);
   font-size: var(--el-font-size-extra-small);
@@ -995,7 +995,7 @@ function onSwitchProfileTab(event: Event) {
 
 .notify-time {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--mo-sp-1);
   color: var(--mo-n400, #a8a29e);
   font-size: var(--el-font-size-extra-small);
 }

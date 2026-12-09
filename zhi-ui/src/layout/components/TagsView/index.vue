@@ -304,17 +304,17 @@ function handleScroll() {
       border: 1px solid var(--tags-item-border, #d8dce5);
       color: var(--tags-item-text, #495060);
       background: var(--tags-item-bg, #fff);
-      padding: 0 8px;
+      padding: 0 var(--mo-sp-2);
       font-size: var(--el-font-size-extra-small);
-      margin-left: 5px;
-      margin-top: 4px;
+      margin-left: var(--mo-sp-1);
+      margin-top: var(--mo-sp-1);
 
       &:first-of-type {
-        margin-left: 15px;
+        margin-left: var(--mo-sp-4);
       }
 
       &:last-of-type {
-        margin-right: 15px;
+        margin-right: var(--mo-sp-4);
       }
 
       &.active {
@@ -330,7 +330,7 @@ function handleScroll() {
           height: 8px;
           border-radius: 50%;
           position: relative;
-          margin-right: 5px;
+          margin-right: var(--mo-sp-1);
         }
       }
     }
@@ -346,7 +346,7 @@ function handleScroll() {
     z-index: 3000;
     position: absolute;
     list-style-type: none;
-    padding: 5px 0;
+    padding: var(--mo-sp-1) 0;
     border-radius: 4px;
     font-size: var(--el-font-size-extra-small);
     font-weight: 400;
@@ -356,7 +356,7 @@ function handleScroll() {
 
     li {
       margin: 0;
-      padding: 7px 16px;
+      padding: var(--mo-sp-2) var(--mo-sp-4);
       cursor: pointer;
 
       &:hover {

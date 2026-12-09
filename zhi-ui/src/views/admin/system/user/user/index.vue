@@ -11,7 +11,7 @@
                 placeholder="请输入部门名称"
                 clearable
                 prefix-icon="Search"
-                style="margin-bottom: 20px"
+                style="margin-bottom: var(--mo-sp-5)"
               />
             </div>
             <div class="head-container">

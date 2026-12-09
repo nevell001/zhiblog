@@ -31,7 +31,7 @@
       </el-col>
     </el-row>
 
-    <el-row :gutter="20" style="margin-top: 20px">
+    <el-row :gutter="20" style="margin-top: var(--mo-sp-5)">
       <el-col :span="12">
         <el-card header="文章发布趋势">
           <div v-if="articleReady" id="articleChart" style="height: 300px"></div>
@@ -222,6 +222,6 @@ onMounted(() => {
 
 <style scoped>
 .kpi-row {
-  margin-bottom: 20px;
+  margin-bottom: var(--mo-sp-5);
 }
 </style>

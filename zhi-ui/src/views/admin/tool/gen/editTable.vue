@@ -496,7 +496,7 @@ loadMenuOptions()
 .form-footer {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-top: 20px;
+  gap: var(--mo-sp-3);
+  margin-top: var(--mo-sp-5);
 }
 </style>

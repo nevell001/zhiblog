@@ -6,8 +6,8 @@
       style="
         color: red;
         font-size: var(--el-font-size-extra-small);
-        margin-bottom: 10px;
-        padding: 5px;
+        margin-bottom: var(--mo-sp-2);
+        padding: var(--mo-sp-1);
         border: 1px solid red;
       "
     >
@@ -329,7 +329,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 }
 
 .permission-tag {
-  margin-left: 8px;
+  margin-left: var(--mo-sp-2);
   font-size: var(--el-font-size-extra-small);
 }
 
@@ -345,7 +345,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 }
 
 .menu-item {
-  padding: 0 20px;
+  padding: 0 var(--mo-sp-5);
   height: 56px;
   line-height: 56px;
   font-size: var(--el-font-size-base);
@@ -381,7 +381,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 }
 
 .menu-title {
-  margin-left: 10px;
+  margin-left: var(--mo-sp-2);
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -392,7 +392,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 .svg-icon {
   font-size: var(--el-font-size-large);
   vertical-align: middle;
-  margin-right: 5px;
+  margin-right: var(--mo-sp-1);
   width: 1em;
   height: 1em;
   display: inline-block;
@@ -442,7 +442,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 /* 确保嵌套菜单正确显示 */
 .nest-menu .el-menu-item,
 .nest-menu .el-sub-menu__title {
-  padding-left: 40px !important;
+  padding-left: var(--mo-sp-8) !important;
   min-height: 50px;
   line-height: 50px;
 }

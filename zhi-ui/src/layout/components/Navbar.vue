@@ -367,7 +367,7 @@ onUnmounted(() => {
 
     .right-menu-item {
       display: inline-block;
-      padding: 0 8px;
+      padding: 0 var(--mo-sp-2);
       height: 100%;
       font-size: var(--el-font-size-large);
       color: #5a5e66;
@@ -430,7 +430,7 @@ onUnmounted(() => {
         }
 
         .user-nickname {
-          margin-left: 5px;
+          margin-left: var(--mo-sp-1);
           font-size: var(--el-font-size-base);
           font-weight: bold;
         }
@@ -458,7 +458,7 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
+    padding: var(--mo-sp-3) var(--mo-sp-4);
     border-bottom: 1px solid var(--el-border-color-lighter);
     font-size: var(--el-font-size-base);
     font-weight: 600;
@@ -470,14 +470,14 @@ onUnmounted(() => {
   }
 
   .empty-tip {
-    padding: 32px 16px;
+    padding: var(--mo-sp-7) var(--mo-sp-4);
     text-align: center;
     color: var(--el-text-color-secondary);
     font-size: var(--el-font-size-small);
   }
 
   .notification-item {
-    padding: 12px 16px;
+    padding: var(--mo-sp-3) var(--mo-sp-4);
     border-bottom: 1px solid var(--el-border-color-lighter);
     cursor: pointer;
     transition: background 0.2s;
@@ -497,7 +497,7 @@ onUnmounted(() => {
     .notification-title {
       font-size: var(--el-font-size-small);
       color: var(--el-text-color-primary);
-      margin-bottom: 4px;
+      margin-bottom: var(--mo-sp-1);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -506,7 +506,7 @@ onUnmounted(() => {
     .notification-content {
       font-size: var(--el-font-size-extra-small);
       color: var(--el-text-color-secondary);
-      margin-bottom: 6px;
+      margin-bottom: var(--mo-sp-2);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -522,7 +522,7 @@ onUnmounted(() => {
   }
 
   .notification-footer {
-    padding: 8px 16px;
+    padding: var(--mo-sp-2) var(--mo-sp-4);
     text-align: center;
     border-top: 1px solid var(--el-border-color-lighter);
   }

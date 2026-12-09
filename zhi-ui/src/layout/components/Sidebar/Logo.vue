@@ -78,7 +78,7 @@ const getLogoTextColor = computed(() => {
       width: 32px;
       height: 32px;
       vertical-align: middle;
-      margin-right: 12px;
+      margin-right: var(--mo-sp-3);
     }
 
     & .sidebar-title {

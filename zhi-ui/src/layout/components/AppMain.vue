@@ -57,11 +57,11 @@ onUnmounted(() => {
 }
 
 .app-main:has(.copyright) {
-  padding-bottom: 36px;
+  padding-bottom: var(--mo-sp-8);
 }
 
 .fixed-header + .app-main {
-  padding-top: 50px;
+  padding-top: var(--mo-sp-9);
 }
 
 .hasTagsView {
@@ -71,7 +71,7 @@ onUnmounted(() => {
   }
 
   .fixed-header + .app-main {
-    padding-top: 84px;
+    padding-top: var(--mo-sp-11);
   }
 }
 </style>
@@ -80,7 +80,7 @@ onUnmounted(() => {
 // fix css style bug in open el-dialog
 .el-popup-parent--hidden {
   .fixed-header {
-    padding-right: 6px;
+    padding-right: var(--mo-sp-2);
   }
 }
 

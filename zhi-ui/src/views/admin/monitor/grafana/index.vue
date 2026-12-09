@@ -13,7 +13,7 @@
           description="Grafana 是一个开源的分析和可视化平台，用于查看和监控应用程序的指标数据"
           :closable="false"
           show-icon
-          style="margin-bottom: 20px"
+          style="margin-bottom: var(--mo-sp-5)"
         />
 
         <el-row :gutter="20">
@@ -58,7 +58,7 @@
           </el-col>
         </el-row>
 
-        <el-card shadow="hover" style="margin-top: 20px">
+        <el-card shadow="hover" style="margin-top: var(--mo-sp-5)">
           <template #header>
             <div class="card-header-item">
               <el-icon><InfoFilled /></el-icon>
@@ -91,7 +91,7 @@
                     title="Prometheus 地址"
                     type="success"
                     :closable="false"
-                    style="margin-top: 10px"
+                    style="margin-top: var(--mo-sp-2)"
                   >
                     http://prometheus:9090（Grafana 容器内按 Compose
                     服务名访问，与浏览器访问地址无关）
@@ -151,16 +151,16 @@ const openGrafana = () => {
 .card-header-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   font-weight: 500;
 }
 
 .grafana-content {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   align-items: center;
-  padding: 20px 0;
+  padding: var(--mo-sp-5) 0;
 }
 
 .grafana-url {
@@ -168,7 +168,7 @@ const openGrafana = () => {
   color: var(--el-text-color-secondary);
   word-break: break-all;
   margin: 0;
-  padding: 8px;
+  padding: var(--mo-sp-2);
   background-color: var(--el-fill-color-light);
   border-radius: 4px;
   width: 100%;
@@ -176,15 +176,15 @@ const openGrafana = () => {
 }
 
 .login-info {
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .usage-info {
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .usage-info h4 {
-  margin: 0 0 10px 0;
+  margin: 0 0 var(--mo-sp-2) 0;
   color: var(--el-text-color-primary);
 }
 

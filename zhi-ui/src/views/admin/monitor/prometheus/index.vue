@@ -13,7 +13,7 @@
           description="Prometheus 指标数据以纯文本格式显示，建议直接访问 Prometheus 服务查看可视化界面"
           :closable="false"
           show-icon
-          style="margin-bottom: 20px"
+          style="margin-bottom: var(--mo-sp-5)"
         />
         <el-row :gutter="20">
           <el-col :span="12">
@@ -56,7 +56,7 @@
             </el-card>
           </el-col>
         </el-row>
-        <el-card shadow="hover" style="margin-top: 20px">
+        <el-card shadow="hover" style="margin-top: var(--mo-sp-5)">
           <template #header>
             <div class="card-header-item">
               <el-icon><InfoFilled /></el-icon>
@@ -90,14 +90,19 @@
     >
       <div v-loading="metricsLoading">
         <div v-if="metricsData" class="metrics-content">
-          <el-button type="primary" size="small" style="margin-bottom: 10px" @click="copyMetrics">
+          <el-button
+            type="primary"
+            size="small"
+            style="margin-bottom: var(--mo-sp-2)"
+            @click="copyMetrics"
+          >
             <el-icon><CopyDocument /></el-icon>
             复制数据
           </el-button>
           <el-button
             type="success"
             size="small"
-            style="margin-bottom: 10px"
+            style="margin-bottom: var(--mo-sp-2)"
             @click="openMetricsInNewWindow"
           >
             <el-icon><View /></el-icon>
@@ -231,16 +236,16 @@ const runQuery = query => {
 .card-header-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mo-sp-2);
   font-weight: 500;
 }
 
 .metric-content {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   align-items: center;
-  padding: 20px 0;
+  padding: var(--mo-sp-5) 0;
 }
 
 .metric-url {
@@ -248,7 +253,7 @@ const runQuery = query => {
   color: var(--el-text-color-secondary);
   word-break: break-all;
   margin: 0;
-  padding: 8px;
+  padding: var(--mo-sp-2);
   background-color: var(--el-fill-color-light);
   border-radius: 4px;
   width: 100%;
@@ -256,16 +261,16 @@ const runQuery = query => {
 }
 
 .metric-examples {
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .metrics-content {
-  margin-top: 10px;
+  margin-top: var(--mo-sp-2);
 }
 
 .metrics-display {
   background-color: var(--el-fill-color-light);
-  padding: 15px;
+  padding: var(--mo-sp-4);
   border-radius: 4px;
   font-family: 'Courier New', Courier, monospace;
   font-size: var(--el-font-size-extra-small);

@@ -245,7 +245,7 @@ defineExpose({
 
 <style lang="scss" scoped>
 .setting-drawer-title {
-  margin-bottom: 12px;
+  margin-bottom: var(--mo-sp-3);
   color: var(--el-text-color-primary, rgba(0, 0, 0, 0.85));
   line-height: 22px;
   font-weight: bold;
@@ -259,12 +259,12 @@ defineExpose({
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  margin-top: 10px;
-  margin-bottom: 20px;
+  margin-top: var(--mo-sp-2);
+  margin-bottom: var(--mo-sp-5);
 
   .setting-drawer-block-checbox-item {
     position: relative;
-    margin-right: 16px;
+    margin-right: var(--mo-sp-4);
     border-radius: 2px;
     cursor: pointer;
 
@@ -279,8 +279,8 @@ defineExpose({
       right: 0;
       width: 100%;
       height: 100%;
-      padding-top: 15px;
-      padding-left: 24px;
+      padding-top: var(--mo-sp-4);
+      padding-left: var(--mo-sp-6);
       color: #1890ff;
       font-weight: 700;
       font-size: var(--el-font-size-base);
@@ -290,12 +290,12 @@ defineExpose({
 
 .drawer-item {
   color: var(--el-text-color-regular, rgba(0, 0, 0, 0.65));
-  padding: 12px 0;
+  padding: var(--mo-sp-3) 0;
   font-size: var(--el-font-size-base);
 
   .comp-style {
     float: right;
-    margin: -3px 8px 0px 0px;
+    margin: -3px var(--mo-sp-2) 0px 0px;
   }
 }
 </style>

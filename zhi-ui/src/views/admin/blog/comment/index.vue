@@ -454,7 +454,7 @@ getList()
 /* 评论状态标签样式优化 */
 .comment-status-tag {
   font-size: var(--el-font-size-small);
-  padding: 4px 8px;
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: 4px;
   font-weight: 500;
 }
@@ -463,7 +463,7 @@ getList()
 .reply-origin {
   width: 100%;
   max-height: 120px;
-  padding: 8px 12px;
+  padding: var(--mo-sp-2) var(--mo-sp-3);
   overflow-y: auto;
   color: var(--el-text-color-regular, #606266);
   font-size: var(--el-font-size-small);
@@ -477,7 +477,7 @@ getList()
 /* 状态标签深度样式控制 */
 :deep(.dict-tag) {
   font-size: var(--el-font-size-small);
-  padding: 4px 8px;
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: 4px;
   font-weight: 500;
   line-height: 1.4;
@@ -504,7 +504,7 @@ getList()
 /* 下拉选项样式优化 */
 :deep(.el-select-dropdown__item) {
   font-size: var(--el-font-size-small);
-  padding: 8px 12px;
+  padding: var(--mo-sp-2) var(--mo-sp-3);
   line-height: 1.4;
 }
 
@@ -529,12 +529,12 @@ getList()
 
   :deep(.el-select-dropdown__item) {
     font-size: var(--el-font-size-extra-small);
-    padding: 6px 10px;
+    padding: var(--mo-sp-2) var(--mo-sp-2);
   }
 
   :deep(.dict-tag) {
     font-size: var(--el-font-size-extra-small);
-    padding: 3px 6px;
+    padding: var(--mo-sp-1) var(--mo-sp-2);
   }
 }
 
@@ -558,12 +558,12 @@ getList()
 
   :deep(.el-select-dropdown__item) {
     font-size: var(--el-font-size-extra-small);
-    padding: 5px 8px;
+    padding: var(--mo-sp-1) var(--mo-sp-2);
   }
 
   :deep(.dict-tag) {
     font-size: var(--el-font-size-extra-small);
-    padding: 2px 5px;
+    padding: 2px var(--mo-sp-1);
   }
 }
 </style>

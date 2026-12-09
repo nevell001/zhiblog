@@ -1109,7 +1109,7 @@ html.dark .app-container {
 }
 
 .blog-setting-card {
-  margin-bottom: 20px;
+  margin-bottom: var(--mo-sp-5);
   background-color: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-light);
 }
@@ -1147,21 +1147,21 @@ html.dark .blog-setting-card {
 
 .card-extra {
   display: flex;
-  gap: 10px;
+  gap: var(--mo-sp-2);
 }
 
 .tab-alert {
-  margin-bottom: 20px;
+  margin-bottom: var(--mo-sp-5);
 }
 
 .blog-setting-tabs {
-  margin-top: 20px;
+  margin-top: var(--mo-sp-5);
 }
 
 :deep(.el-tabs__header) {
   background-color: var(--el-bg-color-page, #f5f7fa);
   border-radius: 8px 8px 0 0;
-  padding: 0 16px;
+  padding: 0 var(--mo-sp-4);
   margin: 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
@@ -1174,13 +1174,13 @@ html.dark .blog-setting-card {
   color: var(--el-text-color-regular, #606266);
   background-color: transparent;
   border: none;
-  padding: 0 20px;
+  padding: 0 var(--mo-sp-5);
   height: 40px;
   line-height: 40px;
   font-size: var(--el-font-size-base);
   font-weight: 500;
   border-radius: 4px;
-  margin-right: 4px;
+  margin-right: var(--mo-sp-1);
   transition: all 0.3s ease;
 }
 
@@ -1201,7 +1201,7 @@ html.dark .blog-setting-card {
 
 :deep(.el-tabs__content) {
   background-color: var(--el-bg-color-overlay, #ffffff);
-  padding: 24px;
+  padding: var(--mo-sp-6);
   border-radius: 0 0 8px 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
@@ -1210,14 +1210,14 @@ html.dark .blog-setting-card {
 .feature-groups {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--mo-sp-7);
 }
 
 .feature-group__head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 12px;
+  gap: var(--mo-sp-3);
+  padding-bottom: var(--mo-sp-3);
   border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
 }
 
@@ -1249,16 +1249,16 @@ html.dark .blog-setting-card {
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  margin-top: 16px;
+  gap: var(--mo-sp-4);
+  margin-top: var(--mo-sp-4);
 }
 
 .feature-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--mo-sp-3);
+  padding: var(--mo-sp-4);
   border: 1px solid var(--el-border-color-light, #e4e7ed);
   border-radius: 10px;
   background: var(--el-bg-color-overlay, #ffffff);
@@ -1279,7 +1279,7 @@ html.dark .blog-setting-card {
 .feature-card__body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--mo-sp-1);
 }
 
 .feature-card__label {
@@ -1296,8 +1296,8 @@ html.dark .blog-setting-card {
 
 .feature-card__badge {
   align-self: flex-start;
-  margin-top: 4px;
-  padding: 1px 8px;
+  margin-top: var(--mo-sp-1);
+  padding: 1px var(--mo-sp-2);
   font-size: var(--el-font-size-extra-small);
   border-radius: 10px;
   color: var(--el-color-success, #67c23a);
@@ -1306,14 +1306,14 @@ html.dark .blog-setting-card {
 
 /* 主题控制 */
 .theme-mode-group {
-  margin-right: 12px;
+  margin-right: var(--mo-sp-3);
 }
 
 .theme-color-control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--mo-sp-3);
 }
 
 .theme-color-input {
@@ -1329,16 +1329,16 @@ html.dark .blog-setting-card {
 .theme-preview-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  margin-top: 8px;
+  gap: var(--mo-sp-4);
+  margin-top: var(--mo-sp-2);
 }
 
 .theme-preview-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   width: 100%;
-  padding: 16px;
+  padding: var(--mo-sp-4);
   text-align: left;
   cursor: pointer;
   background: var(--el-bg-color-overlay, #ffffff);
@@ -1373,9 +1373,9 @@ html.dark .blog-setting-card {
 .theme-preview-surface {
   display: grid;
   grid-template-columns: 42px 1fr;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   height: 86px;
-  padding: 10px;
+  padding: var(--mo-sp-2);
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -1389,7 +1389,7 @@ html.dark .blog-setting-card {
 .theme-preview-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--mo-sp-2);
 }
 
 .theme-preview-content span {
@@ -1429,7 +1429,7 @@ html.dark .blog-setting-card {
 }
 
 .el-form-item {
-  margin-bottom: 20px;
+  margin-bottom: var(--mo-sp-5);
 }
 
 /* 暗色主题 */
@@ -1503,11 +1503,11 @@ html.dark .feature-group__icon {
   .card-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: var(--mo-sp-2);
   }
 
   :deep(.el-tabs__content) {
-    padding: 16px;
+    padding: var(--mo-sp-4);
   }
 
   .feature-grid {
