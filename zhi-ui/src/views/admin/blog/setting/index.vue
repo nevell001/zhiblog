@@ -1140,7 +1140,7 @@ html.dark .blog-setting-card {
 }
 
 .card-title {
-  font-size: 16px;
+  font-size: var(--el-font-size-medium);
   font-weight: bold;
   color: var(--el-text-color-primary, #303133);
 }
@@ -1177,7 +1177,7 @@ html.dark .blog-setting-card {
   padding: 0 20px;
   height: 40px;
   line-height: 40px;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   font-weight: 500;
   border-radius: 4px;
   margin-right: 4px;
@@ -1228,21 +1228,21 @@ html.dark .blog-setting-card {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  font-size: 18px;
+  font-size: var(--el-font-size-large);
   color: var(--el-color-primary, #409eff);
   background: var(--el-color-primary-light-9, #ecf5ff);
 }
 
 .feature-group__title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--el-font-size-medium);
   font-weight: 700;
   color: var(--el-text-color-primary, #303133);
 }
 
 .feature-group__desc {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-secondary, #909399);
 }
 
@@ -1283,13 +1283,13 @@ html.dark .blog-setting-card {
 }
 
 .feature-card__label {
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   font-weight: 600;
   color: var(--el-text-color-primary, #303133);
 }
 
 .feature-card__desc {
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
   color: var(--el-text-color-secondary, #909399);
 }
@@ -1298,7 +1298,7 @@ html.dark .blog-setting-card {
   align-self: flex-start;
   margin-top: 4px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: var(--el-font-size-extra-small);
   border-radius: 10px;
   color: var(--el-color-success, #67c23a);
   background: var(--el-color-success-light-9, #f0f9eb);
@@ -1322,7 +1322,7 @@ html.dark .blog-setting-card {
 
 .setting-tip {
   color: var(--el-text-color-secondary, #909399);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
 }
 
@@ -1359,14 +1359,14 @@ html.dark .blog-setting-card {
 
 .theme-preview-title {
   color: var(--el-text-color-primary, #303133);
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   font-weight: 700;
 }
 
 .theme-preview-desc {
   min-height: 36px;
   color: var(--el-text-color-secondary, #606266);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
 }
 

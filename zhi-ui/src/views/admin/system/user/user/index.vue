@@ -456,7 +456,7 @@
             <el-link
               type="primary"
               :underline="false"
-              style="font-size: 12px; vertical-align: baseline"
+              style="font-size: var(--el-font-size-extra-small); vertical-align: baseline"
               @click="importTemplate"
             >
               下载模板

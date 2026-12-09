@@ -618,7 +618,7 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 16px;
+  font-size: var(--el-font-size-medium);
   font-weight: bold;
 }
 
@@ -644,7 +644,7 @@ onMounted(async () => {
 }
 
 .endpoint-url {
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-secondary);
   word-break: break-all;
   margin: 0;
@@ -751,7 +751,7 @@ onMounted(async () => {
   padding: 15px;
   border-radius: 4px;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   line-height: 1.6;
   color: var(--el-text-color-primary);
   white-space: pre-wrap;

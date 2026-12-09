@@ -1662,7 +1662,7 @@ onMounted(async () => {
   gap: 4px;
   padding: 0;
   color: #57534e;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   cursor: pointer;
   background: transparent;
   border: 0;
@@ -1687,7 +1687,7 @@ onMounted(async () => {
 .title-input :deep(.el-input__inner) {
   height: 38px;
   color: #1c1917;
-  font-size: 18px;
+  font-size: var(--el-font-size-large);
   font-weight: 600;
 }
 
@@ -1696,7 +1696,7 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   color: #a8a29e;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   white-space: nowrap;
 }
 
@@ -1756,7 +1756,7 @@ onMounted(async () => {
   padding: 0 6px;
   color: #57534e;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   white-space: nowrap;
   cursor: pointer;
   background: transparent;
@@ -1787,7 +1787,7 @@ onMounted(async () => {
 }
 
 .view-modes .tool {
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 500;
 }
 
@@ -1828,7 +1828,7 @@ onMounted(async () => {
 
 .editor-preview {
   color: #57534e;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   line-height: 1.8;
 }
 
@@ -1836,7 +1836,7 @@ onMounted(async () => {
   margin: 18px 0 10px;
   padding-bottom: 6px;
   color: #1c1917;
-  font-size: 18px;
+  font-size: var(--el-font-size-large);
   font-weight: 600;
   border-bottom: 1px solid #e7e5e4;
 }
@@ -1844,7 +1844,7 @@ onMounted(async () => {
 .editor-preview :deep(h3) {
   margin: 14px 0 8px;
   color: #292524;
-  font-size: 16px;
+  font-size: var(--el-font-size-medium);
   font-weight: 600;
 }
 
@@ -1855,7 +1855,7 @@ onMounted(async () => {
 .editor-preview :deep(code) {
   padding: 2px 6px;
   color: #4f46e5;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   background: #f5f5f4;
   border-radius: 4px;
 }
@@ -1876,7 +1876,7 @@ onMounted(async () => {
   justify-content: center;
   min-height: 420px;
   color: #a8a29e;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
 }
 
 .editor-side-panel {
@@ -1904,7 +1904,7 @@ onMounted(async () => {
   display: block;
   margin-bottom: 8px;
   color: #57534e;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 600;
 }
 
@@ -1951,7 +1951,7 @@ onMounted(async () => {
   justify-content: space-between;
   height: 30px;
   color: #57534e;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 .side-actions {
@@ -1968,7 +1968,7 @@ onMounted(async () => {
 
 .word-count {
   color: #a8a29e;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
 }
 
 .action-buttons {
@@ -1983,7 +1983,7 @@ onMounted(async () => {
 
 /* 文章状态标签样式优化 */
 .article-status-tag {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   padding: 4px 10px;
   border-radius: 4px;
   font-weight: 500;
@@ -1991,7 +1991,7 @@ onMounted(async () => {
 
 /* 分类标签样式优化 */
 .category-tag {
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   padding: 3px 8px;
   border-radius: 3px;
   font-weight: 500;
@@ -1999,7 +1999,7 @@ onMounted(async () => {
 
 /* 置顶标签样式优化 */
 .article-top-tag {
-  font-size: 11px;
+  font-size: var(--el-font-size-extra-small);
   padding: 2px 6px;
   border-radius: 3px;
   font-weight: 600;
@@ -2007,7 +2007,7 @@ onMounted(async () => {
 
 /* 推荐标签样式优化 */
 .article-recommend-tag {
-  font-size: 11px;
+  font-size: var(--el-font-size-extra-small);
   padding: 2px 6px;
   border-radius: 3px;
   font-weight: 600;
@@ -2016,7 +2016,7 @@ onMounted(async () => {
 /* 未分类文本样式 */
 .text-muted {
   color: var(--el-text-color-placeholder, #999);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
 }
 
 /* 标签样式优化 */
@@ -2046,20 +2046,20 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   line-height: 1.4;
 }
 
 /* 响应式优化 */
 @media (max-width: 1400px) {
   .article-title-text {
-    font-size: 13px;
+    font-size: var(--el-font-size-small);
   }
 }
 
 @media (max-width: 1200px) {
   .article-title-text {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 }
 
@@ -2086,7 +2086,7 @@ onMounted(async () => {
   }
 
   .article-title-text {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 }
 
@@ -2097,15 +2097,15 @@ onMounted(async () => {
 
 :deep(.category-select .el-input__wrapper) {
   height: 32px;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 :deep(.category-select .el-select__placeholder) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 :deep(.category-select .el-input__inner) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 /* 状态下拉选择框样式优化 */
@@ -2115,20 +2115,20 @@ onMounted(async () => {
 
 :deep(.status-select .el-input__wrapper) {
   height: 32px;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 :deep(.status-select .el-select__placeholder) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 :deep(.status-select .el-input__inner) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 /* 下拉选项样式优化 */
 :deep(.el-select-dropdown__item) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   padding: 8px 12px;
   line-height: 1.4;
 }
@@ -2172,47 +2172,47 @@ onMounted(async () => {
   :deep(.category-select .el-input__wrapper),
   :deep(.status-select .el-input__wrapper) {
     height: 30px;
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.category-select .el-select__placeholder),
   :deep(.status-select .el-select__placeholder) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.category-select .el-input__inner),
   :deep(.status-select .el-input__inner) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.el-select-dropdown__item) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     padding: 6px 10px;
   }
 
   :deep(.el-tag) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     padding: 3px 8px;
   }
 
   .article-status-tag {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     padding: 3px 8px;
   }
 
   .category-tag {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
     padding: 2px 6px;
   }
 
   .article-top-tag,
   .article-recommend-tag {
-    font-size: 10px;
+    font-size: var(--el-font-size-extra-small);
     padding: 1px 4px;
   }
 
   .text-muted {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   .ml-1,
@@ -2233,47 +2233,47 @@ onMounted(async () => {
   :deep(.category-select .el-input__wrapper),
   :deep(.status-select .el-input__wrapper) {
     height: 28px;
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.category-select .el-select__placeholder),
   :deep(.status-select .el-select__placeholder) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.category-select .el-input__inner),
   :deep(.status-select .el-input__inner) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.el-select-dropdown__item) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
     padding: 5px 8px;
   }
 
   :deep(.el-tag) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
     padding: 2px 6px;
   }
 
   .article-status-tag {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
     padding: 2px 6px;
   }
 
   .category-tag {
-    font-size: 10px;
+    font-size: var(--el-font-size-extra-small);
     padding: 2px 5px;
   }
 
   .article-top-tag,
   .article-recommend-tag {
-    font-size: 9px;
+    font-size: var(--el-font-size-extra-small);
     padding: 1px 3px;
   }
 
   .text-muted {
-    font-size: 10px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   .ml-1,
@@ -2581,7 +2581,7 @@ html.dark .mo-editor-form :deep(.ql-selected) {
 }
 .schedule-tip {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
   color: var(--mo-n500);
 }
@@ -2594,7 +2594,7 @@ html.dark .mo-editor-form :deep(.ql-selected) {
   margin-bottom: 12px;
 }
 .recycle-toolbar .recycle-tip {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   color: var(--el-text-color-secondary);
 }
 </style>

@@ -3,7 +3,13 @@
     <!-- 调试信息 -->
     <div
       v-if="false"
-      style="color: red; font-size: 12px; margin-bottom: 10px; padding: 5px; border: 1px solid red"
+      style="
+        color: red;
+        font-size: var(--el-font-size-extra-small);
+        margin-bottom: 10px;
+        padding: 5px;
+        border: 1px solid red;
+      "
     >
       <div>菜单标题: {{ (item.meta && item.meta.title) || '无标题' }}</div>
       <div>菜单路径: {{ item.path || '无路径' }}</div>
@@ -60,7 +66,7 @@
         v-if="false"
         style="
           color: green;
-          font-size: 10px;
+          font-size: var(--el-font-size-extra-small);
           position: absolute;
           right: 20px;
           top: 2px;
@@ -87,7 +93,7 @@
         v-if="false"
         style="
           color: blue;
-          font-size: 10px;
+          font-size: var(--el-font-size-extra-small);
           position: absolute;
           right: 20px;
           top: 18px;
@@ -324,7 +330,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 
 .permission-tag {
   margin-left: 8px;
-  font-size: 10px;
+  font-size: var(--el-font-size-extra-small);
 }
 
 .no-permission {
@@ -342,7 +348,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
   padding: 0 20px;
   height: 56px;
   line-height: 56px;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   color: var(--menu-text, #bfcbd9);
   cursor: pointer;
   transition: all 0.3s;
@@ -384,7 +390,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 
 /* 图标样式 */
 .svg-icon {
-  font-size: 18px;
+  font-size: var(--el-font-size-large);
   vertical-align: middle;
   margin-right: 5px;
   width: 1em;

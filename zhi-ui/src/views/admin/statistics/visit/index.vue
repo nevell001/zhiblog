@@ -533,7 +533,7 @@ onMounted(() => {
 }
 
 .clean-label {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   color: var(--el-text-color-regular, #606266);
 }
 

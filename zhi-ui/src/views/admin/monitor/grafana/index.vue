@@ -144,7 +144,7 @@ const openGrafana = () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 16px;
+  font-size: var(--el-font-size-medium);
   font-weight: bold;
 }
 
@@ -164,7 +164,7 @@ const openGrafana = () => {
 }
 
 .grafana-url {
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-secondary);
   word-break: break-all;
   margin: 0;

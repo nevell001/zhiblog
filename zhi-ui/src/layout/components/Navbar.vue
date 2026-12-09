@@ -369,7 +369,7 @@ onUnmounted(() => {
       display: inline-block;
       padding: 0 8px;
       height: 100%;
-      font-size: 18px;
+      font-size: var(--el-font-size-large);
       color: #5a5e66;
       vertical-align: text-bottom;
 
@@ -431,7 +431,7 @@ onUnmounted(() => {
 
         .user-nickname {
           margin-left: 5px;
-          font-size: 14px;
+          font-size: var(--el-font-size-base);
           font-weight: bold;
         }
 
@@ -440,7 +440,7 @@ onUnmounted(() => {
           position: absolute;
           right: -20px;
           top: 25px;
-          font-size: 12px;
+          font-size: var(--el-font-size-extra-small);
         }
       }
     }
@@ -460,7 +460,7 @@ onUnmounted(() => {
     justify-content: space-between;
     padding: 12px 16px;
     border-bottom: 1px solid var(--el-border-color-lighter);
-    font-size: 14px;
+    font-size: var(--el-font-size-base);
     font-weight: 600;
   }
 
@@ -473,7 +473,7 @@ onUnmounted(() => {
     padding: 32px 16px;
     text-align: center;
     color: var(--el-text-color-secondary);
-    font-size: 13px;
+    font-size: var(--el-font-size-small);
   }
 
   .notification-item {
@@ -495,7 +495,7 @@ onUnmounted(() => {
     }
 
     .notification-title {
-      font-size: 13px;
+      font-size: var(--el-font-size-small);
       color: var(--el-text-color-primary);
       margin-bottom: 4px;
       overflow: hidden;
@@ -504,7 +504,7 @@ onUnmounted(() => {
     }
 
     .notification-content {
-      font-size: 12px;
+      font-size: var(--el-font-size-extra-small);
       color: var(--el-text-color-secondary);
       margin-bottom: 6px;
       display: -webkit-box;
@@ -516,7 +516,7 @@ onUnmounted(() => {
     .notification-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: var(--el-font-size-extra-small);
       color: var(--el-text-color-placeholder);
     }
   }

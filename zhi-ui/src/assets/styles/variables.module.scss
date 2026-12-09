@@ -86,6 +86,9 @@ $--color-info: #909399;
      用 var(--el-color-primary) 而非写死，handleThemeStyle 换主色时自动跟随。 */
   --menu-active-text: color-mix(in srgb, var(--el-color-primary) 55%, #ffffff);
 
+  /* 后台自定义排版：Element Plus 刻度之外只保留 24px 标题级。 */
+  --admin-font-size-2xl: 24px;
+
   /* 主色填充控件的前景色。默认主题亮色用 Element Plus 主色 #409eff（白字仅 2.78:1），
      深色用 Tech Blue 亮青 #00d4ff（白字仅 1.77:1），因此默认取深墨色；
      Mo-Blog 主题的主色是靛蓝，会在 mo-blog.scss 里覆盖为白色。

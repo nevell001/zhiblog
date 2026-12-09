@@ -305,7 +305,7 @@ function handleScroll() {
       color: var(--tags-item-text, #495060);
       background: var(--tags-item-bg, #fff);
       padding: 0 8px;
-      font-size: 12px;
+      font-size: var(--el-font-size-extra-small);
       margin-left: 5px;
       margin-top: 4px;
 
@@ -348,7 +348,7 @@ function handleScroll() {
     list-style-type: none;
     padding: 5px 0;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     font-weight: 400;
     color: var(--tags-item-text, #333);
     box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, 0.3);

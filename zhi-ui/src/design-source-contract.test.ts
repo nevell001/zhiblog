@@ -363,4 +363,28 @@ describe('设计源码契约', () => {
 
     expect({ grown, stale }).toEqual({ grown: [], stale: [] })
   })
+
+  it('后台字号必须使用 Element Plus/自定义字号令牌', () => {
+    const adminFiles = [
+      ...filesUnder(join(SRC, 'views/admin'), name => name.endsWith('.vue')),
+      ...filesUnder(join(SRC, 'layout'), name => name.endsWith('.vue'))
+    ]
+    const hits: string[] = []
+
+    for (const file of adminFiles) {
+      const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+      for (const line of source.split('\n')) {
+        const match = line.match(/font-size:\s*([^;{}]+);/)
+        if (!match) continue
+        const value = match[1]
+        const tokenized =
+          /^\s*var\(/.test(value) ||
+          (/^\s*clamp\(/.test(value) &&
+            !/\d+(?:\.\d+)?(?:px|rem)/.test(value.replace(/var\([^()]*\)/g, '')))
+        if (!tokenized) hits.push(`${relative(file)}: ${line.trim()}`)
+      }
+    }
+
+    expect(hits).toEqual([])
+  })
 })

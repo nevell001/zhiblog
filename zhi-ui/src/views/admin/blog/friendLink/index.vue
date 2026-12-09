@@ -660,14 +660,14 @@ onUnmounted(() => {
 :deep(.el-table__header th),
 :deep(.el-table__body td) {
   padding: 10px 4px;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
 }
 
 @media (max-width: 768px) {
   :deep(.el-table__header th),
   :deep(.el-table__body td) {
     padding: 8px 2px;
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 }
 

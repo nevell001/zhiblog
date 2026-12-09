@@ -453,7 +453,7 @@ getList()
 <style scoped>
 /* 评论状态标签样式优化 */
 .comment-status-tag {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   padding: 4px 8px;
   border-radius: 4px;
   font-weight: 500;
@@ -466,7 +466,7 @@ getList()
   padding: 8px 12px;
   overflow-y: auto;
   color: var(--el-text-color-regular, #606266);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   line-height: 1.6;
   word-break: break-word;
   white-space: pre-wrap;
@@ -476,7 +476,7 @@ getList()
 
 /* 状态标签深度样式控制 */
 :deep(.dict-tag) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   padding: 4px 8px;
   border-radius: 4px;
   font-weight: 500;
@@ -490,20 +490,20 @@ getList()
 
 :deep(.status-select .el-input__wrapper) {
   height: 32px;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 :deep(.status-select .el-select__placeholder) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 :deep(.status-select .el-input__inner) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 /* 下拉选项样式优化 */
 :deep(.el-select-dropdown__item) {
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   padding: 8px 12px;
   line-height: 1.4;
 }
@@ -516,24 +516,24 @@ getList()
 
   :deep(.status-select .el-input__wrapper) {
     height: 30px;
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.status-select .el-select__placeholder) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.status-select .el-input__inner) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.el-select-dropdown__item) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     padding: 6px 10px;
   }
 
   :deep(.dict-tag) {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
     padding: 3px 6px;
   }
 }
@@ -545,24 +545,24 @@ getList()
 
   :deep(.status-select .el-input__wrapper) {
     height: 28px;
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.status-select .el-select__placeholder) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.status-select .el-input__inner) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   :deep(.el-select-dropdown__item) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
     padding: 5px 8px;
   }
 
   :deep(.dict-tag) {
-    font-size: 11px;
+    font-size: var(--el-font-size-extra-small);
     padding: 2px 5px;
   }
 }

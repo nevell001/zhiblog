@@ -504,7 +504,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   overflow-y: auto;
   color: var(--el-text-color-regular, #606266);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   line-height: 1.6;
   word-break: break-word;
   white-space: pre-wrap;

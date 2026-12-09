@@ -624,7 +624,7 @@ onUnmounted(() => {
 /* 页面别名输入提示 */
 .slug-tip {
   color: var(--el-text-color-secondary, #909399);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
 }
 

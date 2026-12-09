@@ -519,7 +519,7 @@ function onSwitchProfileTab(event: Event) {
 .profile-kicker {
   margin-bottom: 4px;
   color: var(--mo-p700, #4338ca);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 700;
 }
 
@@ -528,14 +528,14 @@ function onSwitchProfileTab(event: Event) {
   align-items: center;
   gap: 8px;
   color: var(--mo-n900, #1c1917);
-  font-size: 20px;
+  font-size: var(--el-font-size-extra-large);
   font-weight: 700;
 }
 
 .verify {
   padding: 2px 8px;
   color: var(--mo-p700, #4338ca);
-  font-size: 11px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 600;
   background: var(--mo-p50, #eef2ff);
   border-radius: 9999px;
@@ -545,7 +545,7 @@ function onSwitchProfileTab(event: Event) {
   margin-top: 4px;
   overflow: hidden;
   color: var(--mo-n500, #78716c);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -588,7 +588,7 @@ function onSwitchProfileTab(event: Event) {
   min-width: 0;
   overflow: hidden;
   color: var(--mo-n900, #1c1917);
-  font-size: 24px;
+  font-size: var(--admin-font-size-2xl);
   line-height: 1;
   text-align: right;
   text-overflow: ellipsis;
@@ -597,7 +597,7 @@ function onSwitchProfileTab(event: Event) {
 
 .stat-label {
   color: var(--mo-n500, #78716c);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 600;
 }
 
@@ -626,7 +626,7 @@ function onSwitchProfileTab(event: Event) {
 .profile-tabs .tab {
   padding: 14px 16px;
   color: var(--mo-n500, #78716c);
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
   font-weight: 500;
   cursor: pointer;
   background: transparent;
@@ -653,7 +653,7 @@ function onSwitchProfileTab(event: Event) {
   margin-left: 6px;
   padding: 0 5px;
   color: #fff;
-  font-size: 11px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 600;
   line-height: 1;
   background: var(--mo-p600, #4f46e5);
@@ -696,7 +696,7 @@ function onSwitchProfileTab(event: Event) {
 .ftag {
   padding: 5px 14px;
   color: var(--mo-n600, #57534e);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   cursor: pointer;
   background: var(--mo-n100, #f5f5f4);
   border-radius: 9999px;
@@ -712,7 +712,7 @@ function onSwitchProfileTab(event: Event) {
 .article-table {
   width: 100%;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   background: var(--mo-n0, #fff);
   border: 1px solid var(--mo-n200, #e7e5e4);
   border-collapse: collapse;
@@ -722,7 +722,7 @@ function onSwitchProfileTab(event: Event) {
 .article-table th {
   padding: 12px 16px;
   color: var(--mo-n600, #57534e);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 600;
   text-align: left;
   text-transform: uppercase;
@@ -758,7 +758,7 @@ function onSwitchProfileTab(event: Event) {
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   font-weight: 500;
   border-radius: 4px;
 }
@@ -785,7 +785,7 @@ function onSwitchProfileTab(event: Event) {
 
 .metric {
   color: var(--mo-n500, #78716c);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
 }
 
 .actions {
@@ -797,7 +797,7 @@ function onSwitchProfileTab(event: Event) {
   padding: 4px 10px;
   color: var(--mo-n500, #78716c);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   cursor: pointer;
   background: transparent;
   border: 0;
@@ -829,14 +829,14 @@ function onSwitchProfileTab(event: Event) {
 
 .empty-title {
   color: var(--mo-n900, #1c1917);
-  font-size: 16px;
+  font-size: var(--el-font-size-medium);
   font-weight: 600;
 }
 
 .empty-desc {
   margin: 8px 0 18px;
   color: var(--mo-n500, #78716c);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
 }
 
 .settings-account-info {
@@ -853,7 +853,7 @@ function onSwitchProfileTab(event: Event) {
   min-width: 0;
   padding: 11px 12px;
   color: var(--mo-n600, #57534e);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   border-bottom: 1px solid var(--mo-n100, #f5f5f4);
 }
 
@@ -904,7 +904,7 @@ function onSwitchProfileTab(event: Event) {
   }
 
   .article-table {
-    font-size: 12px;
+    font-size: var(--el-font-size-extra-small);
   }
 
   .article-table th,
@@ -935,7 +935,7 @@ function onSwitchProfileTab(event: Event) {
 
 .notify-title {
   color: var(--mo-n900, #1c1917);
-  font-size: 15px;
+  font-size: var(--el-font-size-medium);
   font-weight: 600;
 }
 
@@ -979,7 +979,7 @@ function onSwitchProfileTab(event: Event) {
 .notify-body {
   margin: 0;
   color: var(--mo-n700, #44403c);
-  font-size: 13px;
+  font-size: var(--el-font-size-small);
   line-height: 1.5;
 }
 
@@ -987,7 +987,7 @@ function onSwitchProfileTab(event: Event) {
   margin: 4px 0 0;
   overflow: hidden;
   color: var(--mo-n400, #a8a29e);
-  font-size: 12px;
+  font-size: var(--el-font-size-extra-small);
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -997,7 +997,7 @@ function onSwitchProfileTab(event: Event) {
   display: block;
   margin-top: 4px;
   color: var(--mo-n400, #a8a29e);
-  font-size: 11px;
+  font-size: var(--el-font-size-extra-small);
 }
 
 .notify-link {

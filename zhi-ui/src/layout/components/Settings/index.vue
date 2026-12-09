@@ -251,7 +251,7 @@ defineExpose({
   font-weight: bold;
 
   .drawer-title {
-    font-size: 14px;
+    font-size: var(--el-font-size-base);
   }
 }
 
@@ -283,7 +283,7 @@ defineExpose({
       padding-left: 24px;
       color: #1890ff;
       font-weight: 700;
-      font-size: 14px;
+      font-size: var(--el-font-size-base);
     }
   }
 }
@@ -291,7 +291,7 @@ defineExpose({
 .drawer-item {
   color: var(--el-text-color-regular, rgba(0, 0, 0, 0.65));
   padding: 12px 0;
-  font-size: 14px;
+  font-size: var(--el-font-size-base);
 
   .comp-style {
     float: right;
