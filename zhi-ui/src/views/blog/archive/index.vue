@@ -357,7 +357,7 @@ onMounted(() => {
 /* 页面头部 */
 .page-header {
   position: relative;
-  padding: 100px 20px 80px;
+  padding: 60px 0;
   text-align: center;
   color: var(--mo-n900);
   overflow: hidden;
@@ -365,30 +365,8 @@ onMounted(() => {
   border-bottom: 1px solid var(--mo-n200);
 }
 
-/* 页面头部底部波浪过渡 */
-.page-header::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 40px;
-  background: var(--mo-n50);
-  border-radius: var(--mo-r-md) var(--mo-r-md) 0 0;
-}
-
 .header-bg {
   display: none;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(5deg);
-  }
 }
 
 .header-content {
@@ -396,6 +374,7 @@ onMounted(() => {
   z-index: 1;
   max-width: 900px;
   margin: 0 auto;
+  padding: 0 var(--mo-sp-5);
 }
 
 .header-icon {
@@ -403,40 +382,17 @@ onMounted(() => {
   transition: color 0.2s ease;
 }
 
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 .page-title {
   font-size: var(--mo-fs-6xl);
   margin-bottom: var(--mo-sp-4);
-  font-weight: 800;
-  animation: slideDown 0.8s ease;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  font-weight: 700;
 }
 
 .page-description {
-  font-size: 1.2rem;
+  font-size: var(--mo-fs-lg);
   color: var(--mo-n600);
-  margin-bottom: 30px;
-  font-weight: 300;
-  animation: slideDown 0.8s ease 0.2s both;
+  margin-bottom: var(--mo-sp-7);
+  font-weight: 400;
 }
 
 .highlight-number {
@@ -444,10 +400,6 @@ onMounted(() => {
   font-weight: 700;
   color: var(--mo-p600);
   text-shadow: none;
-}
-
-.back-button {
-  animation: slideDown 0.8s ease 0.4s both;
 }
 
 .back-link {
@@ -973,10 +925,6 @@ html.dark .archive-page .page-title {
 
 html.dark .archive-page .page-description {
   color: var(--mo-n400);
-}
-
-html.dark .page-header::after {
-  background: var(--mo-n900);
 }
 
 html.dark .archive-content {

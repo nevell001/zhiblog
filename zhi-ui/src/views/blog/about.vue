@@ -1,6 +1,6 @@
 <template>
   <BlogLayout>
-    <div class="about-page mo-about-page">
+    <BlogPageShell class="about-page mo-about-page" width="standard">
       <div class="about-shell">
         <header class="about-panel about-hero">
           <div class="about-avatar-wrap">
@@ -76,13 +76,14 @@
           <p v-else class="contact-empty">暂无公开联系方式</p>
         </section>
       </div>
-    </div>
+    </BlogPageShell>
   </BlogLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, type Component } from 'vue'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { getPublishedPageBySlug } from '@/api/blog/page'
 import { getPublicStatisticsOverview } from '@/api/statistics'
@@ -257,17 +258,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.mo-about-page {
-  min-height: 100vh;
-  padding: 84px 24px 72px;
-  background: var(--mo-n50);
-  color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
-}
-
 .about-shell {
-  width: min(960px, 100%);
-  margin: 0 auto;
   display: grid;
   gap: var(--mo-sp-5);
 }
@@ -589,10 +580,6 @@ html.dark .contact-value {
 }
 
 @media (max-width: 768px) {
-  .mo-about-page {
-    padding: 72px 16px 48px;
-  }
-
   .about-hero {
     grid-template-columns: 1fr;
     gap: 18px;

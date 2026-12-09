@@ -1,6 +1,6 @@
 <template>
-  <div class="tag-page">
-    <BlogLayout>
+  <BlogLayout>
+    <BlogPageShell class="tag-page" width="standard">
       <div class="tag-shell">
         <header class="tag-head">
           <span class="tag-head-icon" aria-hidden="true">
@@ -36,14 +36,15 @@
           </el-empty>
         </div>
       </div>
-    </BlogLayout>
-  </div>
+    </BlogPageShell>
+  </BlogLayout>
 </template>
 
 <script setup lang="ts" name="BlogTagOverview">
 import { computed, onMounted, ref } from 'vue'
 import { PriceTag } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { getTagCloud } from '@/api/blog/tag'
 
 interface TagCloudItem {
@@ -108,17 +109,6 @@ onMounted(loadTags)
 </script>
 
 <style scoped>
-.tag-page {
-  min-height: 100vh;
-  background: var(--mo-n50);
-}
-
-.tag-shell {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: var(--mo-sp-12) var(--mo-sp-5) var(--mo-sp-9);
-}
-
 .tag-head {
   display: flex;
   align-items: center;
@@ -285,10 +275,6 @@ html.dark .tag-count {
 
 @media (max-width: 768px) {
   /* 顶部内边距必须大于固定导航高度（约 61px），否则标题会被压到导航下面 */
-  .tag-shell {
-    padding: var(--mo-sp-11) var(--mo-sp-4) var(--mo-sp-7);
-  }
-
   .tag-head {
     gap: var(--mo-sp-3);
     margin-bottom: var(--mo-sp-5);

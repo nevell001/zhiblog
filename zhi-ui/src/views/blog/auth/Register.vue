@@ -336,18 +336,18 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: center;
   /* 顶部避开 BlogLayout 的 fixed 导航（60px） */
-  padding: calc(60px + 24px) var(--mo-sp-6) var(--mo-sp-6);
-  background: radial-gradient(circle at top left, var(--mo-p50), transparent 32%), var(--mo-n50);
+  padding: calc(60px + var(--mo-sp-6)) var(--mo-sp-6) var(--mo-sp-6);
+  background: var(--mo-auth-page-bg);
 }
 
 .auth-card {
-  width: min(100%, 420px);
-  max-width: 420px;
-  padding: 26px 28px;
+  width: min(100%, var(--mo-auth-card-width));
+  max-width: var(--mo-auth-card-width);
+  padding: var(--mo-auth-card-padding);
   background: var(--mo-bg-card, #fff);
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-md);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--mo-auth-card-shadow);
 }
 
 .auth-brand {

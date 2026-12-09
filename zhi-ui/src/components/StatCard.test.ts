@@ -24,4 +24,14 @@ describe('StatCard 组件', () => {
 
     expect(wrapper.find('.stat-card__value').text()).toBe('42')
   })
+
+  it('支持左侧图标布局', () => {
+    const wrapper = mount(StatCard, {
+      props: { label: '文章总数', value: 12, align: 'left' },
+      slots: { icon: '<span class="test-icon">I</span>' }
+    })
+
+    expect(wrapper.classes()).toContain('stat-card--left')
+    expect(wrapper.find('.stat-card__icon .test-icon').text()).toBe('I')
+  })
 })

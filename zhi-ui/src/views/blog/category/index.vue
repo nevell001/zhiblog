@@ -3,34 +3,25 @@
     <!-- 博客导航 -->
     <BlogLayout>
       <!-- 分类头部 -->
-      <div class="category-header">
-        <div class="header-content">
-          <div class="category-info">
-            <h1 class="category-title">
-              {{ categoryName || '文章分类' }}
-            </h1>
-            <p class="category-description">
-              {{ categoryDescription || `浏览分类"${categoryName}"下的所有文章` }}
-            </p>
-            <div class="category-stats">
-              <span class="stat-item">
-                <el-icon><DocumentCopy /></el-icon>
-                {{ total }} 篇文章
-              </span>
-            </div>
-          </div>
-
-          <!-- 返回按钮 -->
-          <div class="back-button">
-            <router-link to="/" class="back-link">
-              <el-button type="default" plain>
-                <el-icon><ArrowLeft /></el-icon>
-                返回首页
-              </el-button>
-            </router-link>
-          </div>
-        </div>
-      </div>
+      <BlogPageHeader
+        :title="categoryName || '文章分类'"
+        :description="categoryDescription || `浏览分类“${categoryName}”下的所有文章`"
+      >
+        <template #meta>
+          <span class="stat-item">
+            <el-icon><DocumentCopy /></el-icon>
+            {{ total }} 篇文章
+          </span>
+        </template>
+        <template #actions>
+          <router-link to="/" class="back-link">
+            <el-button type="default" plain>
+              <el-icon><ArrowLeft /></el-icon>
+              返回首页
+            </el-button>
+          </router-link>
+        </template>
+      </BlogPageHeader>
 
       <!-- 主要内容区域 -->
       <div class="category-main">
@@ -191,6 +182,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from '@/plugins/element-plus-service'
 
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import ArticleCard from '@/components/ArticleCard.vue'
 import ArticleEmptyState from '@/components/ArticleEmptyState.vue'
 import ArticleListSkeleton from '@/components/ArticleListSkeleton.vue'
@@ -450,57 +442,6 @@ onMounted(() => {
   background: var(--mo-n50);
 }
 
-.category-header {
-  background: var(--mo-n50);
-  color: var(--mo-n900);
-  padding: 60px 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--mo-n200);
-}
-
-.category-header::before {
-  content: none;
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--mo-sp-5);
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--mo-sp-8);
-}
-
-.category-info {
-  flex: 1;
-  text-align: left;
-}
-
-.category-title {
-  font-size: var(--mo-fs-6xl);
-  margin: 0 0 var(--mo-sp-5) 0;
-  font-weight: 700;
-  color: var(--mo-n900);
-}
-
-.category-description {
-  font-size: 1.3rem;
-  color: var(--mo-n600);
-  margin: 0 0 var(--mo-sp-5) 0;
-  max-width: 600px;
-  line-height: 1.6;
-}
-
-.category-stats {
-  display: flex;
-  gap: var(--mo-sp-5);
-}
-
 .stat-item {
   display: flex;
   align-items: center;
@@ -511,10 +452,6 @@ onMounted(() => {
 
 .stat-item .el-icon {
   font-size: 1.1rem;
-}
-
-.back-button {
-  flex-shrink: 0;
 }
 
 .back-link {
@@ -802,33 +739,6 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .category-header {
-    padding: var(--mo-sp-8) 0;
-  }
-
-  .header-content {
-    flex-direction: column;
-    gap: 30px;
-    text-align: center;
-  }
-
-  .category-info {
-    text-align: center;
-  }
-
-  .category-title {
-    font-size: 2.2rem;
-  }
-
-  .category-description {
-    font-size: 1.1rem;
-    padding: 0 var(--mo-sp-5);
-  }
-
-  .category-stats {
-    justify-content: center;
-  }
-
   .category-main {
     grid-template-columns: 1fr;
     padding: 20px 15px;
@@ -870,30 +780,6 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
-  .header-content {
-    padding: 0 15px;
-  }
-
-  .category-title {
-    font-size: 1.8rem;
-    line-height: 1.2;
-  }
-
-  .category-description {
-    font-size: var(--mo-fs-md);
-    line-height: 1.4;
-  }
-
-  .category-stats {
-    flex-direction: column;
-    gap: var(--mo-sp-3);
-    align-items: center;
-  }
-
-  .stat-item {
-    font-size: 0.9rem;
-  }
-
   .category-main {
     padding: 15px 10px;
   }
@@ -927,19 +813,6 @@ onMounted(() => {
 /* 深色主题适配 */
 html.dark .category-container {
   background-color: var(--mo-n900);
-}
-
-html.dark .category-header {
-  background: var(--mo-n900);
-  border-bottom-color: var(--mo-n800);
-}
-
-html.dark .category-title {
-  color: var(--mo-n100);
-}
-
-html.dark .category-description {
-  color: var(--mo-n400);
 }
 
 html.dark .stat-item {

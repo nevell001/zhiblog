@@ -1,6 +1,6 @@
 <template>
-  <div class="search-page">
-    <BlogLayout>
+  <BlogLayout>
+    <BlogPageShell class="search-page" width="narrow">
       <div class="search-container">
         <div class="search-head">
           <h1 class="search-title">搜索文章</h1>
@@ -46,9 +46,15 @@
                   <span class="dot">·</span>
                   <span>{{ formatDate(article.createTime) }}</span>
                   <span class="dot">·</span>
-                  <span>👁 {{ article.viewCount || 0 }}</span>
+                  <span>
+                    <el-icon><View /></el-icon>
+                    {{ article.viewCount || 0 }}
+                  </span>
                   <span class="dot">·</span>
-                  <span>💬 {{ article.commentCount || 0 }}</span>
+                  <span>
+                    <el-icon><ChatDotRound /></el-icon>
+                    {{ article.commentCount || 0 }}
+                  </span>
                 </div>
               </article>
 
@@ -65,14 +71,16 @@
           </template>
         </div>
       </div>
-    </BlogLayout>
-  </div>
+    </BlogPageShell>
+  </BlogLayout>
 </template>
 
 <script setup lang="ts" name="BlogSearch">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { searchArticles } from '@/api/blog/article'
 import { createRequestGuard } from '@/utils/requestGuard'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
@@ -186,14 +194,6 @@ watch(
 </script>
 
 <style scoped>
-.search-page {
-  min-height: 100vh;
-}
-.search-container {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: var(--mo-sp-12) var(--mo-sp-5) var(--mo-sp-9);
-}
 .search-head {
   margin-bottom: var(--mo-sp-6);
 }

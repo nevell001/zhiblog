@@ -8,66 +8,26 @@
       show-icon
       style="margin-bottom: 16px"
     />
-    <el-row :gutter="20">
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon">
-              <svg-icon icon-class="documentation" />
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">
-                {{ stats.articleCount || 0 }}
-              </div>
-              <div class="stat-label">文章总数</div>
-            </div>
-          </div>
-        </el-card>
+    <el-row :gutter="20" class="kpi-row">
+      <el-col :xs="12" :sm="12" :md="6">
+        <StatCard label="文章总数" :value="stats.articleCount || 0" align="left">
+          <template #icon><svg-icon icon-class="documentation" /></template>
+        </StatCard>
       </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon">
-              <svg-icon icon-class="user" />
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">
-                {{ stats.userCount || 0 }}
-              </div>
-              <div class="stat-label">用户总数</div>
-            </div>
-          </div>
-        </el-card>
+      <el-col :xs="12" :sm="12" :md="6">
+        <StatCard label="用户总数" :value="stats.userCount || 0" align="left">
+          <template #icon><svg-icon icon-class="user" /></template>
+        </StatCard>
       </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon">
-              <svg-icon icon-class="message" />
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">
-                {{ stats.commentCount || 0 }}
-              </div>
-              <div class="stat-label">评论总数</div>
-            </div>
-          </div>
-        </el-card>
+      <el-col :xs="12" :sm="12" :md="6">
+        <StatCard label="评论总数" :value="stats.commentCount || 0" align="left">
+          <template #icon><svg-icon icon-class="message" /></template>
+        </StatCard>
       </el-col>
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon">
-              <svg-icon icon-class="eye" />
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">
-                {{ stats.viewCount || 0 }}
-              </div>
-              <div class="stat-label">总浏览量</div>
-            </div>
-          </div>
-        </el-card>
+      <el-col :xs="12" :sm="12" :md="6">
+        <StatCard label="总浏览量" :value="stats.viewCount || 0" align="left">
+          <template #icon><svg-icon icon-class="eye" /></template>
+        </StatCard>
       </el-col>
     </el-row>
 
@@ -90,6 +50,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted, nextTick } from 'vue'
+import StatCard from '@/components/StatCard.vue'
 import { getStatisticsOverview, getArticleTrend, getUserActivity } from '@/api/statistics'
 import { loadEcharts, getChartThemeColors } from '@/utils/echarts'
 import { useSettingsStore } from '@/stores/settings'
@@ -260,30 +221,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.stat-card {
+.kpi-row {
   margin-bottom: 20px;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-}
-
-.stat-icon {
-  font-size: 48px;
-  color: var(--el-color-primary);
-  margin-right: 20px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: var(--el-text-color-primary);
-}
-
-.stat-label {
-  font-size: 14px;
-  color: var(--el-text-color-secondary);
-  margin-top: 5px;
 }
 </style>

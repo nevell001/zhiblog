@@ -56,10 +56,14 @@
             <time :datetime="article.createTime">{{ formatDate(article.createTime) }}</time>
             <span v-if="isFeatureEnabled('view_count_enabled')">·</span>
             <span v-if="isFeatureEnabled('view_count_enabled')">
-              👁 {{ article.viewCount || 0 }} 阅读
+              <el-icon><View /></el-icon>
+              {{ article.viewCount || 0 }} 阅读
             </span>
             <span>·</span>
-            <span>⏱ 约 {{ readingMinutes }} 分钟</span>
+            <span>
+              <el-icon><Timer /></el-icon>
+              约 {{ readingMinutes }} 分钟
+            </span>
           </div>
         </header>
 
@@ -86,7 +90,8 @@
                 plain
                 @click="handleLike"
               >
-                👍 点赞 {{ article.likeCount || 0 }}
+                <el-icon><Star /></el-icon>
+                点赞 {{ article.likeCount || 0 }}
               </el-button>
               <ShareButton v-if="isFeatureEnabled('share_enabled')" :article="article" />
               <el-button
@@ -189,7 +194,10 @@
 
         <section v-if="isFeatureEnabled('comment_enabled')" class="comment-section">
           <div class="comment-head">
-            <h3>💬 评论 ({{ articleCommentCount }})</h3>
+            <h3>
+              <el-icon><ChatDotRound /></el-icon>
+              评论 ({{ articleCommentCount }})
+            </h3>
             <div v-if="totalComments > 1" class="comment-sort">
               <button
                 type="button"
@@ -254,13 +262,23 @@
                 </div>
                 <div class="c-text">{{ comment.content }}</div>
                 <div class="c-actions">
-                  <span @click="handleLikeComment(comment)">
-                    {{ comment.liked ? '❤️' : '👍' }} {{ comment.likeCount || 0 }}
+                  <span :class="{ 'is-liked': comment.liked }" @click="handleLikeComment(comment)">
+                    <el-icon><Star /></el-icon>
+                    {{ comment.likeCount || 0 }}
                   </span>
-                  <span @click="handleReply(comment)">💬 回复</span>
+                  <span @click="handleReply(comment)">
+                    <el-icon><ChatDotRound /></el-icon>
+                    回复
+                  </span>
                   <template v-if="isMyComment(comment)">
-                    <span class="c-edit" @click="editMyComment(comment)">✏️ 编辑</span>
-                    <span class="c-delete" @click="removeMyComment(comment)">🗑️ 删除</span>
+                    <span class="c-edit" @click="editMyComment(comment)">
+                      <el-icon><Edit /></el-icon>
+                      编辑
+                    </span>
+                    <span class="c-delete" @click="removeMyComment(comment)">
+                      <el-icon><Delete /></el-icon>
+                      删除
+                    </span>
                   </template>
                 </div>
 
@@ -274,13 +292,26 @@
                       </div>
                       <div class="c-text">{{ reply.content }}</div>
                       <div class="c-actions">
-                        <span @click="handleLikeComment(reply)">
-                          {{ reply.liked ? '❤️' : '👍' }} {{ reply.likeCount || 0 }}
+                        <span
+                          :class="{ 'is-liked': reply.liked }"
+                          @click="handleLikeComment(reply)"
+                        >
+                          <el-icon><Star /></el-icon>
+                          {{ reply.likeCount || 0 }}
                         </span>
-                        <span @click="handleReply(reply)">💬 回复</span>
+                        <span @click="handleReply(reply)">
+                          <el-icon><ChatDotRound /></el-icon>
+                          回复
+                        </span>
                         <template v-if="isMyComment(reply)">
-                          <span class="c-edit" @click="editMyComment(reply)">✏️ 编辑</span>
-                          <span class="c-delete" @click="removeMyComment(reply)">🗑️ 删除</span>
+                          <span class="c-edit" @click="editMyComment(reply)">
+                            <el-icon><Edit /></el-icon>
+                            编辑
+                          </span>
+                          <span class="c-delete" @click="removeMyComment(reply)">
+                            <el-icon><Delete /></el-icon>
+                            删除
+                          </span>
                         </template>
                       </div>
                     </div>
@@ -314,7 +345,15 @@ import BlogLayout from '@/components/BlogLayout.vue'
 import ArticleTOC from '@/components/ArticleTOC.vue'
 import ShareButton from '@/components/ShareButton.vue'
 import BlogPager from '@/components/BlogPager.vue'
-import { DocumentCopy } from '@element-plus/icons-vue'
+import {
+  ChatDotRound,
+  Delete,
+  DocumentCopy,
+  Edit,
+  Star,
+  Timer,
+  View
+} from '@element-plus/icons-vue'
 import { getArticleDetail, getRelatedArticles } from '@/api/blog/article'
 import {
   getArticleLikeStatus,
@@ -1612,6 +1651,14 @@ html.dark .mo-article-page .comment-sort button.active {
 
 .mo-article-page .c-actions .c-delete:hover {
   color: var(--el-color-danger);
+}
+
+.mo-article-page .c-actions .is-liked {
+  color: var(--mo-a500);
+}
+
+html.dark .mo-article-page .c-actions .is-liked {
+  color: var(--mo-a400);
 }
 
 .mo-article-page .c-reply {

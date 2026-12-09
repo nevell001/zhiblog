@@ -1,6 +1,6 @@
 <template>
-  <div class="category-overview-page">
-    <BlogLayout>
+  <BlogLayout>
+    <BlogPageShell class="category-overview-page" width="standard">
       <div class="category-overview-container">
         <header class="ov-header">
           <h1>文章分类</h1>
@@ -33,13 +33,14 @@
           <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
         </el-empty>
       </div>
-    </BlogLayout>
-  </div>
+    </BlogPageShell>
+  </BlogLayout>
 </template>
 
 <script setup lang="ts" name="BlogCategoryOverview">
 import { onMounted, ref } from 'vue'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { getCategoryList } from '@/api/blog/category'
 
 interface CategoryItem {
@@ -77,14 +78,6 @@ onMounted(loadCategories)
 </script>
 
 <style scoped>
-.category-overview-page {
-  min-height: 100vh;
-}
-.category-overview-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: var(--mo-sp-12) var(--mo-sp-5) var(--mo-sp-9);
-}
 .ov-header {
   margin-bottom: var(--mo-sp-6);
 }

@@ -1,6 +1,6 @@
 <template>
-  <div class="bookmark-page">
-    <BlogLayout>
+  <BlogLayout>
+    <BlogPageShell class="bookmark-page" width="standard">
       <div class="bookmark-container">
         <div class="bookmark-header">
           <h1 class="bookmark-title">我的收藏</h1>
@@ -16,9 +16,18 @@
                 <h3 class="bookmark-article-title">{{ item.title }}</h3>
                 <p v-if="item.summary" class="bookmark-summary">{{ item.summary }}</p>
                 <div class="bookmark-meta">
-                  <span class="meta-item">👁 {{ item.viewCount || 0 }}</span>
-                  <span class="meta-item">👍 {{ item.likeCount || 0 }}</span>
-                  <span class="meta-item">💬 {{ item.commentCount || 0 }}</span>
+                  <span class="meta-item">
+                    <el-icon><View /></el-icon>
+                    {{ item.viewCount || 0 }}
+                  </span>
+                  <span class="meta-item">
+                    <el-icon><Star /></el-icon>
+                    {{ item.likeCount || 0 }}
+                  </span>
+                  <span class="meta-item">
+                    <el-icon><ChatDotRound /></el-icon>
+                    {{ item.commentCount || 0 }}
+                  </span>
                   <span class="meta-item">收藏于 {{ formatDate(item.bookmarkTime) }}</span>
                 </div>
               </div>
@@ -38,17 +47,19 @@
           <el-button type="primary" @click="$router.push('/blog')">去首页看看</el-button>
         </el-empty>
       </div>
-    </BlogLayout>
-  </div>
+    </BlogPageShell>
+  </BlogLayout>
 </template>
 
 <script setup lang="ts" name="BlogBookmarks">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { View, Star, ChatDotRound } from '@element-plus/icons-vue'
 import { getBookmarkList, toggleBookmark } from '@/api/blog/bookmark'
 import { ElMessage } from '@/plugins/element-plus-service'
 import { useUserStore } from '@/stores/user'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 
 interface BookmarkArticle {
   bookmarkId: number
@@ -116,16 +127,6 @@ onMounted(loadBookmarks)
 </script>
 
 <style scoped>
-.bookmark-page {
-  min-height: 100vh;
-}
-
-.bookmark-container {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: var(--mo-sp-12) var(--mo-sp-5) var(--mo-sp-8);
-}
-
 .bookmark-header {
   margin-bottom: var(--mo-sp-6);
 }

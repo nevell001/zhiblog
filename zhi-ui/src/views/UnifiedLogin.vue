@@ -287,20 +287,18 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background:
-    radial-gradient(circle at top left, var(--mo-p50, rgba(99, 102, 241, 0.12)), transparent 32%),
-    var(--mo-n50, #f8f7f3);
+  padding: var(--mo-sp-6);
+  background: var(--mo-auth-page-bg);
 }
 
 .auth-card {
-  width: min(100%, 380px);
-  max-width: 380px;
-  padding: 28px;
+  width: min(100%, var(--mo-auth-card-width));
+  max-width: var(--mo-auth-card-width);
+  padding: var(--mo-auth-card-padding);
   background: var(--mo-bg-card, #fff);
   border: 1px solid var(--mo-n200, #e7e5e4);
   border-radius: var(--mo-r-md);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--mo-auth-card-shadow);
 }
 
 .auth-brand {

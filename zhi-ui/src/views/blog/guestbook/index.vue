@@ -1,6 +1,6 @@
 <template>
   <BlogLayout>
-    <div class="guestbook-page mo-guestbook-page">
+    <BlogPageShell class="guestbook-page mo-guestbook-page" width="narrow">
       <div class="guestbook-shell">
         <header class="guestbook-panel guestbook-hero">
           <span class="section-label">Guestbook</span>
@@ -142,12 +142,13 @@
           </div>
         </section>
       </div>
-    </div>
+    </BlogPageShell>
   </BlogLayout>
 </template>
 
 <script setup lang="ts" name="PublicBlogGuestbook">
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { ElMessage } from '@/plugins/element-plus-service'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
@@ -374,17 +375,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.mo-guestbook-page {
-  min-height: 100vh;
-  padding: 84px 24px 72px;
-  background: var(--mo-n50);
-  color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
-}
-
 .guestbook-shell {
-  width: min(880px, 100%);
-  margin: 0 auto;
   display: grid;
   gap: var(--mo-sp-5);
 }
@@ -666,10 +657,6 @@ html.dark .captcha-img {
 }
 
 @media (max-width: 768px) {
-  .mo-guestbook-page {
-    padding: 72px 16px 48px;
-  }
-
   .guestbook-hero {
     padding: var(--mo-sp-6) var(--mo-sp-5);
   }

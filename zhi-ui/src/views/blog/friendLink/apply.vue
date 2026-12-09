@@ -1,6 +1,6 @@
 <template>
-  <div class="friendlink-apply-page">
-    <BlogLayout>
+  <BlogLayout>
+    <BlogPageShell class="friendlink-apply-page" width="narrow">
       <div class="apply-container">
         <!-- 友链申请开关关闭：展示友好提示，避免白屏 -->
         <div v-if="!applyEnabled" class="apply-card apply-closed">
@@ -73,8 +73,8 @@
           </el-form>
         </div>
       </div>
-    </BlogLayout>
-  </div>
+    </BlogPageShell>
+  </BlogLayout>
 </template>
 
 <script setup lang="ts" name="BlogFriendLinkApply">
@@ -82,6 +82,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from '@/plugins/element-plus-service'
 import type { FormInstance, FormRules } from 'element-plus'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { applyFriendLink, type FriendLinkApplyForm } from '@/api/blog/friendLink'
 import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { getCodeImg } from '@/api/blog/auth'
@@ -217,13 +218,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.friendlink-apply-page {
-  min-height: 100vh;
-}
 .apply-container {
   max-width: 620px;
   margin: 0 auto;
-  padding: var(--mo-sp-12) var(--mo-sp-5) var(--mo-sp-9);
 }
 .apply-card {
   padding: 28px;

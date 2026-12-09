@@ -72,9 +72,15 @@
                 <span class="dot-sep">·</span>
                 <span>{{ formatDate(article.createTime) }}</span>
                 <span class="dot-sep">·</span>
-                <span>👁 {{ article.viewCount || 0 }}</span>
+                <span>
+                  <el-icon><View /></el-icon>
+                  {{ article.viewCount || 0 }}
+                </span>
                 <span class="dot-sep">·</span>
-                <span>💬 {{ article.commentCount || 0 }}</span>
+                <span>
+                  <el-icon><ChatDotRound /></el-icon>
+                  {{ article.commentCount || 0 }}
+                </span>
               </div>
             </div>
           </article>
@@ -156,7 +162,10 @@
               <div>
                 <div class="htitle">{{ article.title }}</div>
                 <div class="hmeta">
-                  👁 {{ article.viewCount || 0 }} · 💬 {{ article.commentCount || 0 }}
+                  <el-icon><View /></el-icon>
+                  {{ article.viewCount || 0 }} ·
+                  <el-icon><ChatDotRound /></el-icon>
+                  {{ article.commentCount || 0 }}
                 </div>
               </div>
             </div>
@@ -186,6 +195,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import { getArticleList, getBlogSettings, getHotArticles } from '@/api/blog'
 import { getCategoryList } from '@/api/blog/category'

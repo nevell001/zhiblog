@@ -359,8 +359,8 @@ const goToHome = () => {
 <style scoped>
 .mo-auth-page {
   min-height: 100vh;
-  padding-top: var(--mo-sp-10);
-  background: var(--mo-n50);
+  padding-top: 60px;
+  background: var(--mo-auth-page-bg);
 }
 
 .forgot-password-wrapper {
@@ -368,31 +368,17 @@ const goToHome = () => {
   justify-content: center;
   align-items: center;
   min-height: calc(100vh - 60px);
-  padding: var(--mo-sp-8) var(--mo-sp-5);
+  padding: var(--mo-sp-6);
 }
 
 .forgot-password-card {
-  width: min(100%, 420px);
+  width: min(100%, var(--mo-auth-card-width));
   min-width: 0;
-  padding: var(--mo-sp-8);
-  background: #fff;
+  padding: var(--mo-auth-card-padding);
+  background: var(--mo-bg-card, #fff);
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-md);
-  box-shadow:
-    0 18px 45px rgba(28, 25, 23, 0.08),
-    0 1px 2px rgba(28, 25, 23, 0.04);
-  animation: fadeInUp 0.5s ease-out;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  box-shadow: var(--mo-auth-card-shadow);
 }
 
 .forgot-password-header {
@@ -401,8 +387,8 @@ const goToHome = () => {
 }
 
 .forgot-password-header h1 {
-  font-size: var(--mo-fs-3xl);
-  font-weight: 600;
+  font-size: var(--mo-fs-2xl);
+  font-weight: 700;
   color: var(--mo-n900);
   margin: 0 0 var(--mo-sp-2) 0;
 }

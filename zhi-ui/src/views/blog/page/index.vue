@@ -1,6 +1,6 @@
 <template>
   <BlogLayout>
-    <div class="custom-page mo-custom-page">
+    <BlogPageShell class="custom-page mo-custom-page" width="narrow">
       <div class="custom-page-shell">
         <div v-if="loading" v-loading="loading" class="custom-page-panel custom-page-loading"></div>
 
@@ -29,12 +29,13 @@
           <p v-else class="custom-page-no-content">该页面暂无内容</p>
         </article>
       </div>
-    </div>
+    </BlogPageShell>
   </BlogLayout>
 </template>
 
 <script setup lang="ts" name="PublicBlogPage">
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
 import { getPublishedPageBySlug, type BlogPage } from '@/api/blog/page'
 import { renderMarkdown } from '@/utils/markdown'
@@ -128,19 +129,6 @@ onMounted(loadPage)
 </script>
 
 <style scoped>
-.mo-custom-page {
-  min-height: 100vh;
-  padding: 84px 24px 72px;
-  background: var(--mo-n50);
-  color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
-}
-
-.custom-page-shell {
-  width: min(880px, 100%);
-  margin: 0 auto;
-}
-
 .custom-page-panel {
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-lg);
@@ -352,10 +340,6 @@ html.dark .custom-page-content :deep(blockquote) {
 }
 
 @media (max-width: 768px) {
-  .mo-custom-page {
-    padding: 72px 16px 48px;
-  }
-
   .custom-page-article {
     padding: 22px 20px 24px;
   }

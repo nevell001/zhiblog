@@ -3,37 +3,28 @@
     <!-- 博客导航 -->
     <BlogLayout>
       <!-- 标签头部 -->
-      <div class="tag-header">
-        <div class="header-content">
-          <div class="tag-info">
-            <div class="tag-icon-large">
-              <el-icon><PriceTag /></el-icon>
-            </div>
-            <h1 class="tag-title">
-              {{ tagName || '文章标签' }}
-            </h1>
-            <p class="tag-description">
-              {{ tagDescription || `浏览标签"${tagName}"下的所有文章` }}
-            </p>
-            <div class="tag-stats">
-              <span class="stat-item">
-                <el-icon><DocumentCopy /></el-icon>
-                {{ total }} 篇文章
-              </span>
-            </div>
-          </div>
-
-          <!-- 返回按钮 -->
-          <div class="back-button">
-            <router-link to="/" class="back-link">
-              <el-button type="default" plain>
-                <el-icon><ArrowLeft /></el-icon>
-                返回首页
-              </el-button>
-            </router-link>
-          </div>
-        </div>
-      </div>
+      <BlogPageHeader
+        :title="tagName || '文章标签'"
+        :description="tagDescription || `浏览标签“${tagName}”下的所有文章`"
+      >
+        <template #icon>
+          <el-icon><PriceTag /></el-icon>
+        </template>
+        <template #meta>
+          <span class="stat-item">
+            <el-icon><DocumentCopy /></el-icon>
+            {{ total }} 篇文章
+          </span>
+        </template>
+        <template #actions>
+          <router-link to="/" class="back-link">
+            <el-button type="default" plain>
+              <el-icon><ArrowLeft /></el-icon>
+              返回首页
+            </el-button>
+          </router-link>
+        </template>
+      </BlogPageHeader>
 
       <!-- 主要内容区域 -->
       <div class="tag-main">
@@ -192,6 +183,7 @@ import { ElMessage } from '@/plugins/element-plus-service'
 import { useRoute } from 'vue-router'
 
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import ArticleCard from '@/components/ArticleCard.vue'
 import ArticleEmptyState from '@/components/ArticleEmptyState.vue'
 import ArticleListSkeleton from '@/components/ArticleListSkeleton.vue'
@@ -475,63 +467,6 @@ onMounted(() => {
   background: var(--mo-n50);
 }
 
-.tag-header {
-  color: var(--mo-n900);
-  padding: 60px 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  background: var(--mo-n50);
-  border-bottom: 1px solid var(--mo-n200);
-}
-
-.tag-header::before {
-  content: none;
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--mo-sp-5);
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--mo-sp-8);
-}
-
-.tag-info {
-  flex: 1;
-  text-align: left;
-}
-
-.tag-icon-large {
-  font-size: var(--mo-fs-7xl);
-  margin-bottom: var(--mo-sp-5);
-  opacity: 0.9;
-}
-
-.tag-title {
-  font-size: var(--mo-fs-6xl);
-  margin: 0 0 var(--mo-sp-5) 0;
-  font-weight: 700;
-  color: var(--mo-n900);
-}
-
-.tag-description {
-  font-size: 1.3rem;
-  color: var(--mo-n600);
-  margin: 0 0 var(--mo-sp-5) 0;
-  max-width: 600px;
-  line-height: 1.6;
-}
-
-.tag-stats {
-  display: flex;
-  gap: var(--mo-sp-5);
-}
-
 .stat-item {
   display: flex;
   align-items: center;
@@ -542,10 +477,6 @@ onMounted(() => {
 
 .stat-item .el-icon {
   font-size: 1.1rem;
-}
-
-.back-button {
-  flex-shrink: 0;
 }
 
 .back-link {
@@ -845,37 +776,6 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .tag-header {
-    padding: var(--mo-sp-8) 0;
-  }
-
-  .header-content {
-    flex-direction: column;
-    gap: 30px;
-    text-align: center;
-  }
-
-  .tag-info {
-    text-align: center;
-  }
-
-  .tag-icon-large {
-    font-size: var(--mo-fs-6xl);
-  }
-
-  .tag-title {
-    font-size: 2.2rem;
-  }
-
-  .tag-description {
-    font-size: 1.1rem;
-    padding: 0 var(--mo-sp-5);
-  }
-
-  .tag-stats {
-    justify-content: center;
-  }
-
   .tag-main {
     grid-template-columns: 1fr;
     padding: 20px 15px;
@@ -922,34 +822,6 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
-  .header-content {
-    padding: 0 15px;
-  }
-
-  .tag-icon-large {
-    font-size: var(--mo-fs-5xl);
-  }
-
-  .tag-title {
-    font-size: 1.8rem;
-    line-height: 1.2;
-  }
-
-  .tag-description {
-    font-size: var(--mo-fs-md);
-    line-height: 1.4;
-  }
-
-  .tag-stats {
-    flex-direction: column;
-    gap: var(--mo-sp-3);
-    align-items: center;
-  }
-
-  .stat-item {
-    font-size: 0.9rem;
-  }
-
   .tag-main {
     padding: 15px 10px;
   }
@@ -1003,25 +875,8 @@ html.dark .tag-container {
   background-color: var(--mo-n900);
 }
 
-html.dark .tag-header {
-  background: var(--mo-n900);
-  border-bottom-color: var(--mo-n800);
-}
-
-html.dark .tag-title {
-  color: var(--mo-n100);
-}
-
-html.dark .tag-description {
-  color: var(--mo-n400);
-}
-
 html.dark .stat-item {
   color: var(--mo-n400);
-}
-
-html.dark .tag-icon-large {
-  color: rgba(255, 255, 255, 0.9);
 }
 
 html.dark .recent-item {

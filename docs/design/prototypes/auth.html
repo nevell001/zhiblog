@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>墨 Blog — 登录</title>
+<title>默 Blog — 登录</title>
 <link rel="stylesheet" href="shared.css">
 <style>
 body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--n50)}
@@ -234,7 +234,7 @@ function submitRegister() {
   if (pwd !== pwd2) { showErr('regPwd2Err', true); valid = false; } else showErr('regPwd2Err', false);
   if (!agree) { alert('请阅读并同意用户协议'); valid = false; }
   if (valid) {
-    alert('注册成功！欢迎加入墨 Blog');
+    alert('注册成功！欢迎加入默 Blog');
     setTimeout(() => window.location.href = 'home.html', 500);
   }
 }

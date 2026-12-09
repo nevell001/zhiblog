@@ -95,6 +95,19 @@
   --mo-sp-10: 64px;
   --mo-sp-11: 80px;
   --mo-sp-12: 96px;
+  /* 页面骨架：固定导航避让、左右留白与三档内容宽度，避免各页面再写 84/96px、860/960/1200px */
+  --mo-page-pad-top: 84px;
+  --mo-page-pad-x: 24px;
+  --mo-page-pad-bottom: 72px;
+  --mo-page-width-narrow: 880px;
+  --mo-page-width-standard: 1000px;
+  --mo-page-width-wide: 1200px;
+  /* 认证页：登录/注册/找回密码共用同一张卡片尺度与页面底色 */
+  --mo-auth-card-width: 420px;
+  --mo-auth-card-padding: 28px;
+  --mo-auth-card-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  --mo-auth-page-bg:
+    radial-gradient(circle at top left, var(--mo-p50), transparent 32%), var(--mo-n50);
   /* TagsView 标签栏变量 - 全局默认值（浅色模式） */
   --tags-bg: #fff;
   --tags-item-border: #d8dce5;

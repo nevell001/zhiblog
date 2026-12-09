@@ -30,6 +30,6 @@ describe('UnifiedLogin 组件测试', () => {
     expect(source).not.toContain('class="features"')
     expect(source).not.toContain('沉浸式阅读体验')
     expect(source).not.toContain('size="large"')
-    expect(source).toContain('max-width: 380px;')
+    expect(source).toContain('max-width: var(--mo-auth-card-width);')
   })
 })

@@ -1,6 +1,6 @@
 <template>
   <BlogLayout>
-    <div class="legal-page mo-legal-page">
+    <BlogPageShell class="legal-page mo-legal-page" width="narrow">
       <div class="legal-shell">
         <section class="legal-panel">
           <header class="legal-head">
@@ -10,7 +10,7 @@
           <div class="legal-content" v-html="contentHtml"></div>
         </section>
       </div>
-    </div>
+    </BlogPageShell>
   </BlogLayout>
 </template>
 
@@ -18,6 +18,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogPageShell from '@/components/BlogPageShell.vue'
 import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
 import { sanitizeArticleContent } from '@/utils/sanitize'
@@ -73,21 +74,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.mo-legal-page {
-  min-height: 100vh;
-  /* 顶部 84px 为固定导航避让（与 about/guestbook 等页面同口径），刻度上无此值，用 calc 组合表达 */
-  padding: calc(var(--mo-sp-8) * 2 + var(--mo-sp-1)) var(--mo-sp-6)
-    calc(var(--mo-sp-8) * 2 + var(--mo-sp-2));
-  background: var(--mo-n50);
-  color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
-}
-
-.legal-shell {
-  width: min(860px, 100%);
-  margin: 0 auto;
-}
-
 .legal-panel {
   padding: var(--mo-sp-7) var(--mo-sp-8) var(--mo-sp-8);
   border: 1px solid var(--mo-n200);
@@ -170,10 +156,6 @@ html.dark .legal-content {
 }
 
 @media (max-width: 768px) {
-  .mo-legal-page {
-    padding: calc(var(--mo-sp-8) * 2 + var(--mo-sp-2)) var(--mo-sp-4) var(--mo-sp-6);
-  }
-
   .legal-panel {
     padding: var(--mo-sp-5) var(--mo-sp-5) var(--mo-sp-7);
   }
