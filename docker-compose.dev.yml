@@ -110,7 +110,7 @@ services:
       - zhi-network
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v2.54.1
     container_name: prometheus
     restart: always
     ports:
@@ -128,7 +128,7 @@ services:
       - zhi-network
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:11.3.1
     container_name: grafana
     restart: always
     env_file:
