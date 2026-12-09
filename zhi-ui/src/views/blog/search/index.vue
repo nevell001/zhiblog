@@ -1,75 +1,73 @@
 <template>
   <BlogLayout>
     <BlogPageShell class="search-page" width="narrow">
-      <div class="search-container">
-        <div class="search-head">
-          <h1 class="search-title">搜索文章</h1>
-          <div v-if="isSearchEnabled" class="search-form">
-            <input
-              v-model="keyword"
-              type="text"
-              placeholder="输入关键词搜索文章..."
-              @keyup.enter="runSearch"
-            />
-            <button type="button" @click="runSearch">搜索</button>
-          </div>
-          <p v-else class="search-disabled-tip">搜索功能已关闭</p>
+      <div class="search-head">
+        <h1 class="search-title">搜索文章</h1>
+        <div v-if="isSearchEnabled" class="search-form">
+          <input
+            v-model="keyword"
+            type="text"
+            placeholder="输入关键词搜索文章..."
+            @keyup.enter="runSearch"
+          />
+          <button type="button" @click="runSearch">搜索</button>
         </div>
+        <p v-else class="search-disabled-tip">搜索功能已关闭</p>
+      </div>
 
-        <div v-if="isSearchEnabled" class="search-body">
-          <div v-if="loading" v-loading="loading" class="search-loading"></div>
+      <div v-if="isSearchEnabled" class="search-body">
+        <div v-if="loading" v-loading="loading" class="search-loading"></div>
 
-          <template v-else-if="hasSearched">
-            <el-empty v-if="searchError" :description="searchError">
-              <el-button type="primary" @click="doSearch(currentPage)">重新搜索</el-button>
+        <template v-else-if="hasSearched">
+          <el-empty v-if="searchError" :description="searchError">
+            <el-button type="primary" @click="doSearch(currentPage)">重新搜索</el-button>
+          </el-empty>
+          <template v-else>
+            <div v-if="results.length > 0" class="search-summary">
+              找到 {{ total }} 篇与
+              <strong>“{{ query }}”</strong>
+              相关的文章
+            </div>
+            <el-empty v-else-if="query" description="没有找到相关文章，换个关键词试试吧">
+              <el-button type="primary" @click="resetSearch">清除搜索</el-button>
             </el-empty>
-            <template v-else>
-              <div v-if="results.length > 0" class="search-summary">
-                找到 {{ total }} 篇与
-                <strong>“{{ query }}”</strong>
-                相关的文章
-              </div>
-              <el-empty v-else-if="query" description="没有找到相关文章，换个关键词试试吧">
-                <el-button type="primary" @click="resetSearch">清除搜索</el-button>
-              </el-empty>
 
-              <article
-                v-for="article in results"
-                :key="article.id"
-                class="result-card"
-                @click="goArticle(article.id)"
-              >
-                <div class="result-card-title">{{ article.title }}</div>
-                <p v-if="article.summary" class="result-card-excerpt">{{ article.summary }}</p>
-                <div class="result-card-meta">
-                  <span class="author">{{ article.authorName || '作者' }}</span>
-                  <span class="dot">·</span>
-                  <span>{{ formatDate(article.createTime) }}</span>
-                  <span class="dot">·</span>
-                  <span>
-                    <el-icon><View /></el-icon>
-                    {{ article.viewCount || 0 }}
-                  </span>
-                  <span class="dot">·</span>
-                  <span>
-                    <el-icon><ChatDotRound /></el-icon>
-                    {{ article.commentCount || 0 }}
-                  </span>
-                </div>
-              </article>
-
-              <div v-if="total > pageSize" class="search-pagination">
-                <button :disabled="currentPage <= 1" @click="changePage(currentPage - 1)">
-                  上一页
-                </button>
-                <span class="page-info">第 {{ currentPage }} / {{ totalPages }} 页</span>
-                <button :disabled="currentPage >= totalPages" @click="changePage(currentPage + 1)">
-                  下一页
-                </button>
+            <article
+              v-for="article in results"
+              :key="article.id"
+              class="result-card"
+              @click="goArticle(article.id)"
+            >
+              <div class="result-card-title">{{ article.title }}</div>
+              <p v-if="article.summary" class="result-card-excerpt">{{ article.summary }}</p>
+              <div class="result-card-meta">
+                <span class="author">{{ article.authorName || '作者' }}</span>
+                <span class="dot">·</span>
+                <span>{{ formatDate(article.createTime) }}</span>
+                <span class="dot">·</span>
+                <span>
+                  <el-icon><View /></el-icon>
+                  {{ article.viewCount || 0 }}
+                </span>
+                <span class="dot">·</span>
+                <span>
+                  <el-icon><ChatDotRound /></el-icon>
+                  {{ article.commentCount || 0 }}
+                </span>
               </div>
-            </template>
+            </article>
+
+            <div v-if="total > pageSize" class="search-pagination">
+              <button :disabled="currentPage <= 1" @click="changePage(currentPage - 1)">
+                上一页
+              </button>
+              <span class="page-info">第 {{ currentPage }} / {{ totalPages }} 页</span>
+              <button :disabled="currentPage >= totalPages" @click="changePage(currentPage + 1)">
+                下一页
+              </button>
+            </div>
           </template>
-        </div>
+        </template>
       </div>
     </BlogPageShell>
   </BlogLayout>

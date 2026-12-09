@@ -1,38 +1,36 @@
 <template>
   <BlogLayout>
     <BlogPageShell class="category-overview-page" width="standard">
-      <div class="category-overview-container">
-        <header class="ov-header">
-          <h1>文章分类</h1>
-          <p>浏览不同主题的文章，找到感兴趣的内容</p>
-        </header>
+      <header class="ov-header">
+        <h1>文章分类</h1>
+        <p>浏览不同主题的文章，找到感兴趣的内容</p>
+      </header>
 
-        <div v-if="loading" v-loading="loading" class="ov-loading"></div>
+      <div v-if="loading" v-loading="loading" class="ov-loading"></div>
 
-        <template v-else-if="categories.length > 0">
-          <div class="cat-grid">
-            <router-link
-              v-for="category in categories"
-              :key="category.id"
-              :to="`/blog/category/${category.id}`"
-              class="cat-card"
-            >
-              <div class="cat-card-head">
-                <span class="cat-icon">📂</span>
-                <h3 class="cat-name">{{ category.name }}</h3>
-              </div>
-              <p v-if="category.description" class="cat-desc">{{ category.description }}</p>
-              <div class="cat-meta">
-                <span>{{ category.articleCount || category.count || 0 }} 篇文章</span>
-              </div>
-            </router-link>
-          </div>
-        </template>
+      <template v-else-if="categories.length > 0">
+        <div class="cat-grid">
+          <router-link
+            v-for="category in categories"
+            :key="category.id"
+            :to="`/blog/category/${category.id}`"
+            class="cat-card"
+          >
+            <div class="cat-card-head">
+              <span class="cat-icon">📂</span>
+              <h3 class="cat-name">{{ category.name }}</h3>
+            </div>
+            <p v-if="category.description" class="cat-desc">{{ category.description }}</p>
+            <div class="cat-meta">
+              <span>{{ category.articleCount || category.count || 0 }} 篇文章</span>
+            </div>
+          </router-link>
+        </div>
+      </template>
 
-        <el-empty v-else description="暂无分类">
-          <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
-        </el-empty>
-      </div>
+      <el-empty v-else description="暂无分类">
+        <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
+      </el-empty>
     </BlogPageShell>
   </BlogLayout>
 </template>

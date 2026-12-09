@@ -1,52 +1,50 @@
 <template>
   <BlogLayout>
     <BlogPageShell class="bookmark-page" width="standard">
-      <div class="bookmark-container">
-        <div class="bookmark-header">
-          <h1 class="bookmark-title">我的收藏</h1>
-          <p class="bookmark-desc">收藏过的文章都在这里，随时回来继续阅读</p>
-        </div>
+      <div class="bookmark-header">
+        <h1 class="bookmark-title">我的收藏</h1>
+        <p class="bookmark-desc">收藏过的文章都在这里，随时回来继续阅读</p>
+      </div>
 
-        <div v-if="loading" v-loading="loading" class="bookmark-loading"></div>
+      <div v-if="loading" v-loading="loading" class="bookmark-loading"></div>
 
-        <template v-else-if="bookmarks.length > 0">
-          <div class="bookmark-grid">
-            <div v-for="item in bookmarks" :key="item.bookmarkId" class="bookmark-card">
-              <div class="bookmark-card-main" @click="goDetail(item)">
-                <h3 class="bookmark-article-title">{{ item.title }}</h3>
-                <p v-if="item.summary" class="bookmark-summary">{{ item.summary }}</p>
-                <div class="bookmark-meta">
-                  <span class="meta-item">
-                    <el-icon><View /></el-icon>
-                    {{ item.viewCount || 0 }}
-                  </span>
-                  <span class="meta-item">
-                    <el-icon><Star /></el-icon>
-                    {{ item.likeCount || 0 }}
-                  </span>
-                  <span class="meta-item">
-                    <el-icon><ChatDotRound /></el-icon>
-                    {{ item.commentCount || 0 }}
-                  </span>
-                  <span class="meta-item">收藏于 {{ formatDate(item.bookmarkTime) }}</span>
-                </div>
-              </div>
-              <div class="bookmark-card-actions">
-                <el-button size="small" type="primary" link @click="goDetail(item)">
-                  阅读全文
-                </el-button>
-                <el-button size="small" type="danger" link @click="removeBookmark(item)">
-                  取消收藏
-                </el-button>
+      <template v-else-if="bookmarks.length > 0">
+        <div class="bookmark-grid">
+          <div v-for="item in bookmarks" :key="item.bookmarkId" class="bookmark-card">
+            <div class="bookmark-card-main" @click="goDetail(item)">
+              <h3 class="bookmark-article-title">{{ item.title }}</h3>
+              <p v-if="item.summary" class="bookmark-summary">{{ item.summary }}</p>
+              <div class="bookmark-meta">
+                <span class="meta-item">
+                  <el-icon><View /></el-icon>
+                  {{ item.viewCount || 0 }}
+                </span>
+                <span class="meta-item">
+                  <el-icon><Star /></el-icon>
+                  {{ item.likeCount || 0 }}
+                </span>
+                <span class="meta-item">
+                  <el-icon><ChatDotRound /></el-icon>
+                  {{ item.commentCount || 0 }}
+                </span>
+                <span class="meta-item">收藏于 {{ formatDate(item.bookmarkTime) }}</span>
               </div>
             </div>
+            <div class="bookmark-card-actions">
+              <el-button size="small" type="primary" link @click="goDetail(item)">
+                阅读全文
+              </el-button>
+              <el-button size="small" type="danger" link @click="removeBookmark(item)">
+                取消收藏
+              </el-button>
+            </div>
           </div>
-        </template>
+        </div>
+      </template>
 
-        <el-empty v-else description="还没有收藏任何文章">
-          <el-button type="primary" @click="$router.push('/blog')">去首页看看</el-button>
-        </el-empty>
-      </div>
+      <el-empty v-else description="还没有收藏任何文章">
+        <el-button type="primary" @click="$router.push('/blog')">去首页看看</el-button>
+      </el-empty>
     </BlogPageShell>
   </BlogLayout>
 </template>

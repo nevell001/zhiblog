@@ -1,3 +1,8 @@
+/**
+ * 后台壳层色板（Tech Blue）：只服务侧边栏、深色背景等 admin 外壳。
+ * 前台博客与后台主色由 --mo-* 令牌和 settings.theme 注入；
+ * 组件样式不要直接引用 --tech-*，否则会绕开主题切换。
+ */
 // Tech Blue 变量
 $--tech-primary: #00d4ff;
 $--tech-primary-dark: #0088aa;

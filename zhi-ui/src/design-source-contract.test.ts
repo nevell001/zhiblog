@@ -315,8 +315,9 @@ describe('设计源码契约', () => {
     const FRONT_END = (rel: string) =>
       rel.startsWith('views/blog/') || BLOG_COMPONENTS.has(rel) || rel.includes('themes/mo-blog')
 
-    const FONT_SIZE_CEILING = 141
-    const SPACING_CEILING = 389
+    // 2026-12-09 基线：127 处字号 / 366 处间距。
+    const FONT_SIZE_CEILING = 127
+    const SPACING_CEILING = 366
     const SPACING_DECL =
       /(?:padding|margin|gap|row-gap|column-gap)(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*([^;{}]+);/g
     const LITERAL = /^-?[0-9.]+(px|rem)$/
@@ -345,6 +346,13 @@ describe('设计源码契约', () => {
     if (fontSize > FONT_SIZE_CEILING) grown.push(`字号字面量: ${FONT_SIZE_CEILING} → ${fontSize}`)
     if (spacing > SPACING_CEILING) grown.push(`间距字面量: ${SPACING_CEILING} → ${spacing}`)
 
-    expect(grown).toEqual([])
+    // 上限本身过期也要被发现：继续降下来后必须同步收紧基线。
+    const stale: string[] = []
+    if (fontSize < FONT_SIZE_CEILING)
+      stale.push(`字号字面量: 上限 ${FONT_SIZE_CEILING} → 实际 ${fontSize}`)
+    if (spacing < SPACING_CEILING)
+      stale.push(`间距字面量: 上限 ${SPACING_CEILING} → 实际 ${spacing}`)
+
+    expect({ grown, stale }).toEqual({ grown: [], stale: [] })
   })
 })

@@ -1,53 +1,51 @@
 <template>
   <BlogLayout>
     <BlogPageShell class="author-page" width="narrow">
-      <div class="author-container">
-        <div v-if="loading" v-loading="loading" class="author-loading"></div>
+      <div v-if="loading" v-loading="loading" class="author-loading"></div>
 
-        <template v-else>
-          <header class="author-header">
-            <div class="author-avatar">{{ (authorName || '作').charAt(0) }}</div>
-            <div class="author-info">
-              <h1>{{ authorName || '该作者' }}</h1>
-              <p>共发布 {{ total }} 篇文章</p>
-            </div>
-          </header>
+      <template v-else>
+        <header class="author-header">
+          <div class="author-avatar">{{ (authorName || '作').charAt(0) }}</div>
+          <div class="author-info">
+            <h1>{{ authorName || '该作者' }}</h1>
+            <p>共发布 {{ total }} 篇文章</p>
+          </div>
+        </header>
 
-          <template v-if="articles.length > 0">
-            <div class="author-list">
-              <article
-                v-for="article in articles"
-                :key="article.id"
-                class="author-article"
-                @click="goArticle(article.id)"
-              >
-                <h3 class="aa-title">{{ article.title }}</h3>
-                <p v-if="article.summary" class="aa-excerpt">{{ article.summary }}</p>
-                <div class="aa-meta">
-                  <span>{{ formatDate(article.createTime) }}</span>
-                  <span>
-                    <el-icon><View /></el-icon>
-                    {{ article.viewCount || 0 }}
-                  </span>
-                  <span>
-                    <el-icon><ChatDotRound /></el-icon>
-                    {{ article.commentCount || 0 }}
-                  </span>
-                </div>
-              </article>
-            </div>
-            <BlogPager
-              :total="total"
-              :page-size="pageSize"
-              :page-num="pageNum"
-              @page-change="handlePageChange"
-            />
-          </template>
-          <el-empty v-else description="该作者还没有发布文章">
-            <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
-          </el-empty>
+        <template v-if="articles.length > 0">
+          <div class="author-list">
+            <article
+              v-for="article in articles"
+              :key="article.id"
+              class="author-article"
+              @click="goArticle(article.id)"
+            >
+              <h3 class="aa-title">{{ article.title }}</h3>
+              <p v-if="article.summary" class="aa-excerpt">{{ article.summary }}</p>
+              <div class="aa-meta">
+                <span>{{ formatDate(article.createTime) }}</span>
+                <span>
+                  <el-icon><View /></el-icon>
+                  {{ article.viewCount || 0 }}
+                </span>
+                <span>
+                  <el-icon><ChatDotRound /></el-icon>
+                  {{ article.commentCount || 0 }}
+                </span>
+              </div>
+            </article>
+          </div>
+          <BlogPager
+            :total="total"
+            :page-size="pageSize"
+            :page-num="pageNum"
+            @page-change="handlePageChange"
+          />
         </template>
-      </div>
+        <el-empty v-else description="该作者还没有发布文章">
+          <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
+        </el-empty>
+      </template>
     </BlogPageShell>
   </BlogLayout>
 </template>

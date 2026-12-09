@@ -1,40 +1,36 @@
 <template>
   <BlogLayout>
     <BlogPageShell class="tag-page" width="standard">
-      <div class="tag-shell">
-        <header class="tag-head">
-          <span class="tag-head-icon" aria-hidden="true">
-            <el-icon><PriceTag /></el-icon>
-          </span>
-          <div class="tag-head-copy">
-            <h1 class="tag-head-title">文章标签</h1>
-            <p class="tag-head-desc">
-              共 {{ tags.length }} 个标签 · 字号越大表示该标签下的文章越多
-            </p>
-          </div>
-        </header>
-
-        <div v-loading="loading" class="tag-cloud-wrap">
-          <div v-if="tags.length > 0" class="tag-cloud">
-            <router-link
-              v-for="tag in tags"
-              :key="tag.id ?? tag.name"
-              :to="tag.id ? `/blog/tag/${tag.id}` : '/blog/tag'"
-              class="tag-chip"
-              :class="[`is-level-${levelOf(tag)}`, { 'is-empty': !tag.articleCount }]"
-              :style="{ '--tag-accent': tag.color || undefined }"
-              :title="`${tag.name}：${tag.articleCount} 篇文章`"
-            >
-              <span class="tag-dot" aria-hidden="true"></span>
-              <span class="tag-name">{{ tag.name }}</span>
-              <span v-if="tag.articleCount" class="tag-count">{{ tag.articleCount }}</span>
-            </router-link>
-          </div>
-
-          <el-empty v-else-if="!loading" description="暂无标签">
-            <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
-          </el-empty>
+      <header class="tag-head">
+        <span class="tag-head-icon" aria-hidden="true">
+          <el-icon><PriceTag /></el-icon>
+        </span>
+        <div class="tag-head-copy">
+          <h1 class="tag-head-title">文章标签</h1>
+          <p class="tag-head-desc">共 {{ tags.length }} 个标签 · 字号越大表示该标签下的文章越多</p>
         </div>
+      </header>
+
+      <div v-loading="loading" class="tag-cloud-wrap">
+        <div v-if="tags.length > 0" class="tag-cloud">
+          <router-link
+            v-for="tag in tags"
+            :key="tag.id ?? tag.name"
+            :to="tag.id ? `/blog/tag/${tag.id}` : '/blog/tag'"
+            class="tag-chip"
+            :class="[`is-level-${levelOf(tag)}`, { 'is-empty': !tag.articleCount }]"
+            :style="{ '--tag-accent': tag.color || undefined }"
+            :title="`${tag.name}：${tag.articleCount} 篇文章`"
+          >
+            <span class="tag-dot" aria-hidden="true"></span>
+            <span class="tag-name">{{ tag.name }}</span>
+            <span v-if="tag.articleCount" class="tag-count">{{ tag.articleCount }}</span>
+          </router-link>
+        </div>
+
+        <el-empty v-else-if="!loading" description="暂无标签">
+          <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
+        </el-empty>
       </div>
     </BlogPageShell>
   </BlogLayout>
