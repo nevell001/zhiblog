@@ -1,0 +1,52 @@
+package com.zhi.system.mapper;
+
+import java.util.List;
+import com.zhi.system.domain.BlogArticleRevision;
+
+/**
+ * 博客文章版本快照Mapper
+ *
+ * @author nevell
+ */
+public interface BlogArticleRevisionMapper
+{
+    /**
+     * 查询某篇文章的版本列表（不含正文）
+     *
+     * @param articleId 文章ID
+     * @return 版本列表
+     */
+    public List<BlogArticleRevision> selectRevisionsByArticleId(Long articleId);
+
+    /**
+     * 查询版本详情（含正文）
+     *
+     * @param id 版本ID
+     * @return 版本详情
+     */
+    public BlogArticleRevision selectRevisionById(Long id);
+
+    /**
+     * 查询文章当前最大版本号
+     *
+     * @param articleId 文章ID
+     * @return 最大版本号，无版本时为 null
+     */
+    public Integer selectMaxVersionNo(Long articleId);
+
+    /**
+     * 新增版本快照
+     *
+     * @param revision 版本快照
+     * @return 结果
+     */
+    public int insertRevision(BlogArticleRevision revision);
+
+    /**
+     * 按文章ID批量删除版本快照
+     *
+     * @param articleIds 文章ID数组
+     * @return 结果
+     */
+    public int deleteRevisionsByArticleIds(Long[] articleIds);
+}

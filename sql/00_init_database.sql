@@ -601,6 +601,27 @@ CREATE TABLE IF NOT EXISTS `blog_article` (
   KEY `idx_create_time` (`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='博客文章表';
 
+-- 博客文章版本快照表（文章每次内容变更保存一份，可回滚）
+CREATE TABLE IF NOT EXISTS `blog_article_revision` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '版本ID',
+  `article_id` bigint NOT NULL COMMENT '文章ID',
+  `version_no` int NOT NULL COMMENT '版本号，同一文章内递增',
+  `title` varchar(200) DEFAULT NULL COMMENT '文章标题快照',
+  `summary` varchar(500) DEFAULT NULL COMMENT '文章摘要快照',
+  `content` longtext COMMENT 'HTML 正文快照',
+  `content_md` longtext COMMENT 'Markdown 源码快照',
+  `cover_url` varchar(255) DEFAULT NULL COMMENT '封面图片快照',
+  `category_id` bigint DEFAULT NULL COMMENT '分类ID快照',
+  `format` varchar(10) DEFAULT 'html' COMMENT '内容格式 html|markdown',
+  `status` tinyint DEFAULT '0' COMMENT '文章状态快照',
+  `change_type` varchar(20) DEFAULT 'update' COMMENT '变更类型：create/update/restore',
+  `create_by` varchar(64) DEFAULT '' COMMENT '操作人',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '快照时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_article_revision_version` (`article_id`, `version_no`),
+  KEY `idx_article_revision_article` (`article_id`, `create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='博客文章版本快照表';
+
 -- 博客分类表
 CREATE TABLE IF NOT EXISTS `blog_category` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '分类ID',

@@ -3,6 +3,7 @@ package com.zhi.system.service;
 import java.util.List;
 import java.util.Map;
 import com.zhi.system.domain.BlogArticle;
+import com.zhi.system.domain.BlogArticleRevision;
 
 /**
  * 博客文章Service接口
@@ -19,6 +20,30 @@ public interface IBlogArticleService
      * @return 博客文章
      */
     public BlogArticle selectBlogArticleById(Long id);
+
+    /**
+     * 查询某篇文章的版本列表（不含正文）
+     *
+     * @param articleId 文章ID
+     * @return 版本列表
+     */
+    public List<BlogArticleRevision> selectArticleRevisions(Long articleId);
+
+    /**
+     * 查询版本详情（含正文）
+     *
+     * @param revisionId 版本ID
+     * @return 版本详情
+     */
+    public BlogArticleRevision selectArticleRevision(Long revisionId);
+
+    /**
+     * 将文章内容恢复到指定历史版本；不改变当前发布状态
+     *
+     * @param revisionId 版本ID
+     * @return 结果
+     */
+    public int restoreArticleRevision(Long revisionId);
 
     /**
      * 查询博客文章列表

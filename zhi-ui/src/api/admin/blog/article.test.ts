@@ -170,4 +170,30 @@ describe('Article API 测试', () => {
       })
     })
   })
+
+  describe('article revisions', () => {
+    it('应该调用版本列表接口', () => {
+      articleApi.listArticleRevisions(12)
+      expect(request).toHaveBeenCalledWith({
+        url: '/system/article/12/revisions',
+        method: 'get'
+      })
+    })
+
+    it('应该调用版本详情接口', () => {
+      articleApi.getArticleRevision(9)
+      expect(request).toHaveBeenCalledWith({
+        url: '/system/article/revision/9',
+        method: 'get'
+      })
+    })
+
+    it('应该调用恢复版本接口', () => {
+      articleApi.restoreArticleRevision(9)
+      expect(request).toHaveBeenCalledWith({
+        url: '/system/article/revision/9/restore',
+        method: 'put'
+      })
+    })
+  })
 })

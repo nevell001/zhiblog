@@ -286,6 +286,7 @@
             {{ editorSaveStatusText }}
           </span>
           <el-button plain size="small" @click="setEditorViewMode('preview')">预览</el-button>
+          <el-button v-if="form.id" plain size="small" @click="openRevisions">版本历史</el-button>
           <el-button plain size="small" @click="submitForm(0)">存为草稿</el-button>
           <el-button type="primary" size="small" @click="submitForm(1)">发布</el-button>
         </div>
@@ -630,6 +631,65 @@
         @pagination="getRecycleList"
       />
     </el-dialog>
+
+    <el-drawer v-model="revisionOpen" title="版本历史" size="min(680px, 96vw)" append-to-body>
+      <div v-loading="revisionLoading" class="revision-list">
+        <el-empty v-if="!revisionLoading && revisions.length === 0" description="暂无历史版本" />
+        <el-timeline v-else>
+          <el-timeline-item
+            v-for="item in revisions"
+            :key="item.id"
+            :timestamp="parseTime(item.createTime)"
+            placement="top"
+          >
+            <div class="revision-item">
+              <div class="revision-item-head">
+                <strong>v{{ item.versionNo }}</strong>
+                <el-tag size="small" effect="plain">{{ changeTypeLabel(item.changeType) }}</el-tag>
+                <span v-if="item.createBy" class="revision-operator">{{ item.createBy }}</span>
+              </div>
+              <div class="revision-item-title">{{ item.title }}</div>
+              <div class="revision-item-actions">
+                <el-button link type="primary" size="small" @click="previewRevision(item)">
+                  查看
+                </el-button>
+                <el-button link type="warning" size="small" @click="restoreRevision(item)">
+                  恢复
+                </el-button>
+              </div>
+            </div>
+          </el-timeline-item>
+        </el-timeline>
+      </div>
+    </el-drawer>
+
+    <el-dialog
+      v-model="revisionDetailOpen"
+      :title="`版本 v${revisionDetail?.versionNo || ''}`"
+      width="min(900px, 96vw)"
+      append-to-body
+    >
+      <div v-loading="revisionDetailLoading" class="revision-detail">
+        <template v-if="revisionDetail">
+          <div class="revision-detail-meta">
+            <span>{{ revisionDetail.title }}</span>
+            <span v-if="revisionDetail.createTime">{{ parseTime(revisionDetail.createTime) }}</span>
+          </div>
+          <div class="revision-detail-content" v-html="revisionPreviewHtml"></div>
+        </template>
+      </div>
+      <template #footer>
+        <el-button @click="revisionDetailOpen = false">关闭</el-button>
+        <el-button
+          type="warning"
+          :loading="revisionRestoring"
+          :disabled="!revisionDetail"
+          @click="revisionDetail && restoreRevision(revisionDetail)"
+        >
+          恢复此版本
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -655,7 +715,12 @@ import {
   updateArticleRecommendStatus,
   listRecycleArticle,
   restoreArticle,
-  purgeArticle
+  purgeArticle,
+  listArticleRevisions,
+  getArticleRevision,
+  restoreArticleRevision,
+  type ArticleRevision,
+  type ArticleRevisionDetail
 } from '@/api/admin/blog/article'
 import { listCategory } from '@/api/admin/blog/category'
 import { listTag } from '@/api/admin/blog/tag'
@@ -691,6 +756,17 @@ const recycleQuery = reactive({
   pageSize: 10
 })
 const title = ref('')
+// 文章版本历史
+const revisionOpen = ref(false)
+const revisionLoading = ref(false)
+const revisions = ref<ArticleRevision[]>([])
+const revisionDetailOpen = ref(false)
+const revisionDetailLoading = ref(false)
+const revisionDetail = ref<ArticleRevisionDetail | null>(null)
+const revisionRestoring = ref(false)
+const revisionPreviewHtml = computed(() =>
+  sanitizeArticleContent(revisionDetail.value?.content || '该版本没有正文')
+)
 const categoryOptions = ref([])
 const tagOptions = ref([])
 // 编辑器组件的渲染计数器，用于强制重新渲染
@@ -992,6 +1068,94 @@ async function openDialog() {
     await nextTick()
     editorSaveState.value = 'idle'
   }
+}
+
+function changeTypeLabel(type: string) {
+  const labels: Record<string, string> = {
+    create: '创建',
+    update: '编辑',
+    restore: '版本恢复'
+  }
+  return labels[type] || type
+}
+
+async function openRevisions() {
+  if (!form.value.id) {
+    ElMessage.warning('请先保存文章后再查看版本历史')
+    return
+  }
+  revisionOpen.value = true
+  revisionLoading.value = true
+  try {
+    const response = await listArticleRevisions(form.value.id)
+    revisions.value = response.data || []
+  } catch (error: any) {
+    ElMessage.error('获取版本历史失败: ' + (error.message || '未知错误'))
+  } finally {
+    revisionLoading.value = false
+  }
+}
+
+async function previewRevision(item: ArticleRevision) {
+  revisionDetailOpen.value = true
+  revisionDetailLoading.value = true
+  revisionDetail.value = null
+  try {
+    const response = await getArticleRevision(item.id)
+    revisionDetail.value = response.data || null
+  } catch (error: any) {
+    ElMessage.error('获取版本详情失败: ' + (error.message || '未知错误'))
+  } finally {
+    revisionDetailLoading.value = false
+  }
+}
+
+async function restoreRevision(item: ArticleRevision) {
+  if (!item) return
+  try {
+    await ElMessageBox.confirm(
+      `确认恢复到 v${item.versionNo}？当前内容会保留为历史版本，发布状态不会改变。`,
+      '恢复历史版本',
+      { type: 'warning', confirmButtonText: '恢复', cancelButtonText: '取消' }
+    )
+    revisionRestoring.value = true
+    await restoreArticleRevision(item.id)
+    ElMessage.success('已恢复到该版本')
+    revisionDetailOpen.value = false
+    revisionOpen.value = false
+    await refreshFormAfterRevision()
+  } catch (error: any) {
+    if (error !== 'cancel' && error !== 'close') {
+      ElMessage.error('恢复版本失败: ' + (error.message || '未知错误'))
+    }
+  } finally {
+    revisionRestoring.value = false
+  }
+}
+
+async function refreshFormAfterRevision() {
+  if (!form.value.id) return
+  const response = await getArticle(form.value.id)
+  const data: any = response.data
+  if (!data) return
+  form.value = {
+    ...form.value,
+    ...data,
+    title: data.title || '',
+    summary: data.summary || '',
+    content: data.content || '',
+    contentMd: data.contentMd || '',
+    coverUrl: data.coverUrl || '',
+    format: data.format === 'markdown' ? 'markdown' : 'html',
+    categoryId:
+      data.categoryId !== null && data.categoryId !== undefined ? Number(data.categoryId) : null,
+    status: Number(data.status ?? 0),
+    isTop: Number(data.isTop ?? 0),
+    isRecommend: Number(data.isRecommend ?? 0),
+    publishTime: data.publishTime ? String(data.publishTime).replace('T', ' ').slice(0, 19) : '',
+    tagIds: Array.isArray(data.tagIds) ? data.tagIds : []
+  }
+  editorKey.value++
 }
 
 /** 修改按钮操作 */
@@ -2596,5 +2760,53 @@ html.dark .mo-editor-form :deep(.ql-selected) {
 .recycle-toolbar .recycle-tip {
   font-size: var(--el-font-size-small);
   color: var(--el-text-color-secondary);
+}
+
+/* 版本历史 */
+.revision-list {
+  min-height: 180px;
+}
+.revision-item {
+  padding: var(--mo-sp-3);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color-overlay);
+}
+.revision-item-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mo-sp-2);
+}
+.revision-operator {
+  margin-left: auto;
+  color: var(--el-text-color-secondary);
+  font-size: var(--el-font-size-extra-small);
+}
+.revision-item-title {
+  margin-top: var(--mo-sp-2);
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+}
+.revision-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mo-sp-2);
+  margin-top: var(--mo-sp-2);
+}
+.revision-detail-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mo-sp-3);
+  margin-bottom: var(--mo-sp-3);
+  color: var(--el-text-color-secondary);
+  font-size: var(--el-font-size-small);
+}
+.revision-detail-content {
+  max-height: 55vh;
+  overflow: auto;
+  padding: var(--mo-sp-4);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--el-border-radius-base);
+  line-height: 1.8;
 }
 </style>

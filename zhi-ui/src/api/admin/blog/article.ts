@@ -96,6 +96,56 @@ export function purgeArticle(ids: number | number[]): Promise<any> {
   })
 }
 
+export interface ArticleRevision {
+  id: number
+  articleId: number
+  versionNo: number
+  title: string
+  summary?: string
+  coverUrl?: string
+  categoryId?: number
+  format?: string
+  status?: number
+  changeType: string
+  createBy?: string
+  createTime?: string
+}
+
+export interface ArticleRevisionDetail extends ArticleRevision {
+  content?: string
+  contentMd?: string
+}
+
+/**
+ * 查询文章版本列表
+ */
+export function listArticleRevisions(articleId: number): Promise<DataResult<ArticleRevision[]>> {
+  return request({
+    url: `/system/article/${articleId}/revisions`,
+    method: 'get'
+  })
+}
+
+/**
+ * 查询文章版本详情
+ */
+export function getArticleRevision(revisionId: number): Promise<DataResult<ArticleRevisionDetail>> {
+  return request({
+    url: '/system/article/revision/' + revisionId,
+    method: 'get'
+  })
+}
+
+/**
+ * 恢复文章历史版本
+ */
+export function restoreArticleRevision(revisionId: number): Promise<any> {
+  return request({
+    url: '/system/article/revision/' + revisionId + '/restore',
+    method: 'put'
+  })
+}
+
 /**
  * 批量更新文章置顶状态
  */

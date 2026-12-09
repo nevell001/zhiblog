@@ -1,8 +1,10 @@
 package com.zhi.system.service.impl;
 
 import com.zhi.system.domain.BlogArticle;
+import com.zhi.system.domain.BlogArticleRevision;
 import com.zhi.system.domain.BlogTag;
 import com.zhi.system.mapper.BlogArticleMapper;
+import com.zhi.system.mapper.BlogArticleRevisionMapper;
 import com.zhi.system.mapper.BlogArticleTagMapper;
 import com.zhi.system.mapper.BlogCommentMapper;
 import com.zhi.system.mapper.BlogDailyStatsMapper;
@@ -14,6 +16,7 @@ import com.zhi.common.core.redis.RedisCache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -48,6 +51,9 @@ class BlogArticleServiceImplTest {
 
     @Mock
     private BlogArticleMapper blogArticleMapper;
+
+    @Mock
+    private BlogArticleRevisionMapper blogArticleRevisionMapper;
 
     @Mock
     private BlogArticleTagMapper blogArticleTagMapper;
@@ -1472,5 +1478,97 @@ class BlogArticleServiceImplTest {
         // 验证结果
         assertEquals(6, result.size());
         verify(blogArticleMapper).selectHotArticles(any(BlogArticle.class));
+    }
+
+    @Test
+    void testUpdateArticle_ContentChangedSavesNextRevision()
+    {
+        BlogArticle before = new BlogArticle();
+        before.setId(1L);
+        before.setTitle("测试文章标题");
+        before.setContent("旧内容");
+        before.setStatus(1L);
+
+        BlogArticle after = new BlogArticle();
+        after.setId(1L);
+        after.setTitle("测试文章标题");
+        after.setContent("新内容");
+        after.setStatus(1L);
+
+        when(blogArticleMapper.selectBlogArticleByTitle("测试文章标题")).thenReturn(null);
+        when(blogArticleMapper.selectBlogArticleById(1L)).thenReturn(before, after);
+        when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+        when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(2);
+
+        assertEquals(1, blogArticleService.updateBlogArticle(after));
+
+        ArgumentCaptor<BlogArticleRevision> captor = ArgumentCaptor.forClass(BlogArticleRevision.class);
+        verify(blogArticleRevisionMapper).insertRevision(captor.capture());
+        assertEquals(3, captor.getValue().getVersionNo());
+        assertEquals("新内容", captor.getValue().getContent());
+        assertEquals("update", captor.getValue().getChangeType());
+    }
+
+    @Test
+    void testUpdateArticle_UnchangedContentDoesNotSaveRevision()
+    {
+        BlogArticle same = new BlogArticle();
+        same.setId(1L);
+        same.setTitle("测试文章标题");
+        same.setContent("内容");
+        same.setStatus(1L);
+
+        when(blogArticleMapper.selectBlogArticleByTitle("测试文章标题")).thenReturn(null);
+        when(blogArticleMapper.selectBlogArticleById(1L)).thenReturn(same, same);
+        when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+
+        assertEquals(1, blogArticleService.updateBlogArticle(same));
+
+        verify(blogArticleRevisionMapper, never()).insertRevision(any());
+    }
+
+    @Test
+    void testRestoreArticleRevision_CopiesContentAndKeepsCurrentStatus()
+    {
+        BlogArticleRevision revision = new BlogArticleRevision();
+        revision.setId(9L);
+        revision.setArticleId(1L);
+        revision.setTitle("历史标题");
+        revision.setSummary("历史摘要");
+        revision.setContent("历史正文");
+        revision.setContentMd("# 历史正文");
+        revision.setFormat("markdown");
+        revision.setStatus(0L);
+
+        BlogArticle current = new BlogArticle();
+        current.setId(1L);
+        current.setTitle("当前标题");
+        current.setSummary("当前摘要");
+        current.setContent("当前正文");
+        current.setStatus(1L);
+        current.setDelFlag(0L);
+
+        BlogArticle before = new BlogArticle();
+        before.setId(1L);
+        before.setTitle("当前标题");
+        before.setSummary("当前摘要");
+        before.setContent("当前正文");
+        before.setStatus(1L);
+
+        when(blogArticleRevisionMapper.selectRevisionById(9L)).thenReturn(revision);
+        when(blogArticleMapper.selectBlogArticleById(1L)).thenReturn(current, before, current);
+        when(blogArticleMapper.selectBlogArticleByTitle("历史标题")).thenReturn(null);
+        when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+        when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(1);
+
+        assertEquals(1, blogArticleService.restoreArticleRevision(9L));
+
+        assertEquals("历史标题", current.getTitle());
+        assertEquals("历史正文", current.getContent());
+        assertEquals("markdown", current.getFormat());
+        assertEquals(1L, current.getStatus());
+        ArgumentCaptor<BlogArticleRevision> captor = ArgumentCaptor.forClass(BlogArticleRevision.class);
+        verify(blogArticleRevisionMapper).insertRevision(captor.capture());
+        assertEquals("restore", captor.getValue().getChangeType());
     }
 }

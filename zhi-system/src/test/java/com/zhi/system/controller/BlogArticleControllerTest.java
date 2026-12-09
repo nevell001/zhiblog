@@ -2,6 +2,7 @@ package com.zhi.system.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zhi.system.domain.BlogArticle;
+import com.zhi.system.domain.BlogArticleRevision;
 import com.zhi.system.service.IBlogArticleService;
 import com.zhi.system.service.IBlogCategoryService;
 import com.zhi.system.service.IBlogTagService;
@@ -720,6 +721,52 @@ class BlogArticleControllerTest {
 
         assertThat(rootCause(thrown)).isInstanceOf(RuntimeException.class).hasMessage("数据库错误");
         verify(blogArticleService).updateBlogArticle(any(BlogArticle.class));
+    }
+
+    @Test
+    void testArticleRevisions() throws Exception {
+        BlogArticleRevision revision = new BlogArticleRevision();
+        revision.setId(9L);
+        revision.setArticleId(1L);
+        revision.setVersionNo(2);
+        revision.setTitle("历史标题");
+        when(blogArticleService.selectArticleRevisions(1L)).thenReturn(List.of(revision));
+
+        mockMvc.perform(get("/system/article/1/revisions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data[0].versionNo").value(2))
+                .andExpect(jsonPath("$.data[0].title").value("历史标题"));
+
+        verify(blogArticleService).selectArticleRevisions(1L);
+    }
+
+    @Test
+    void testArticleRevisionDetail() throws Exception {
+        BlogArticleRevision revision = new BlogArticleRevision();
+        revision.setId(9L);
+        revision.setArticleId(1L);
+        revision.setTitle("历史标题");
+        revision.setContent("历史正文");
+        when(blogArticleService.selectArticleRevision(9L)).thenReturn(revision);
+
+        mockMvc.perform(get("/system/article/revision/9"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.content").value("历史正文"));
+
+        verify(blogArticleService).selectArticleRevision(9L);
+    }
+
+    @Test
+    void testRestoreArticleRevision() throws Exception {
+        when(blogArticleService.restoreArticleRevision(9L)).thenReturn(1);
+
+        mockMvc.perform(put("/system/article/revision/9/restore"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(blogArticleService).restoreArticleRevision(9L);
     }
 
     private static Throwable rootCause(Throwable thrown) {

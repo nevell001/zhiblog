@@ -23,6 +23,7 @@ import com.zhi.common.exception.ServiceException;
 import com.zhi.common.utils.StringUtils;
 import com.zhi.common.utils.ModernDateUtils;
 import com.zhi.system.domain.BlogArticle;
+import com.zhi.system.domain.BlogArticleRevision;
 import com.zhi.system.domain.BlogCategory;
 import com.zhi.system.domain.BlogTag;
 import com.zhi.system.service.IBlogArticleService;
@@ -116,6 +117,46 @@ public class BlogArticleController extends BaseController
         }
 
         return success(article);
+    }
+
+    /**
+     * 查询文章版本列表
+     */
+    @PreAuthorize("@ss.hasPermi('blog:article:list')")
+    @GetMapping("/{articleId}/revisions")
+    public AjaxResult revisions(@PathVariable("articleId") Long articleId)
+    {
+        return success(blogArticleService.selectArticleRevisions(articleId));
+    }
+
+    /**
+     * 查询文章版本详情
+     */
+    @PreAuthorize("@ss.hasPermi('blog:article:query')")
+    @GetMapping("/revision/{revisionId}")
+    public AjaxResult revision(@PathVariable("revisionId") Long revisionId)
+    {
+        BlogArticleRevision revision = blogArticleService.selectArticleRevision(revisionId);
+        return revision == null ? error("文章版本不存在") : success(revision);
+    }
+
+    /**
+     * 恢复到指定历史版本
+     */
+    @PreAuthorize("@ss.hasPermi('blog:article:edit')")
+    @Log(title = "文章版本", businessType = BusinessType.UPDATE)
+    @PutMapping("/revision/{revisionId}/restore")
+    public AjaxResult restoreRevision(@PathVariable("revisionId") Long revisionId)
+    {
+        try
+        {
+            int result = blogArticleService.restoreArticleRevision(revisionId);
+            return result > 0 ? success("已恢复到该版本") : error("恢复失败");
+        }
+        catch (ServiceException | IllegalArgumentException e)
+        {
+            return warn(e.getMessage());
+        }
     }
 
     /**

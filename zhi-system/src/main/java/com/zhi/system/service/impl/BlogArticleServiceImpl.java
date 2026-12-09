@@ -5,10 +5,12 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import com.zhi.common.utils.DateUtils;
 import com.zhi.common.utils.ModernDateUtils;
+import com.zhi.common.utils.SecurityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,7 @@ import com.zhi.common.cache.annotation.BlogCacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.zhi.system.mapper.BlogArticleMapper;
+import com.zhi.system.mapper.BlogArticleRevisionMapper;
 import com.zhi.system.mapper.BlogArticleTagMapper;
 import com.zhi.system.mapper.BlogCommentMapper;
 import com.zhi.system.mapper.BlogDailyStatsMapper;
@@ -25,6 +28,7 @@ import com.zhi.system.mapper.BlogNotificationMapper;
 import com.zhi.system.mapper.BlogTagMapper;
 import com.zhi.system.mapper.BlogVisitLogMapper;
 import com.zhi.system.domain.BlogArticle;
+import com.zhi.system.domain.BlogArticleRevision;
 import com.zhi.system.domain.BlogArticleTag;
 import com.zhi.system.domain.BlogTag;
 import com.zhi.system.service.IBlogArticleService;
@@ -47,6 +51,9 @@ public class BlogArticleServiceImpl implements IBlogArticleService
 
     @Autowired
     private BlogArticleMapper blogArticleMapper;
+
+    @Autowired
+    private BlogArticleRevisionMapper blogArticleRevisionMapper;
 
     @Autowired
     private BlogArticleTagMapper blogArticleTagMapper;
@@ -205,6 +212,7 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         try {
             int result = blogArticleMapper.insertBlogArticle(blogArticle);
             processTagAssociations(blogArticle);
+            saveArticleRevision(blogArticle, "create");
             return result;
         } catch (Exception e) {
             handleInsertException(e);
@@ -322,6 +330,18 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     @BlogCacheEvict(value = {"blog:article:*", "blog:article:list:*", "blog:hot:*"}, keyPattern = "blog:*")
     public int updateBlogArticle(BlogArticle blogArticle)
     {
+        return updateBlogArticle(blogArticle, "update");
+    }
+
+    /**
+     * 更新文章并在内容发生变化时追加版本快照
+     *
+     * @param blogArticle 文章
+     * @param changeType  变更类型 update|restore
+     * @return 结果
+     */
+    private int updateBlogArticle(BlogArticle blogArticle, String changeType)
+    {
         if (blogArticle.getId() == null) {
             throw new IllegalArgumentException("文章ID不能为空");
         }
@@ -341,16 +361,117 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         if (blogArticle.getDelFlag() == null) {
             blogArticle.setDelFlag(0L);
         }
+        BlogArticle before = blogArticleMapper.selectBlogArticleById(blogArticle.getId());
         try {
             // 标签关联统一由 controller 层在显式传入 tagIds 时处理（updateArticleTagRelations），
             // 此处不再无条件删除，避免 API 调用方漏传 tagIds 时清空文章标签
-            return blogArticleMapper.updateBlogArticle(blogArticle);
+            int rows = blogArticleMapper.updateBlogArticle(blogArticle);
+            if (rows > 0) {
+                BlogArticle after = blogArticleMapper.selectBlogArticleById(blogArticle.getId());
+                if (hasRevisionChanged(before, after)) {
+                    saveArticleRevision(after, changeType);
+                }
+            }
+            return rows;
         } catch (Exception e) {
             // 检查是否为数据库唯一索引冲突
             if (e.getMessage() != null && e.getMessage().contains("Duplicate entry")) {
                 throw new DuplicateArticleTitleException("文章标题已存在，请更换标题！");
             }
             throw e;
+        }
+    }
+
+    @Override
+    public List<BlogArticleRevision> selectArticleRevisions(Long articleId)
+    {
+        return blogArticleRevisionMapper.selectRevisionsByArticleId(articleId);
+    }
+
+    @Override
+    public BlogArticleRevision selectArticleRevision(Long revisionId)
+    {
+        return blogArticleRevisionMapper.selectRevisionById(revisionId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @BlogCacheEvict(value = {"blog:article:*", "blog:article:list:*", "blog:hot:*"}, keyPattern = "blog:*")
+    public int restoreArticleRevision(Long revisionId)
+    {
+        BlogArticleRevision revision = blogArticleRevisionMapper.selectRevisionById(revisionId);
+        if (revision == null) {
+            throw new ServiceException("文章版本不存在");
+        }
+        BlogArticle article = blogArticleMapper.selectBlogArticleById(revision.getArticleId());
+        if (article == null) {
+            throw new ServiceException("文章不存在");
+        }
+        if (article.getDelFlag() != null && article.getDelFlag() == 1L) {
+            throw new ServiceException("回收站中的文章不能恢复历史版本");
+        }
+        // 只恢复内容与元信息，保留当前发布状态和发布时间，避免恢复旧版本意外下线文章
+        article.setTitle(revision.getTitle());
+        article.setSummary(revision.getSummary());
+        article.setContent(revision.getContent());
+        article.setContentMd(revision.getContentMd());
+        article.setCoverUrl(revision.getCoverUrl());
+        article.setCategoryId(revision.getCategoryId());
+        article.setFormat(revision.getFormat());
+        return updateBlogArticle(article, "restore");
+    }
+
+    /**
+     * 保存当前文章内容快照
+     */
+    private void saveArticleRevision(BlogArticle article, String changeType)
+    {
+        if (article == null || article.getId() == null) {
+            return;
+        }
+        Integer maxVersion = blogArticleRevisionMapper.selectMaxVersionNo(article.getId());
+        BlogArticleRevision revision = new BlogArticleRevision();
+        revision.setArticleId(article.getId());
+        revision.setVersionNo(maxVersion == null ? 1 : maxVersion + 1);
+        revision.setTitle(article.getTitle());
+        revision.setSummary(article.getSummary());
+        revision.setContent(article.getContent());
+        revision.setContentMd(article.getContentMd());
+        revision.setCoverUrl(article.getCoverUrl());
+        revision.setCategoryId(article.getCategoryId());
+        revision.setFormat(article.getFormat());
+        revision.setStatus(article.getStatus());
+        revision.setChangeType(changeType);
+        revision.setCreateBy(currentOperator());
+        revision.setCreateTime(DateUtils.getNowDate());
+        blogArticleRevisionMapper.insertRevision(revision);
+    }
+
+    /**
+     * 判断文章内容是否发生需要记录版本的变更
+     */
+    private boolean hasRevisionChanged(BlogArticle before, BlogArticle after)
+    {
+        if (before == null || after == null) {
+            return after != null;
+        }
+        return !Objects.equals(before.getTitle(), after.getTitle())
+            || !Objects.equals(before.getSummary(), after.getSummary())
+            || !Objects.equals(before.getContent(), after.getContent())
+            || !Objects.equals(before.getContentMd(), after.getContentMd())
+            || !Objects.equals(before.getCoverUrl(), after.getCoverUrl())
+            || !Objects.equals(before.getCategoryId(), after.getCategoryId())
+            || !Objects.equals(before.getFormat(), after.getFormat())
+            || !Objects.equals(before.getStatus(), after.getStatus());
+    }
+
+    private String currentOperator()
+    {
+        try {
+            String username = SecurityUtils.getUsername();
+            return username == null || username.isEmpty() ? "system" : username;
+        } catch (Exception e) {
+            return "system";
         }
     }
 
@@ -466,6 +587,7 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         blogVisitLogMapper.deleteBlogVisitLogByTargetIds("article", idArray);
         blogDailyStatsMapper.deleteByArticleIds(idArray);
         blogNotificationMapper.deleteByArticleIds(idArray);
+        blogArticleRevisionMapper.deleteRevisionsByArticleIds(idArray);
         blogArticleTagMapper.deleteByArticleIds(idArray);
         return blogArticleMapper.deleteBlogArticlePermanentlyByIds(idArray);
     }
