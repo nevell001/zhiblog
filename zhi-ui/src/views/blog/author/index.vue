@@ -150,16 +150,16 @@ watch(authorId, () => {
 }
 .author-info h1 {
   margin: 0 0 var(--mo-sp-1);
-  font-size: 22px;
+  font-size: var(--mo-fs-xl);
   color: var(--el-text-color-primary, #303133);
 }
 .author-info p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   color: var(--el-text-color-secondary, #909399);
 }
 .author-article {
-  padding: 16px 18px;
+  padding: var(--mo-sp-4) var(--mo-sp-5);
   margin-bottom: var(--mo-sp-3);
   background: var(--el-bg-color-overlay, #fff);
   border: 1px solid var(--el-border-color-lighter, #ebeef5);
@@ -175,15 +175,15 @@ watch(authorId, () => {
 }
 .aa-title {
   margin: 0 0 var(--mo-sp-2);
-  font-size: 17px;
+  font-size: var(--mo-fs-lg);
   color: var(--el-text-color-primary, #303133);
 }
 .author-article:hover .aa-title {
   color: var(--mo-primary-text, #409eff);
 }
 .aa-excerpt {
-  margin: 0 0 10px;
-  font-size: 13px;
+  margin: 0 0 var(--mo-sp-2);
+  font-size: var(--mo-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-regular, #606266);
   overflow: hidden;

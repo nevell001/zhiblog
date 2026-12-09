@@ -315,9 +315,9 @@ describe('设计源码契约', () => {
     const FRONT_END = (rel: string) =>
       rel.startsWith('views/blog/') || BLOG_COMPONENTS.has(rel) || rel.includes('themes/mo-blog')
 
-    // 2026-12-09 基线：127 处字号 / 366 处间距。
-    const FONT_SIZE_CEILING = 127
-    const SPACING_CEILING = 366
+    // 2026-12-09 基线：字号已全部令牌化；间距只剩 1px/2px 发丝线。
+    const FONT_SIZE_CEILING = 0
+    const SPACING_CEILING = 11
     const SPACING_DECL =
       /(?:padding|margin|gap|row-gap|column-gap)(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*([^;{}]+);/g
     const LITERAL = /^-?[0-9.]+(px|rem)$/
@@ -329,10 +329,18 @@ describe('设计源码契约', () => {
       if (!FRONT_END(relative(file))) continue
       const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
+      const isTokenizedFontSize = (value: string): boolean => {
+        const withoutVars = value.replace(/var\([^()]*\)/g, '')
+        return (
+          /^\s*var\(/.test(value) ||
+          (/^\s*clamp\(/.test(value) && !/\d+(?:\.\d+)?(?:px|rem)/.test(withoutVars))
+        )
+      }
+
       for (const rawLine of source.split('\n')) {
         const line = rawLine.replace(/^\s*\/\/.*$/, '')
         for (const m of line.matchAll(/font-size:\s*([^;{}]+);/g)) {
-          if (!/^\s*var\(/.test(m[1])) fontSize++
+          if (!isTokenizedFontSize(m[1])) fontSize++
         }
         for (const m of line.matchAll(SPACING_DECL)) {
           for (const token of m[1].trim().split(/\s+/)) {

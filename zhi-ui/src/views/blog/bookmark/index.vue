@@ -131,7 +131,7 @@ onMounted(loadBookmarks)
 
 .bookmark-title {
   margin: 0 0 var(--mo-sp-2);
-  font-size: 26px;
+  font-size: var(--mo-fs-2xl);
   font-weight: 700;
   color: var(--el-text-color-primary, #303133);
 }
@@ -156,7 +156,7 @@ onMounted(loadBookmarks)
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 18px;
+  padding: var(--mo-sp-5);
   background: var(--el-bg-color-overlay, #ffffff);
   border: 1px solid var(--el-border-color-lighter, #ebeef5);
   border-radius: 10px;
@@ -176,7 +176,7 @@ onMounted(loadBookmarks)
 
 .bookmark-article-title {
   margin: 0 0 var(--mo-sp-2);
-  font-size: 17px;
+  font-size: var(--mo-fs-lg);
   line-height: 1.4;
   color: var(--el-text-color-primary, #303133);
 }
@@ -187,7 +187,7 @@ onMounted(loadBookmarks)
 
 .bookmark-summary {
   margin: 0 0 var(--mo-sp-3);
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-regular, #606266);
   display: -webkit-box;
@@ -208,7 +208,7 @@ onMounted(loadBookmarks)
   display: flex;
   justify-content: flex-end;
   margin-top: var(--mo-sp-3);
-  padding-top: 10px;
+  padding-top: var(--mo-sp-2);
   border-top: 1px dashed var(--el-border-color-lighter, #ebeef5);
 }
 

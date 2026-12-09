@@ -81,7 +81,7 @@ onMounted(loadCategories)
 }
 .ov-header h1 {
   margin: 0 0 var(--mo-sp-2);
-  font-size: 26px;
+  font-size: var(--mo-fs-2xl);
   font-weight: 700;
   color: var(--el-text-color-primary, #303133);
 }
@@ -100,7 +100,7 @@ onMounted(loadCategories)
 }
 .cat-card {
   display: block;
-  padding: 18px;
+  padding: var(--mo-sp-5);
   background: var(--el-bg-color-overlay, #fff);
   border: 1px solid var(--el-border-color-lighter, #ebeef5);
   border-radius: 10px;
@@ -123,13 +123,13 @@ onMounted(loadCategories)
 }
 .cat-name {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--mo-fs-lg);
   color: var(--el-text-color-primary, #303133);
 }
 .cat-desc {
-  margin: 10px 0 12px;
+  margin: var(--mo-sp-2) 0 var(--mo-sp-3);
   min-height: 20px;
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   line-height: 1.5;
   color: var(--el-text-color-regular, #606266);
   overflow: hidden;

@@ -40,7 +40,7 @@ withDefaults(defineProps<{ width?: 'narrow' | 'standard' | 'wide' }>(), {
 
 @media (max-width: 768px) {
   .mo-page-shell {
-    padding: 72px 16px 48px;
+    padding: var(--mo-sp-10) var(--mo-sp-4) var(--mo-sp-9);
   }
 }
 </style>

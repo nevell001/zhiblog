@@ -357,7 +357,7 @@ onMounted(() => {
 /* 页面头部 */
 .page-header {
   position: relative;
-  padding: 60px 0;
+  padding: var(--mo-sp-10) 0;
   text-align: center;
   color: var(--mo-n900);
   overflow: hidden;
@@ -396,7 +396,7 @@ onMounted(() => {
 }
 
 .highlight-number {
-  font-size: 1.4rem;
+  font-size: var(--mo-fs-2xl);
   font-weight: 700;
   color: var(--mo-p600);
   text-shadow: none;
@@ -410,7 +410,7 @@ onMounted(() => {
 .archive-main {
   max-width: 900px;
   margin: 0 auto;
-  padding: 40px 20px 60px;
+  padding: var(--mo-sp-8) var(--mo-sp-5) var(--mo-sp-10);
   position: relative;
   z-index: 2;
 }
@@ -450,13 +450,13 @@ onMounted(() => {
 .no-data h3 {
   font-size: var(--mo-fs-2xl);
   color: var(--mo-n500);
-  margin-bottom: 10px;
+  margin-bottom: var(--mo-sp-2);
 }
 
 .no-data p {
   font-size: var(--mo-fs-md);
   color: var(--mo-n500);
-  margin-bottom: 30px;
+  margin-bottom: var(--mo-sp-7);
 }
 
 .go-home-link {
@@ -466,7 +466,7 @@ onMounted(() => {
 /* 时间轴容器 */
 .timeline-container {
   position: relative;
-  padding: 40px 30px;
+  padding: var(--mo-sp-8) var(--mo-sp-7);
 }
 
 .timeline-line {
@@ -482,7 +482,7 @@ onMounted(() => {
 /* 时间轴项 */
 .timeline-item {
   position: relative;
-  margin-bottom: 30px;
+  margin-bottom: var(--mo-sp-7);
   padding-left: var(--mo-sp-11);
   opacity: 0;
   animation: fadeInRight 0.6s ease forwards;
@@ -541,7 +541,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 25px;
+  padding: var(--mo-sp-5) var(--mo-sp-6);
   background: var(--mo-n50);
   cursor: pointer;
   user-select: none;
@@ -567,7 +567,7 @@ onMounted(() => {
 }
 
 .archive-month {
-  font-size: 1.2rem;
+  font-size: var(--mo-fs-xl);
   font-weight: 600;
   color: var(--mo-n500);
 }
@@ -575,17 +575,17 @@ onMounted(() => {
 .archive-meta {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: var(--mo-sp-4);
 }
 
 .archive-count {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 16px;
+  gap: var(--mo-sp-2);
+  padding: var(--mo-sp-2) var(--mo-sp-4);
   background: white;
   border-radius: var(--mo-r-md);
-  font-size: 0.9rem;
+  font-size: var(--mo-fs-sm);
   font-weight: 600;
   color: var(--mo-p600);
   box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
@@ -612,14 +612,14 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   gap: var(--mo-sp-3);
-  padding: 50px;
+  padding: var(--mo-sp-9);
   color: var(--mo-n500);
   font-size: var(--mo-fs-md);
 }
 
 /* 文章列表 */
 .article-list {
-  padding: 20px 25px;
+  padding: var(--mo-sp-5) var(--mo-sp-6);
   display: flex;
   flex-direction: column;
   gap: var(--mo-sp-5);
@@ -703,7 +703,7 @@ onMounted(() => {
 }
 
 .article-title {
-  font-size: 1.15rem;
+  font-size: var(--mo-fs-lg);
   font-weight: 700;
   color: var(--mo-n800);
   text-decoration: none;
@@ -713,7 +713,7 @@ onMounted(() => {
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 10px;
+  margin-bottom: var(--mo-sp-2);
   transition: color 0.3s ease;
 }
 
@@ -722,10 +722,10 @@ onMounted(() => {
 }
 
 .article-summary {
-  font-size: 0.9rem;
+  font-size: var(--mo-fs-sm);
   color: var(--mo-n500);
   line-height: 1.6;
-  margin: 0 0 14px 0;
+  margin: 0 0 var(--mo-sp-3) 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -735,8 +735,8 @@ onMounted(() => {
 
 .article-meta {
   display: flex;
-  gap: 18px;
-  font-size: 0.85rem;
+  gap: var(--mo-sp-5);
+  font-size: var(--mo-fs-sm);
   color: var(--mo-n600);
   flex-wrap: wrap;
 }
@@ -777,7 +777,7 @@ onMounted(() => {
 
 @media (max-width: 768px) {
   .page-header {
-    padding: 80px 20px 50px;
+    padding: var(--mo-sp-11) var(--mo-sp-5) var(--mo-sp-9);
   }
 
   .page-title {
@@ -797,7 +797,7 @@ onMounted(() => {
   }
 
   .timeline-container {
-    padding: 30px 20px;
+    padding: var(--mo-sp-7) var(--mo-sp-5);
   }
 
   .timeline-line {
@@ -805,7 +805,7 @@ onMounted(() => {
   }
 
   .timeline-item {
-    padding-left: 60px;
+    padding-left: var(--mo-sp-10);
   }
 
   .timeline-dot {
@@ -819,7 +819,7 @@ onMounted(() => {
   }
 
   .archive-year {
-    font-size: 1.6rem;
+    font-size: var(--mo-fs-2xl);
   }
 
   .archive-month {
@@ -841,19 +841,19 @@ onMounted(() => {
 
 @media (max-width: 480px) {
   .page-header {
-    padding: 60px 15px 40px;
+    padding: var(--mo-sp-10) var(--mo-sp-4) var(--mo-sp-8);
   }
 
   .page-title {
-    font-size: 1.6rem;
+    font-size: var(--mo-fs-2xl);
   }
 
   .page-description {
-    font-size: 0.9rem;
+    font-size: var(--mo-fs-sm);
   }
 
   .timeline-container {
-    padding: 20px 15px;
+    padding: var(--mo-sp-5) var(--mo-sp-4);
   }
 
   .timeline-line {
@@ -861,7 +861,7 @@ onMounted(() => {
   }
 
   .timeline-item {
-    padding-left: 50px;
+    padding-left: var(--mo-sp-9);
   }
 
   .timeline-dot {
@@ -871,24 +871,24 @@ onMounted(() => {
   }
 
   .archive-header {
-    padding: 14px 16px;
+    padding: var(--mo-sp-3) var(--mo-sp-4);
   }
 
   .archive-year {
-    font-size: 1.4rem;
+    font-size: var(--mo-fs-2xl);
   }
 
   .archive-month {
-    font-size: 0.9rem;
+    font-size: var(--mo-fs-sm);
   }
 
   .archive-count {
-    font-size: 0.8rem;
+    font-size: var(--mo-fs-xs);
     padding: var(--mo-sp-1) var(--mo-sp-3);
   }
 
   .article-list {
-    padding: 15px 16px;
+    padding: var(--mo-sp-4) var(--mo-sp-4);
   }
 
   .article-item {
@@ -900,12 +900,12 @@ onMounted(() => {
   }
 
   .article-summary {
-    font-size: 0.85rem;
+    font-size: var(--mo-fs-sm);
   }
 
   .article-meta {
-    font-size: 0.8rem;
-    gap: 10px;
+    font-size: var(--mo-fs-xs);
+    gap: var(--mo-sp-2);
   }
 }
 

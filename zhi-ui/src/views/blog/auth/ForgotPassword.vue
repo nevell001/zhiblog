@@ -359,7 +359,7 @@ const goToHome = () => {
 <style scoped>
 .mo-auth-page {
   min-height: 100vh;
-  padding-top: 60px;
+  padding-top: var(--mo-sp-10);
   background: var(--mo-auth-page-bg);
 }
 
@@ -520,7 +520,7 @@ html.dark.theme-mo-blog .forgot-password-footer .link:hover {
   }
 
   .forgot-password-card {
-    padding: 28px 20px;
+    padding: var(--mo-sp-7) var(--mo-sp-5);
   }
 
   .email-code-row {
@@ -536,7 +536,7 @@ html.dark.theme-mo-blog .forgot-password-footer .link:hover {
 .captcha-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 .captcha-img {

@@ -260,12 +260,12 @@ onUnmounted(() => {
 
 .toc-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--mo-fs-md);
   font-weight: 600;
   color: #1c1917;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mo-sp-2);
 }
 
 .toc-toggle {
@@ -315,12 +315,12 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: var(--mo-sp-2);
-  padding: 6px 8px;
+  padding: var(--mo-sp-2) var(--mo-sp-2);
   margin-bottom: var(--mo-sp-1);
   cursor: pointer;
   border-radius: var(--mo-r-sm);
   transition: all 0.3s ease;
-  font-size: 0.85rem;
+  font-size: var(--mo-fs-sm);
   color: #57534e;
   line-height: 1.4;
 }
@@ -388,7 +388,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 30px 20px;
+  padding: var(--mo-sp-7) var(--mo-sp-5);
   /* #a8a29e 在白底只有 2.52:1；n500 亮色为 #78716c（4.80:1），
      深色下该令牌已被 theme-dark.css 重映射为浅灰，无需再写 html.dark 覆写 */
   color: var(--mo-n500);
@@ -396,8 +396,8 @@ onUnmounted(() => {
 }
 
 .toc-empty p {
-  margin: 10px 0 0 0;
-  font-size: 0.85rem;
+  margin: var(--mo-sp-2) 0 0 0;
+  font-size: var(--mo-fs-sm);
 }
 
 .slide-fade-enter-active,

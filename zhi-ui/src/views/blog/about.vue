@@ -274,7 +274,7 @@ onMounted(() => {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 28px;
+  gap: var(--mo-sp-7);
   padding: var(--mo-sp-7);
 }
 
@@ -298,8 +298,8 @@ onMounted(() => {
 
 .section-label {
   display: inline-flex;
-  margin-bottom: 10px;
-  padding: 4px 10px;
+  margin-bottom: var(--mo-sp-2);
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: var(--mo-r-full);
   background: var(--mo-p50);
   color: var(--mo-p700);
@@ -312,15 +312,15 @@ onMounted(() => {
   margin: 0 0 var(--mo-sp-2);
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
-  font-size: 34px;
+  font-size: var(--mo-fs-4xl);
   font-weight: 700;
   line-height: 1.2;
 }
 
 .about-role {
-  margin: 0 0 14px;
+  margin: 0 0 var(--mo-sp-3);
   color: var(--mo-p700);
-  font-size: 15px;
+  font-size: var(--mo-fs-md);
   font-weight: 600;
 }
 
@@ -328,7 +328,7 @@ onMounted(() => {
   max-width: 560px;
   margin: 0;
   color: var(--mo-n600);
-  font-size: 15px;
+  font-size: var(--mo-fs-md);
   line-height: 1.8;
 }
 
@@ -352,13 +352,13 @@ onMounted(() => {
 
 .stat-num {
   color: var(--mo-p700);
-  font-size: 22px;
+  font-size: var(--mo-fs-xl);
   font-weight: 700;
   line-height: 1;
 }
 
 .stat-label {
-  margin-top: 7px;
+  margin-top: var(--mo-sp-2);
   color: var(--mo-n500);
   font-size: var(--mo-fs-xs);
   font-weight: 600;
@@ -366,7 +366,7 @@ onMounted(() => {
 
 .about-content-panel,
 .contact-section {
-  padding: 28px 32px 32px;
+  padding: var(--mo-sp-7) var(--mo-sp-7) var(--mo-sp-7);
 }
 
 .section-head {
@@ -391,7 +391,7 @@ onMounted(() => {
 .about-content :deep(h1),
 .about-content :deep(h2),
 .about-content :deep(h3) {
-  margin: 28px 0 14px;
+  margin: var(--mo-sp-7) 0 var(--mo-sp-3);
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
   font-weight: 700;
@@ -414,7 +414,7 @@ onMounted(() => {
 
 .about-content :deep(ul),
 .about-content :deep(ol) {
-  padding-left: 22px;
+  padding-left: var(--mo-sp-6);
 }
 
 .contact-grid {
@@ -426,7 +426,7 @@ onMounted(() => {
 .contact-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--mo-sp-3);
   min-width: 0;
   padding: var(--mo-sp-4);
   border: 1px solid var(--mo-n200);
@@ -464,7 +464,7 @@ onMounted(() => {
 }
 
 .contact-type {
-  margin-bottom: 3px;
+  margin-bottom: var(--mo-sp-1);
   color: var(--mo-n500);
   font-size: var(--mo-fs-xs);
   font-weight: 600;
@@ -582,7 +582,7 @@ html.dark .contact-value {
 @media (max-width: 768px) {
   .about-hero {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: var(--mo-sp-5);
     padding: var(--mo-sp-6);
     text-align: center;
   }
@@ -607,11 +607,11 @@ html.dark .contact-value {
 
   .about-content-panel,
   .contact-section {
-    padding: 22px 20px 24px;
+    padding: var(--mo-sp-6) var(--mo-sp-5) var(--mo-sp-6);
   }
 
   .about-name {
-    font-size: 26px;
+    font-size: var(--mo-fs-2xl);
   }
 
   .contact-grid {

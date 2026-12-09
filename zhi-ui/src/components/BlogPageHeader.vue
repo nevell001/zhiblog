@@ -24,7 +24,7 @@ defineProps<{ title: string; description?: string }>()
 
 <style scoped>
 .mo-page-header {
-  padding: 60px 0;
+  padding: var(--mo-sp-10) 0;
   background: var(--mo-n50);
   color: var(--mo-n900);
   border-bottom: 1px solid var(--mo-n200);

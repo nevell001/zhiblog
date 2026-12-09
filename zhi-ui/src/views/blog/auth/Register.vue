@@ -353,9 +353,9 @@ onUnmounted(() => {
 .auth-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   width: fit-content;
-  margin-bottom: 18px;
+  margin-bottom: var(--mo-sp-5);
   color: var(--mo-n900);
   font-size: var(--mo-fs-sm);
   font-weight: 700;
@@ -374,7 +374,7 @@ onUnmounted(() => {
 }
 
 .auth-head h2 {
-  margin: 0 0 6px;
+  margin: 0 0 var(--mo-sp-2);
   color: var(--mo-n900);
   font-size: var(--mo-fs-2xl);
   font-weight: 700;
@@ -397,7 +397,7 @@ onUnmounted(() => {
 
 .switch-item {
   flex: 1;
-  padding: 7px 10px;
+  padding: var(--mo-sp-2) var(--mo-sp-2);
   color: var(--mo-n500);
   font-size: var(--mo-fs-sm);
   font-weight: 500;
@@ -428,9 +428,9 @@ onUnmounted(() => {
 
 .form-group label {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: var(--mo-sp-1);
   color: var(--mo-n700);
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   font-weight: 500;
 }
 
@@ -486,14 +486,14 @@ onUnmounted(() => {
 }
 
 .form-options {
-  margin: 2px 0 16px;
-  font-size: 13px;
+  margin: 2px 0 var(--mo-sp-4);
+  font-size: var(--mo-fs-sm);
 }
 
 .remember {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--mo-sp-2);
   color: var(--mo-n600);
 }
 
@@ -525,7 +525,7 @@ onUnmounted(() => {
 .auth-footer {
   margin: var(--mo-sp-4) 0 0;
   color: var(--mo-n500);
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   text-align: center;
 }
 
@@ -538,7 +538,7 @@ onUnmounted(() => {
 .password-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--mo-sp-2);
 }
 
 @media (max-width: 768px) {
@@ -547,7 +547,7 @@ onUnmounted(() => {
   }
 
   .auth-card {
-    padding: 22px;
+    padding: var(--mo-sp-6);
   }
 
   .password-grid {

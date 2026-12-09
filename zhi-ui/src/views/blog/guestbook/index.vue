@@ -393,8 +393,8 @@ onUnmounted(() => {
 
 .section-label {
   display: inline-flex;
-  margin-bottom: 10px;
-  padding: 4px 10px;
+  margin-bottom: var(--mo-sp-2);
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: var(--mo-r-full);
   background: var(--mo-p50);
   color: var(--mo-p700);
@@ -403,7 +403,7 @@ onUnmounted(() => {
 }
 
 .guestbook-title {
-  margin: 0 0 10px;
+  margin: 0 0 var(--mo-sp-2);
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
   font-size: var(--mo-fs-4xl);
@@ -414,20 +414,20 @@ onUnmounted(() => {
 .guestbook-desc {
   margin: 0;
   color: var(--mo-n600);
-  font-size: 15px;
+  font-size: var(--mo-fs-md);
   line-height: 1.8;
 }
 
 .guestbook-count {
   margin: var(--mo-sp-3) 0 0;
   color: var(--mo-p700);
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   font-weight: 600;
 }
 
 .guestbook-form-panel,
 .guestbook-list-panel {
-  padding: 28px 32px 32px;
+  padding: var(--mo-sp-7) var(--mo-sp-7) var(--mo-sp-7);
 }
 
 .section-head {
@@ -438,7 +438,7 @@ onUnmounted(() => {
   margin: 0;
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
-  font-size: 22px;
+  font-size: var(--mo-fs-xl);
   font-weight: 700;
 }
 
@@ -467,7 +467,7 @@ onUnmounted(() => {
 .captcha-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 
@@ -494,11 +494,11 @@ onUnmounted(() => {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 14px;
+  gap: var(--mo-sp-3);
 }
 
 .message-item {
-  padding: 16px 18px;
+  padding: var(--mo-sp-4) var(--mo-sp-5);
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-md);
   background: var(--mo-n50);
@@ -516,12 +516,12 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--mo-sp-2);
 }
 
 .message-nickname {
   color: var(--mo-n900);
-  font-size: 15px;
+  font-size: var(--mo-fs-md);
   font-weight: 700;
 }
 
@@ -544,7 +544,7 @@ onUnmounted(() => {
 }
 
 .message-content {
-  margin: 10px 0 0;
+  margin: var(--mo-sp-2) 0 0;
   color: var(--mo-n700);
   font-size: var(--mo-fs-sm);
   line-height: 1.8;
@@ -554,7 +554,7 @@ onUnmounted(() => {
 
 .message-reply {
   margin-top: var(--mo-sp-3);
-  padding: 12px 14px;
+  padding: var(--mo-sp-3) var(--mo-sp-3);
   border-left: 3px solid var(--mo-p400);
   border-radius: var(--mo-r-sm);
   background: var(--mo-p50);
@@ -562,7 +562,7 @@ onUnmounted(() => {
 
 .reply-label {
   display: inline-block;
-  margin-bottom: 6px;
+  margin-bottom: var(--mo-sp-2);
   color: var(--mo-p700);
   font-size: var(--mo-fs-xs);
   font-weight: 700;
@@ -579,7 +579,7 @@ onUnmounted(() => {
 
 .reply-time {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--mo-sp-2);
   color: var(--mo-n500);
   font-size: var(--mo-fs-xs);
 }
@@ -663,11 +663,11 @@ html.dark .captcha-img {
 
   .guestbook-form-panel,
   .guestbook-list-panel {
-    padding: 22px 20px 24px;
+    padding: var(--mo-sp-6) var(--mo-sp-5) var(--mo-sp-6);
   }
 
   .guestbook-title {
-    font-size: 26px;
+    font-size: var(--mo-fs-2xl);
   }
 
   .form-grid {

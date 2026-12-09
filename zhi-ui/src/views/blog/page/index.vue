@@ -141,7 +141,7 @@ onMounted(loadPage)
 }
 
 .custom-page-empty {
-  padding: 56px 32px;
+  padding: var(--mo-sp-10) var(--mo-sp-7);
   text-align: center;
 }
 
@@ -157,12 +157,12 @@ onMounted(loadPage)
   margin: var(--mo-sp-4) 0 var(--mo-sp-2);
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
-  font-size: 22px;
+  font-size: var(--mo-fs-xl);
   font-weight: 700;
 }
 
 .empty-desc {
-  margin: 0 0 22px;
+  margin: 0 0 var(--mo-sp-6);
   color: var(--mo-n500);
   font-size: var(--mo-fs-sm);
 }
@@ -170,7 +170,7 @@ onMounted(loadPage)
 .empty-actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: var(--mo-sp-2);
 }
 
 .custom-page-article {
@@ -179,8 +179,8 @@ onMounted(loadPage)
 
 .section-label {
   display: inline-flex;
-  margin-bottom: 10px;
-  padding: 4px 10px;
+  margin-bottom: var(--mo-sp-2);
+  padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: var(--mo-r-full);
   background: var(--mo-p50);
   color: var(--mo-p700);
@@ -189,7 +189,7 @@ onMounted(loadPage)
 }
 
 .custom-page-title {
-  margin: 0 0 10px;
+  margin: 0 0 var(--mo-sp-2);
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
   font-size: var(--mo-fs-4xl);
@@ -200,7 +200,7 @@ onMounted(loadPage)
 .custom-page-summary {
   margin: 0;
   color: var(--mo-n600);
-  font-size: 15px;
+  font-size: var(--mo-fs-md);
   line-height: 1.8;
 }
 
@@ -212,11 +212,11 @@ onMounted(loadPage)
   padding-top: var(--mo-sp-4);
   border-top: 1px solid var(--mo-n200);
   color: var(--mo-n500);
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
 }
 
 .custom-page-content {
-  margin-top: 26px;
+  margin-top: var(--mo-sp-6);
   color: var(--mo-n700);
   font-family: var(--mo-font-serif);
   font-size: var(--mo-fs-md);
@@ -227,7 +227,7 @@ onMounted(loadPage)
 .custom-page-content :deep(h2),
 .custom-page-content :deep(h3),
 .custom-page-content :deep(h4) {
-  margin: 28px 0 14px;
+  margin: var(--mo-sp-7) 0 var(--mo-sp-3);
   color: var(--mo-n900);
   font-family: var(--mo-font-serif);
   font-weight: 700;
@@ -250,7 +250,7 @@ onMounted(loadPage)
 
 .custom-page-content :deep(ul),
 .custom-page-content :deep(ol) {
-  padding-left: 22px;
+  padding-left: var(--mo-sp-6);
 }
 
 .custom-page-content :deep(img) {
@@ -261,7 +261,7 @@ onMounted(loadPage)
 
 .custom-page-content :deep(pre) {
   overflow-x: auto;
-  padding: 14px 16px;
+  padding: var(--mo-sp-3) var(--mo-sp-4);
   border-radius: var(--mo-r-md);
   background: var(--mo-n100);
 }
@@ -273,14 +273,14 @@ onMounted(loadPage)
 
 .custom-page-content :deep(blockquote) {
   margin: 0 0 var(--mo-sp-4);
-  padding: 10px 16px;
+  padding: var(--mo-sp-2) var(--mo-sp-4);
   border-left: 3px solid var(--mo-p400);
   background: var(--mo-p50);
   color: var(--mo-n600);
 }
 
 .custom-page-no-content {
-  margin: 26px 0 0;
+  margin: var(--mo-sp-6) 0 0;
   color: var(--mo-n500);
   font-size: var(--mo-fs-sm);
 }
@@ -341,11 +341,11 @@ html.dark .custom-page-content :deep(blockquote) {
 
 @media (max-width: 768px) {
   .custom-page-article {
-    padding: 22px 20px 24px;
+    padding: var(--mo-sp-6) var(--mo-sp-5) var(--mo-sp-6);
   }
 
   .custom-page-title {
-    font-size: 26px;
+    font-size: var(--mo-fs-2xl);
   }
 }
 </style>

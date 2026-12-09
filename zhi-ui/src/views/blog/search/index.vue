@@ -196,19 +196,19 @@ watch(
   margin-bottom: var(--mo-sp-6);
 }
 .search-title {
-  margin: 0 0 14px;
-  font-size: 26px;
+  margin: 0 0 var(--mo-sp-3);
+  font-size: var(--mo-fs-2xl);
   font-weight: 700;
   color: var(--el-text-color-primary, #303133);
 }
 .search-form {
   display: flex;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   max-width: 560px;
 }
 .search-form input {
   flex: 1;
-  padding: 10px 14px;
+  padding: var(--mo-sp-2) var(--mo-sp-3);
   border: 1px solid var(--el-border-color, #dcdfe6);
   border-radius: var(--mo-r-md);
   font-size: var(--mo-fs-sm);
@@ -237,12 +237,12 @@ watch(
   min-height: 160px;
 }
 .search-summary {
-  margin-bottom: 14px;
+  margin-bottom: var(--mo-sp-3);
   font-size: var(--mo-fs-sm);
   color: var(--el-text-color-secondary, #606266);
 }
 .result-card {
-  padding: 16px 18px;
+  padding: var(--mo-sp-4) var(--mo-sp-5);
   margin-bottom: var(--mo-sp-3);
   background: var(--el-bg-color-overlay, #fff);
   border: 1px solid var(--el-border-color-lighter, #ebeef5);
@@ -257,7 +257,7 @@ watch(
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 .result-card-title {
-  font-size: 17px;
+  font-size: var(--mo-fs-lg);
   font-weight: 600;
   color: var(--el-text-color-primary, #303133);
 }
@@ -265,8 +265,8 @@ watch(
   color: var(--mo-primary-text, #409eff);
 }
 .result-card-excerpt {
-  margin: 8px 0 10px;
-  font-size: 13px;
+  margin: var(--mo-sp-2) 0 var(--mo-sp-2);
+  font-size: var(--mo-fs-sm);
   line-height: 1.6;
   color: var(--el-text-color-regular, #606266);
   display: -webkit-box;
@@ -291,11 +291,11 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 22px;
+  gap: var(--mo-sp-3);
+  margin-top: var(--mo-sp-6);
 }
 .search-pagination button {
-  padding: 6px 16px;
+  padding: var(--mo-sp-2) var(--mo-sp-4);
   border: 1px solid var(--el-border-color, #dcdfe6);
   border-radius: var(--mo-r-md);
   background: var(--el-bg-color-overlay, #fff);
@@ -307,7 +307,7 @@ watch(
   opacity: 0.5;
 }
 .page-info {
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   color: var(--el-text-color-secondary, #909399);
 }
 </style>

@@ -40,7 +40,7 @@ withDefaults(defineProps<{ icon: Component; title?: string; description?: string
 }
 
 .empty-content h3 {
-  margin: 0 0 10px 0;
+  margin: 0 0 var(--mo-sp-2) 0;
   color: var(--mo-n800);
   font-size: var(--mo-fs-2xl);
 }

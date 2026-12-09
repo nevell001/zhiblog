@@ -169,8 +169,8 @@ const shareToQQ = () => {
 .share-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: var(--mo-sp-2);
+  padding: var(--mo-sp-2) var(--mo-sp-3);
   border-radius: var(--mo-r-md);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -211,7 +211,7 @@ html.dark .share-item:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10px 0;
+  padding: var(--mo-sp-2) 0;
 }
 
 .qr-canvas {
@@ -221,7 +221,7 @@ html.dark .share-item:hover {
 
 .qr-tip {
   margin: var(--mo-sp-2) 0 0;
-  font-size: 13px;
+  font-size: var(--mo-fs-sm);
   color: #78716c;
   text-align: center;
 }

@@ -34,13 +34,13 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 })
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 60px 20px;
+  padding: var(--mo-sp-10) var(--mo-sp-5);
 }
 
 .loading-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 30px;
+  gap: var(--mo-sp-7);
   width: 100%;
   max-width: 1200px;
 }
@@ -74,13 +74,13 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 })
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 25px;
+  padding: var(--mo-sp-6);
 }
 
 .skeleton-chips {
   display: flex;
   gap: var(--mo-sp-2);
-  margin-bottom: 15px;
+  margin-bottom: var(--mo-sp-4);
 }
 
 @media (max-width: 1024px) {
@@ -110,7 +110,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 })
   }
 
   .skeleton-body {
-    padding: 18px;
+    padding: var(--mo-sp-5);
   }
 }
 

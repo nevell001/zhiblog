@@ -136,7 +136,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   position: absolute;
   top: 12px;
   right: 12px;
-  padding: 6px 10px;
+  padding: var(--mo-sp-2) var(--mo-sp-2);
   color: var(--mo-p700);
   font-size: var(--mo-fs-xs);
   font-weight: 600;
@@ -151,7 +151,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 25px;
+  padding: var(--mo-sp-6);
 }
 
 /* 置顶/推荐标识（颜色用 EP 令牌，深色模式自动跟随） */
@@ -182,7 +182,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
 }
 
 .article-card-title {
-  margin: 0 0 15px 0;
+  margin: 0 0 var(--mo-sp-4) 0;
   font-size: var(--mo-fs-2xl);
   font-weight: 600;
   line-height: 1.4;
@@ -211,15 +211,15 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   display: flex;
   flex-wrap: wrap;
   gap: var(--mo-sp-5);
-  margin-bottom: 15px;
+  margin-bottom: var(--mo-sp-4);
   color: var(--mo-n600);
-  font-size: 0.9rem;
+  font-size: var(--mo-fs-sm);
 }
 
 .article-card-meta-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mo-sp-2);
   padding: var(--mo-sp-1) var(--mo-sp-2);
   background: rgba(102, 102, 102, 0.05);
   border-radius: var(--mo-r-sm);
@@ -239,10 +239,10 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
 .article-card-summary {
   display: -webkit-box;
   flex: 1;
-  margin-bottom: 18px;
+  margin-bottom: var(--mo-sp-5);
   overflow: hidden;
   color: var(--mo-n600);
-  font-size: 0.95rem;
+  font-size: var(--mo-fs-md);
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -253,15 +253,15 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   flex-wrap: wrap;
   gap: var(--mo-sp-2);
   margin-top: auto;
-  margin-bottom: 18px;
+  margin-bottom: var(--mo-sp-5);
 }
 
 .article-card-tag {
   position: relative;
   overflow: hidden;
-  padding: 6px 16px;
+  padding: var(--mo-sp-2) var(--mo-sp-4);
   color: var(--mo-p700);
-  font-size: 0.85rem;
+  font-size: var(--mo-fs-sm);
   font-weight: 600;
   background: var(--mo-p50);
   border-radius: var(--mo-r-md);
@@ -293,7 +293,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   align-items: center;
   justify-content: space-between;
   margin-top: auto;
-  padding-top: 15px;
+  padding-top: var(--mo-sp-4);
   border-top: 1px solid rgba(0, 0, 0, 0.05);
 }
 
@@ -301,9 +301,9 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mo-sp-2);
   color: var(--mo-p600);
-  font-size: 0.9rem;
+  font-size: var(--mo-fs-sm);
   font-weight: 600;
   text-decoration: none;
   transition: all 0.3s ease;
@@ -347,27 +347,27 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   }
 
   .article-card-title {
-    font-size: 1.4rem;
+    font-size: var(--mo-fs-2xl);
   }
 
   .article-card-meta {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 15px;
-    font-size: 0.85rem;
+    gap: var(--mo-sp-4);
+    font-size: var(--mo-fs-sm);
   }
 
   .article-card-summary {
-    font-size: 0.9rem;
+    font-size: var(--mo-fs-sm);
     line-height: 1.5;
   }
 
   .article-card-tags {
-    gap: 6px;
+    gap: var(--mo-sp-2);
   }
 
   .article-card-tag {
-    padding: 3px 8px;
+    padding: var(--mo-sp-1) var(--mo-sp-2);
     font-size: var(--mo-fs-xs);
   }
 
@@ -385,7 +385,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   }
 
   .article-card-content {
-    padding: 18px;
+    padding: var(--mo-sp-5);
   }
 
   .article-card-title {
@@ -395,7 +395,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
 
   .article-card-summary {
     margin-bottom: var(--mo-sp-3);
-    font-size: 0.9rem;
+    font-size: var(--mo-fs-sm);
     -webkit-line-clamp: 2;
   }
 }

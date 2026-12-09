@@ -223,7 +223,7 @@ onMounted(async () => {
   margin: 0 auto;
 }
 .apply-card {
-  padding: 28px;
+  padding: var(--mo-sp-7);
   background: var(--el-bg-color-overlay, #fff);
   border: 1px solid var(--el-border-color-lighter, #ebeef5);
   border-radius: var(--mo-r-lg);
@@ -232,22 +232,22 @@ onMounted(async () => {
   text-align: center;
 }
 .apply-closed .apply-sub {
-  margin-bottom: 22px;
+  margin-bottom: var(--mo-sp-6);
 }
 .apply-title {
-  margin: 0 0 6px;
-  font-size: 22px;
+  margin: 0 0 var(--mo-sp-2);
+  font-size: var(--mo-fs-xl);
   color: var(--el-text-color-primary, #303133);
 }
 .apply-sub {
-  margin: 0 0 22px;
-  font-size: 13px;
+  margin: 0 0 var(--mo-sp-6);
+  font-size: var(--mo-fs-sm);
   color: var(--el-text-color-secondary, #909399);
 }
 .captcha-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--mo-sp-2);
   width: 100%;
 }
 .captcha-row .el-input {
