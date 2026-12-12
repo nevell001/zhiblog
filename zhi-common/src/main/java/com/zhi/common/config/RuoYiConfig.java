@@ -16,7 +16,7 @@ public class RuoYiConfig
     private String name;
 
     /** 版本 */
-    @Value("${ruoyi.version:1.6.0}")
+    @Value("${ruoyi.version:1.6.1}")
     private String version;
 
     /** 版权年份 */

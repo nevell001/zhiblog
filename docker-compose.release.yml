@@ -11,7 +11,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile-release
-    image: zhiblog-release-admin:1.6.0
+    image: zhiblog-release-admin:1.6.1
     container_name: zhi-admin
     command: ["java", "-jar", "/app/zhi-admin.jar"]
     ports:
