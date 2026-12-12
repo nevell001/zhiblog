@@ -155,7 +155,6 @@ describe('BlogSettings Store 测试', () => {
         blog_beian: '备案',
         comment_enabled: false,
         comment_review: false,
-        like_enabled: false,
         view_count_enabled: false,
         share_enabled: false,
         search_enabled: false,
@@ -163,8 +162,6 @@ describe('BlogSettings Store 测试', () => {
         footer_enabled: false,
         copyright_enabled: false,
         beian_enabled: false,
-        friend_link_apply_enabled: false,
-        guestbook_enabled: false,
         author_title: '标题',
         author_bio: '简介',
         github_url: 'https://github.com',
@@ -229,16 +226,13 @@ describe('BlogSettings Store 测试', () => {
       const features = [
         'comment_enabled',
         'comment_review',
-        'like_enabled',
         'view_count_enabled',
         'share_enabled',
         'search_enabled',
         'sidebar_enabled',
         'footer_enabled',
         'copyright_enabled',
-        'beian_enabled',
-        'friend_link_apply_enabled',
-        'guestbook_enabled'
+        'beian_enabled'
       ]
 
       features.forEach(feature => {
@@ -250,12 +244,10 @@ describe('BlogSettings Store 测试', () => {
       const store = useBlogSettingsStore()
       store.updateBlogSettings({
         comment_enabled: false,
-        like_enabled: false,
         sidebar_enabled: false
       })
 
       expect(store.blogSettings.comment_enabled).toBe(false)
-      expect(store.blogSettings.like_enabled).toBe(false)
       expect(store.blogSettings.sidebar_enabled).toBe(false)
     })
   })
@@ -288,12 +280,10 @@ describe('BlogSettings Store 测试', () => {
     const store = useBlogSettingsStore()
     store.setBlogSettings({
       comment_enabled: 'FALSE',
-      like_enabled: ' 0 ',
       search_enabled: undefined
     } as any)
 
     expect(store.isFeatureEnabled('comment_enabled')).toBe(false)
-    expect(store.isFeatureEnabled('like_enabled')).toBe(false)
     expect(store.isFeatureEnabled('search_enabled')).toBe(true)
     expect(store.isFeatureEnabled('nothing_configured')).toBe(true)
   })

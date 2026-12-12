@@ -226,6 +226,19 @@
         ORDER BY archive_date DESC
     </select>
 
+    <select id="getArticleCalendar" parameterType="int" resultType="map">
+        SELECT
+            DATE_FORMAT(create_time, '%Y-%m') AS archive_month,
+            EXTRACT(DAY FROM create_time) AS archive_day,
+            COUNT(*) AS article_count
+        FROM blog_article
+        WHERE status = 1
+          AND del_flag = 0
+          AND EXTRACT(YEAR FROM create_time) = #{year}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m'), EXTRACT(DAY FROM create_time)
+        ORDER BY archive_month, archive_day
+    </select>
+
     <select id="getPrevArticle" resultMap="SimpleBlogArticleResult" parameterType="Long">
         SELECT id, title, del_flag FROM blog_article 
         WHERE id &lt; #{id} AND status = 1 AND del_flag = 0 
@@ -336,10 +349,10 @@
         ORDER BY ba.view_count DESC, ba.create_time DESC, ba.id DESC
     </select>
 
-    <!-- 根据归档月份获取文章列表：归档页正文为空时才回退到 content 截断，故保留正文列 -->
+    <!-- 根据归档月份获取文章列表：归档列表只读标题/摘要，不把 longtext 正文拉回前端 -->
     <select id="selectArticlesByArchive" parameterType="BlogArticle" resultMap="BlogArticleResult">
         SELECT
-            ba.id, ba.title, ba.summary, ba.content, ba.cover_url, ba.category_id, ba.author_id,
+            ba.id, ba.title, ba.summary, ba.cover_url, ba.category_id, ba.author_id,
             ba.author_name, ba.is_top, ba.is_recommend, ba.status, ba.view_count,
             ba.like_count, ba.comment_count, ba.create_time, ba.update_time, ba.del_flag,
             bc.name as category_name
@@ -351,6 +364,9 @@
         </if>
         <if test="archiveDate != null and archiveDate != ''">
             AND DATE_FORMAT(ba.create_time, '%Y-%m') = #{archiveDate}
+        </if>
+        <if test="archiveDay != null">
+            AND EXTRACT(DAY FROM ba.create_time) = #{archiveDay}
         </if>
         ORDER BY ba.create_time DESC, ba.id DESC
     </select>
@@ -374,14 +390,6 @@
         <foreach collection="ids" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
-        AND del_flag = 0
-    </update>
-
-    <!-- 点赞文章 -->
-    <update id="likeArticle">
-        UPDATE blog_article
-        SET like_count = IFNULL(like_count, 0) + 1
-        WHERE id = #{id}
         AND del_flag = 0
     </update>
 

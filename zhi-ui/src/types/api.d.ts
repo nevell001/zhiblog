@@ -85,15 +85,6 @@ export interface DictParams extends PageParams {
 }
 
 /**
- * 岗位查询参数
- */
-export interface PostParams extends PageParams {
-  postCode?: string
-  postName?: string
-  status?: string
-}
-
-/**
  * 标签查询参数
  */
 export interface TagParams extends PageParams {
@@ -147,9 +138,15 @@ export interface ArticleDetailResponse {
  * 文章归档响应
  */
 export interface ArticleArchive {
-  date: string // YYYY-MM 格式
-  count: number
-  articles?: Article[]
+  archive_date: string // YYYY-MM 格式
+  article_count: number
+}
+
+/** 按天聚合的文章日历行 */
+export interface ArticleCalendarRow {
+  archive_month: string // YYYY-MM
+  archive_day: number
+  article_count: number
 }
 
 /**

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.zhi.common.annotation.Anonymous;
-import com.zhi.common.utils.BlogSwitchUtils;
 import com.zhi.common.utils.ModernDateUtils;
 import com.zhi.system.domain.BlogArticle;
 import com.zhi.system.domain.BlogPage;
@@ -70,11 +69,6 @@ public class BlogSeoController
         catch (Exception e)
         {
             // 关于页查询失败不阻塞整体 sitemap
-        }
-        // 留言板关闭时页面会拒绝访问，不应再出现在 sitemap 里
-        if (BlogSwitchUtils.isOn(readSetting("guestbook_enabled")))
-        {
-            writeUrl(out, baseUrl + "/blog/guestbook", null);
         }
         // 已发布文章
         try

@@ -70,15 +70,15 @@ class ArticleListQueryShapeTest
     }
 
     @Test
-    @DisplayName("热门列表不投影正文；归档页要留正文（无摘要时前端回退截断）")
-    void hotDropsContentButArchiveKeepsIt() throws Exception
+    @DisplayName("热门列表与归档列表都不投影正文")
+    void hotAndArchiveDropContent() throws Exception
     {
         String xml = readXml();
 
         assertFalse(selectBlock(xml, "selectHotArticles").contains("ba.content"),
             "热门文章只出标题/摘要，侧栏与相关推荐都不读正文");
-        assertTrue(selectBlock(xml, "selectArticlesByArchive").contains("ba.content"),
-            "归档页用 summary || content 截断做预览，正文不能去掉");
+        assertFalse(selectBlock(xml, "selectArticlesByArchive").contains("ba.content"),
+            "归档日历只展示摘要，不能把 longtext 正文拉回前端");
     }
 
     @Test

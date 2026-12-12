@@ -60,8 +60,8 @@ describe('About 页面', () => {
   it('渲染作者信息、统计数据和联系方式', async () => {
     const wrapper = await mountPage()
 
-    expect(wrapper.find('.about-name').text()).toBe('测试作者')
-    expect(wrapper.find('.about-role').text()).toBe('测试职位')
+    expect(wrapper.find('.mo-page-header__title').text()).toBe('测试作者')
+    expect(wrapper.find('.mo-page-header__description').text()).toBe('测试职位')
     expect(wrapper.find('.about-desc').text()).toBe('测试简介')
     expect(wrapper.findAll('.stat-item')).toHaveLength(5)
     expect(wrapper.text()).toContain('1.2K')

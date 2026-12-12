@@ -10,6 +10,7 @@
 - 触发器和存储过程
 - 示例数据（管理员账号、菜单、字典等）
 - v1.5.0 起会幂等清理已下线的代码生成 / Quartz 调度 / Swagger 菜单与角色授权；对应底层表暂时保留
+- v1.6.0 起会幂等清理已下线的留言管理、岗位管理、通知公告、Prometheus/Grafana 等菜单与授权；`sys_post` / `sys_notice` 等表暂时保留，`prometheus_url` / `grafana_url` 设置同步删除
 
 ### 特性
 

@@ -527,7 +527,7 @@ function handleStatusChange(row) {
     })
 }
 
-/** 审核友链申请：模板只传语义化动作，落库状态由 auditStatusFor 统一映射（通过=0，拒绝=1） */
+/** 审核友链：模板只传语义化动作，落库状态由 auditStatusFor 统一映射（通过=0，拒绝=1） */
 async function auditLink(row, action: FriendLinkAuditAction) {
   const status = auditStatusFor(action)
   try {

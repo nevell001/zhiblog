@@ -4,20 +4,24 @@
       <div v-if="loading" v-loading="loading" class="author-loading"></div>
 
       <template v-else>
-        <header class="author-header">
-          <div class="author-avatar">{{ (authorName || '作').charAt(0) }}</div>
-          <div class="author-info">
-            <h1>{{ authorName || '该作者' }}</h1>
-            <p>共发布 {{ total }} 篇文章</p>
-          </div>
-        </header>
+        <BlogPageHeader
+          variant="panel"
+          :title="authorName || '该作者'"
+          :description="`共发布 ${total} 篇文章`"
+        >
+          <template #icon>
+            <div class="author-avatar">{{ (authorName || '作').charAt(0) }}</div>
+          </template>
+        </BlogPageHeader>
 
         <template v-if="articles.length > 0">
           <div class="author-list">
-            <article
+            <BlogContentCard
               v-for="article in articles"
               :key="article.id"
+              tag="article"
               class="author-article"
+              clickable
               @click="goArticle(article.id)"
             >
               <h3 class="aa-title">{{ article.title }}</h3>
@@ -33,7 +37,7 @@
                   {{ article.commentCount || 0 }}
                 </span>
               </div>
-            </article>
+            </BlogContentCard>
           </div>
           <BlogPager
             :total="total"
@@ -56,6 +60,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
+import BlogContentCard from '@/components/BlogContentCard.vue'
 import BlogPager from '@/components/BlogPager.vue'
 import { getArticleList } from '@/api/blog/article'
 import { ElMessage } from '@/plugins/element-plus-service'
@@ -125,16 +131,6 @@ watch(authorId, () => {
 .author-loading {
   min-height: 160px;
 }
-.author-header {
-  display: flex;
-  align-items: center;
-  gap: var(--mo-sp-4);
-  margin-bottom: var(--mo-sp-6);
-  padding: var(--mo-sp-5);
-  background: var(--el-bg-color-overlay, #fff);
-  border-radius: var(--mo-r-lg);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
-}
 .author-avatar {
   width: 56px;
   height: 56px;
@@ -148,30 +144,9 @@ watch(authorId, () => {
   font-weight: 700;
   flex-shrink: 0;
 }
-.author-info h1 {
-  margin: 0 0 var(--mo-sp-1);
-  font-size: var(--mo-fs-xl);
-  color: var(--el-text-color-primary, #303133);
-}
-.author-info p {
-  margin: 0;
-  font-size: var(--mo-fs-sm);
-  color: var(--el-text-color-secondary, #909399);
-}
 .author-article {
   padding: var(--mo-sp-4) var(--mo-sp-5);
   margin-bottom: var(--mo-sp-3);
-  background: var(--el-bg-color-overlay, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
-  border-radius: 10px;
-  cursor: pointer;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.author-article:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 .aa-title {
   margin: 0 0 var(--mo-sp-2);

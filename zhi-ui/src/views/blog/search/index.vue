@@ -1,8 +1,11 @@
 <template>
   <BlogLayout>
     <BlogPageShell class="search-page" width="narrow">
-      <div class="search-head">
-        <h1 class="search-title">搜索文章</h1>
+      <BlogPageHeader
+        variant="inline"
+        title="搜索文章"
+        :description="isSearchEnabled ? '输入关键词，检索标题与正文内容' : '搜索功能已关闭'"
+      >
         <div v-if="isSearchEnabled" class="search-form">
           <input
             v-model="keyword"
@@ -12,8 +15,7 @@
           />
           <button type="button" @click="runSearch">搜索</button>
         </div>
-        <p v-else class="search-disabled-tip">搜索功能已关闭</p>
-      </div>
+      </BlogPageHeader>
 
       <div v-if="isSearchEnabled" class="search-body">
         <div v-if="loading" v-loading="loading" class="search-loading"></div>
@@ -32,10 +34,12 @@
               <el-button type="primary" @click="resetSearch">清除搜索</el-button>
             </el-empty>
 
-            <article
+            <BlogContentCard
               v-for="article in results"
               :key="article.id"
+              tag="article"
               class="result-card"
+              clickable
               @click="goArticle(article.id)"
             >
               <div class="result-card-title">{{ article.title }}</div>
@@ -55,7 +59,7 @@
                   {{ article.commentCount || 0 }}
                 </span>
               </div>
-            </article>
+            </BlogContentCard>
 
             <div v-if="total > pageSize" class="search-pagination">
               <button :disabled="currentPage <= 1" @click="changePage(currentPage - 1)">
@@ -79,6 +83,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
+import BlogContentCard from '@/components/BlogContentCard.vue'
 import { searchArticles } from '@/api/blog/article'
 import { createRequestGuard } from '@/utils/requestGuard'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
@@ -192,15 +198,6 @@ watch(
 </script>
 
 <style scoped>
-.search-head {
-  margin-bottom: var(--mo-sp-6);
-}
-.search-title {
-  margin: 0 0 var(--mo-sp-3);
-  font-size: var(--mo-fs-2xl);
-  font-weight: 700;
-  color: var(--el-text-color-primary, #303133);
-}
 .search-form {
   display: flex;
   gap: var(--mo-sp-2);
@@ -209,32 +206,34 @@ watch(
 .search-form input {
   flex: 1;
   padding: var(--mo-sp-2) var(--mo-sp-3);
-  border: 1px solid var(--el-border-color, #dcdfe6);
+  border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-md);
   font-size: var(--mo-fs-sm);
   outline: none;
-  background: var(--el-bg-color-overlay, #fff);
-  color: var(--el-text-color-primary, #303133);
+  background: var(--mo-n0);
+  color: var(--mo-n800);
 }
 .search-form input:focus {
-  border-color: var(--el-color-primary, #409eff);
+  border-color: var(--mo-p600);
 }
 .search-form button {
   padding: 0 var(--mo-sp-5);
   border: none;
   border-radius: var(--mo-r-md);
-  background: var(--el-color-primary, #409eff);
-  /* 与主色配对的前景色（默认主题亮主色 → 深墨；Mo-Blog 靛蓝 → 白） */
-  color: var(--mo-on-primary, #fff);
+  background: var(--mo-p600);
+  color: var(--mo-on-primary);
   font-size: var(--mo-fs-sm);
   cursor: pointer;
 }
-.search-disabled-tip {
-  color: var(--el-text-color-secondary, #909399);
-  font-size: var(--mo-fs-sm);
-}
 .search-loading {
   min-height: 160px;
+}
+
+html.dark .search-form input,
+html.dark .search-pagination button {
+  background: var(--mo-n800);
+  border-color: var(--mo-n700);
+  color: var(--mo-n100);
 }
 .search-summary {
   margin-bottom: var(--mo-sp-3);
@@ -244,17 +243,6 @@ watch(
 .result-card {
   padding: var(--mo-sp-4) var(--mo-sp-5);
   margin-bottom: var(--mo-sp-3);
-  background: var(--el-bg-color-overlay, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
-  border-radius: 10px;
-  cursor: pointer;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.result-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 .result-card-title {
   font-size: var(--mo-fs-lg);
@@ -296,10 +284,10 @@ watch(
 }
 .search-pagination button {
   padding: var(--mo-sp-2) var(--mo-sp-4);
-  border: 1px solid var(--el-border-color, #dcdfe6);
+  border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-md);
-  background: var(--el-bg-color-overlay, #fff);
-  color: var(--el-text-color-primary, #303133);
+  background: var(--mo-n0);
+  color: var(--mo-n600);
   cursor: pointer;
 }
 .search-pagination button:disabled {

@@ -461,7 +461,7 @@ onMounted(() => {
 .category-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
-  max-width: 1200px;
+  max-width: var(--mo-page-width-wide);
   margin: 0 auto;
   padding: var(--mo-sp-8) var(--mo-sp-5);
   gap: var(--mo-sp-8);
@@ -479,20 +479,19 @@ onMounted(() => {
 }
 
 .recent-item {
-  background: white;
+  background: var(--mo-n0);
   border-radius: var(--mo-r-md);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--mo-n100);
   display: flex;
   flex-direction: column;
 }
 
 .recent-item:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-  border-color: rgba(79, 70, 229, 0.1);
+  box-shadow: var(--mo-shadow-md);
+  border-color: color-mix(in srgb, var(--mo-p600) 10%, transparent);
 }
 
 .recent-title {
@@ -506,14 +505,14 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: var(--mo-sp-2);
-  background: rgba(102, 102, 102, 0.05);
+  background: var(--mo-n100);
   padding: var(--mo-sp-1) var(--mo-sp-2);
   border-radius: var(--mo-r-sm);
   transition: background-color 0.3s ease;
 }
 
 .category-meta-item:hover {
-  background: rgba(79, 70, 229, 0.1);
+  background: color-mix(in srgb, var(--mo-p600) 10%, transparent);
   color: var(--mo-p600);
 }
 
@@ -534,7 +533,7 @@ onMounted(() => {
 }
 
 .sidebar-widget {
-  background: white;
+  background: var(--mo-n0);
   border-radius: var(--mo-r-md);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   padding: var(--mo-sp-5);
@@ -586,7 +585,7 @@ onMounted(() => {
   gap: var(--mo-sp-2);
   font-size: var(--mo-fs-sm);
   color: var(--mo-n600);
-  background: rgba(102, 102, 102, 0.05);
+  background: var(--mo-n100);
   padding: var(--mo-sp-2) var(--mo-sp-3);
   border-radius: var(--mo-r-sm);
 }
@@ -615,7 +614,7 @@ onMounted(() => {
 
 .category-link:hover,
 .category-link.active {
-  background: rgba(79, 70, 229, 0.1);
+  background: color-mix(in srgb, var(--mo-p600) 10%, transparent);
   color: var(--mo-p600);
 }
 
@@ -636,35 +635,17 @@ onMounted(() => {
   background: var(--mo-p50);
   color: var(--mo-p700);
   text-decoration: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
   padding: var(--mo-sp-2) var(--mo-sp-3);
   border-radius: var(--mo-r-md);
   font-size: var(--mo-fs-sm);
   font-weight: 500;
-  position: relative;
-  overflow: hidden;
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.tag-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  transition: left 0.6s ease;
 }
 
 .tag-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.tag-item:hover::before {
-  left: 100%;
+  border-color: color-mix(in srgb, var(--mo-p600) 30%, transparent);
 }
 
 .recent-articles {
@@ -827,7 +808,7 @@ html.dark .recent-item {
 
 html.dark .recent-item:hover {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  border-color: rgba(79, 70, 229, 0.2);
+  border-color: color-mix(in srgb, var(--mo-p600) 20%, transparent);
 }
 
 html.dark .category-meta-item {
@@ -836,7 +817,7 @@ html.dark .category-meta-item {
 }
 
 html.dark .category-meta-item:hover {
-  background: rgba(79, 70, 229, 0.15);
+  background: color-mix(in srgb, var(--mo-p600) 15%, transparent);
   color: var(--mo-p300);
 }
 
@@ -873,7 +854,7 @@ html.dark .category-link {
 
 html.dark .category-link:hover,
 html.dark .category-link.active {
-  background: rgba(79, 70, 229, 0.15);
+  background: color-mix(in srgb, var(--mo-p600) 15%, transparent);
   color: var(--mo-p300);
 }
 

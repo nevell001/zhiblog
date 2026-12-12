@@ -67,8 +67,6 @@ class ControllerPermissionPolicyTest
 
         // ── 设计为「任何登录用户可用」的自助接口（服务端按当前 userId 过滤）──
         "SysProfileController#",                // 个人中心：资料/头像/改密
-        "BlogBookmarkController#",              // 我的收藏
-        "BlogLikeController#",                  // 点赞状态与切换
         "BlogNotificationController#",          // 站内通知
         "BlogArticleController#getMyArticles",  // 我的文章
         "BlogFrontController#updateMyComment",  // 改自己评论：登录即可，服务端按当前 userId 校验归属
@@ -80,7 +78,6 @@ class ControllerPermissionPolicyTest
         "SysMenuController#roleMenuTreeselect",
         "SysDictDataController#dictType",       // 字典数据
         "SysDictTypeController#optionselect",   // 字典类型下拉
-        "SysPostController#optionselect",       // 岗位下拉
 
         // ── 上传/下载：登录即可，另有 @RateLimiter 限流 ─────────────────────
         "CommonController#"                     // 上传、下载、头像、封面等

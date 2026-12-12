@@ -265,6 +265,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { loadMonitorUrl } from '@/utils/monitorConfig'
 import { resolveActuatorEndpointUrl } from '@/utils/monitorUrl'
+import { getToken } from '@/utils/auth'
 import { ElMessage } from '@/plugins/element-plus-service'
 import {
   Link,
@@ -291,6 +292,26 @@ const baseUrlReady = loadMonitorUrl('actuator').then(url => {
   baseUrl.value = url
   return url
 })
+
+/**
+ * Actuator 的 metrics/env/configprops 需要登录管理员权限。
+ * 只对同源地址附带 JWT，避免把 token 发给后台配置的外部 Actuator 域名。
+ */
+function actuatorFetch(url: string): Promise<Response> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) {
+    try {
+      const target = new URL(url, window.location.origin)
+      if (target.origin === window.location.origin) {
+        headers.Authorization = `Bearer ${token}`
+      }
+    } catch {
+      // 非法地址不附带 token
+    }
+  }
+  return fetch(url, { headers })
+}
 
 // 详情弹窗相关
 const detailDialogVisible = ref(false)
@@ -479,8 +500,7 @@ const formatEndpointName = key => {
     env: '环境变量',
     'env-toMatch': '环境变量匹配',
     'metrics-requiredMetricName': '指标详情',
-    metrics: '所有指标',
-    prometheus: 'Prometheus指标'
+    metrics: '所有指标'
   }
   return nameMap[key] || key
 }
@@ -530,7 +550,7 @@ const viewEndpoint = async (url, key) => {
     // 后端返回的 href 指向容器内地址（zhi-admin:8080），只取端点路径后接到解析出的入口地址
     const accessibleUrl = resolveActuatorEndpointUrl(baseUrl.value, url)
 
-    const response = await fetch(accessibleUrl)
+    const response = await actuatorFetch(accessibleUrl)
     if (!response.ok) {
       throw new Error('获取端点详情失败')
     }
@@ -578,22 +598,26 @@ const copyToClipboard = async () => {
   }
 }
 
-// 在新窗口打开
+// 在新窗口打开（使用已拉取的数据，避免新窗口丢失 JWT）
 const openInNewWindow = () => {
-  window.open(resolveActuatorEndpointUrl(baseUrl.value, detailUrl.value), '_blank')
+  const blob = new Blob([String(formattedData.value)], {
+    type: 'application/json;charset=utf-8'
+  })
+  const url = URL.createObjectURL(blob)
+  window.open(url, '_blank')
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-// 查看指标详情
-const viewMetricDetail = metricName => {
-  // 同源相对路径：dev 由 Vite 代理、prod 由 Nginx 代理，自动跟随当前访问域名
-  window.open(`${baseUrl.value}/metrics/${metricName}`, '_blank')
+// 查看指标详情：走带 JWT 的弹窗请求，而不是无认证的新窗口
+const viewMetricDetail = (metricName: string) => {
+  viewEndpoint(`${baseUrl.value}/metrics/${encodeURIComponent(metricName)}`, 'metrics')
 }
 
 // 获取端点列表
 const fetchEndpoints = async () => {
   try {
     loading.value = true
-    const response = await fetch(baseUrl.value)
+    const response = await actuatorFetch(baseUrl.value)
     if (!response.ok) {
       throw new Error('获取端点列表失败')
     }

@@ -24,7 +24,6 @@ describe('ArticleCard 组件', () => {
       categoryName: '前端工程',
       createTime: '2026-10-01 10:00:00',
       viewCount: 12,
-      likeCount: 3,
       commentCount: 1,
       summary: '一段摘要',
       tags: [
@@ -91,7 +90,7 @@ describe('ArticleCard 组件', () => {
   /**
    * 跨文件 CSS 契约：封面展示容器必须与上传裁剪比例（3:1）一致。
    * jsdom 无布局引擎无法行为验证；若容器比例偏离裁剪比例，center/cover 会对
-   * 裁剪结果二次裁切，用户「裁什么」与「首页显示什么」不一致（参考 2026-10-04 首页横条问题）。
+   * 裁剪结果二次裁切，用户「裁什么」与「列表显示什么」不一致（参考 2026-10-04 首页横条问题）。
    */
   it('封面容器保持 3:1，与上传裁剪比例一致（跨文件 CSS 契约）', () => {
     const vue = readFileSync(resolve(process.cwd(), 'src/components/ArticleCard.vue'), 'utf-8')
@@ -101,17 +100,5 @@ describe('ArticleCard 组件', () => {
     // 响应式断点里不得残留其他比例（回归过 480px 断点残留 16:9 的问题）
     const vueRatios = vue.match(/aspect-ratio:\s*[^;]+/g) ?? []
     expect(vueRatios.every(r => /3\s*\/\s*1/.test(r))).toBe(true)
-
-    const home = readFileSync(resolve(process.cwd(), 'src/views/blog/index.vue'), 'utf-8')
-    const thumbRule = home.match(/\.article-card \.thumb\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(thumbRule).toMatch(/aspect-ratio:\s*3\s*\/\s*1/)
-    expect(thumbRule).not.toMatch(/height:\s*\d+px/)
-
-    const archive = readFileSync(
-      resolve(process.cwd(), 'src/views/blog/archive/index.vue'),
-      'utf-8'
-    )
-    const archiveRule = archive.match(/\.article-cover\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(archiveRule).toMatch(/aspect-ratio:\s*3\s*\/\s*1/)
   })
 })

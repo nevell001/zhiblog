@@ -90,6 +90,19 @@ describe('Blog Article API 测试', () => {
     })
   })
 
+  describe('getArticleCalendar', () => {
+    it('应该按年份请求文章日历接口', () => {
+      articleApi.getArticleCalendar(2026)
+
+      expect(request).toHaveBeenCalledWith({
+        url: '/blog/api/article/archive-calendar',
+        method: 'get',
+        params: { year: 2026 },
+        headers: { isToken: false }
+      })
+    })
+  })
+
   describe('getArticlesByArchive', () => {
     it('应该导出 getArticlesByArchive 函数', () => {
       expect(articleApi.getArticlesByArchive).toBeDefined()

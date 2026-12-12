@@ -59,6 +59,12 @@ services:
       DRUID_PASSWORD: ${DRUID_PASSWORD}
       # 验证码开关 - 从 .env 文件读取
       CAPTCHA_ENABLED: ${CAPTCHA_ENABLED:-false}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/manage/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     networks:
       - zhi-network
 
@@ -109,45 +115,6 @@ services:
     networks:
       - zhi-network
 
-  prometheus:
-    image: prom/prometheus:v2.54.1
-    container_name: prometheus
-    restart: always
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-      - prometheus_data:/prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-      - '--web.enable-lifecycle'
-    networks:
-      - zhi-network
-
-  grafana:
-    image: grafana/grafana:11.3.1
-    container_name: grafana
-    restart: always
-    env_file:
-      - .env
-    ports:
-      - "3001:3000"
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning
-    environment:
-      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_PROVISIONING_ENABLED: "true"
-    depends_on:
-      - prometheus
-    networks:
-      - zhi-network
-
   zhi-ui:
     build:
       context: ./zhi-ui
@@ -168,25 +135,21 @@ services:
           memory: 512M
     depends_on:
       zhi-admin:
-        condition: service_started
+        condition: service_healthy
     environment:
       TZ: Asia/Shanghai
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
       DOCKER: "true"
       VITE_API_BASE_URL: http://zhi-admin:8080
-      # 监控入口地址默认由「博客设置 → 站点信息 → 监控入口」或站点访问地址自动推导，
-      # 如需固定到其它域名可在此设置（构建期变量，生产镜像需用 build args）：
-      # VITE_PROMETHEUS_URL: http://localhost:9090
-      # VITE_GRAFANA_URL: http://localhost:3001
+      # 项目不再内置 Prometheus/Grafana；Actuator 监控默认走同源 /manage/actuator，
+      # 如需外部监控可在「博客设置 → 站点信息 → 监控入口」配置地址。
     networks:
       - zhi-network
 
 volumes:
   mysql_data:
   redis_data:
-  prometheus_data:
-  grafana_data:
 
 networks:
   zhi-network:

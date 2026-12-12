@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.Year;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -90,7 +91,7 @@ public class BlogFrontController extends BaseController
     private static final String[] BLOG_CONFIG_KEYS = {
         "blog_name", "blog_desc", "blog_author", "blog_email",
         "blog_avatar", "blog_copyright", "blog_beian",
-        "comment_enabled", "comment_review", "like_enabled", "view_count_enabled",
+        "comment_enabled", "comment_review", "view_count_enabled",
         "share_enabled", "search_enabled", "sidebar_enabled", "footer_enabled", "copyright_enabled",
         "beian_enabled",
         "friend_link_enabled",
@@ -448,6 +449,18 @@ public class BlogFrontController extends BaseController
     }
 
     /**
+     * 获取指定年份的文章日历（按天聚合）
+     */
+    @Anonymous
+    @GetMapping("/article/archive-calendar")
+    public AjaxResult getArticleCalendar(
+            @RequestParam(value = "year", required = false) Integer year)
+    {
+        int targetYear = year != null ? year : Year.now().getValue();
+        return success(blogArticleService.getArticleCalendar(targetYear));
+    }
+
+    /**
      * 获取文章列表（前台用，支持分页）
      */
     @Anonymous
@@ -553,11 +566,13 @@ public class BlogFrontController extends BaseController
     public TableDataInfo getArticlesByArchive(
             @PathVariable("year") String year,
             @PathVariable("month") String month,
+            @RequestParam(value = "day", required = false) Integer day,
             BlogArticle blogArticle)
     {
         // 设置查询条件
         String archiveDate = year + "-" + (month.length() == 1 ? "0" + month : month);
         blogArticle.setArchiveDate(archiveDate);
+        blogArticle.setArchiveDay(day);
         blogArticle.setStatus(1L); // 只查询已发布的文章
         blogArticle.setDelFlag(0L); // 只查询未删除的文章
 
@@ -1058,9 +1073,10 @@ public class BlogFrontController extends BaseController
         blogArticle.setStatus(1L);
         blogArticle.setDelFlag(0L);
 
-        // 只取最新 10 篇：之前是把全部已发布文章（含 longtext 正文）拉进内存再截断
+        // 只取最新 10 篇：按 create_time 倒序，而不是列表页的「置顶优先」顺序；
+        // 导出查询同时带正文，便于无摘要文章回退生成 description。
         com.github.pagehelper.PageHelper.startPage(1, 10, false);
-        List<BlogArticle> articles = blogArticleService.selectBlogArticleList(blogArticle);
+        List<BlogArticle> articles = blogArticleService.selectBlogArticleListForExport(blogArticle);
         com.github.pagehelper.PageHelper.clearPage();
         int count = 0;
         for (BlogArticle article : articles) {
@@ -1075,7 +1091,7 @@ public class BlogFrontController extends BaseController
             out.println("<item>");
             out.println("<title><![CDATA[" + (article.getTitle() != null ? article.getTitle() : "") + "]]></title>");
             out.println("<link>" + blogUrl + "/blog/article/" + article.getId() + "</link>");
-            out.println("<description><![CDATA[" + (article.getSummary() != null ? article.getSummary() : "") + "]]></description>");
+            out.println("<description><![CDATA[" + rssDescription(article) + "]]></description>");
             out.println("<pubDate>" + pubDate + "</pubDate>");
             out.println("<guid>" + blogUrl + "/blog/article/" + article.getId() + "</guid>");
             out.println("</item>");
@@ -1086,6 +1102,28 @@ public class BlogFrontController extends BaseController
         out.println("</channel>");
         out.println("</rss>");
         out.flush();
+    }
+
+    /**
+     * RSS 描述：优先摘要；没有摘要时从正文剥标签生成短摘要，避免订阅源出现空 description。
+     */
+    private String rssDescription(BlogArticle article)
+    {
+        String summary = article.getSummary();
+        if (summary == null || summary.trim().isEmpty())
+        {
+            summary = article.getContent();
+            if (summary != null)
+            {
+                summary = summary.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+            }
+        }
+        if (summary == null)
+        {
+            return "";
+        }
+        summary = summary.trim();
+        return summary.length() > 240 ? summary.substring(0, 240) + "..." : summary;
     }
 
     /**

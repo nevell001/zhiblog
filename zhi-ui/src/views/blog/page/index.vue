@@ -15,15 +15,14 @@
         </div>
 
         <article v-else class="custom-page-panel custom-page-article">
-          <header class="custom-page-head">
-            <span class="section-label">Page</span>
-            <h1 class="custom-page-title">{{ page.title }}</h1>
-            <p v-if="page.summary" class="custom-page-summary">{{ page.summary }}</p>
-            <div class="custom-page-meta">
-              <span v-if="page.updateTime">更新于 {{ formatTime(page.updateTime) }}</span>
-              <span>浏览 {{ formatNumber(page.viewCount) }}</span>
-            </div>
-          </header>
+          <BlogPageHeader variant="inline" :title="page.title" :description="page.summary">
+            <template #meta>
+              <div class="custom-page-meta">
+                <span v-if="page.updateTime">更新于 {{ formatTime(page.updateTime) }}</span>
+                <span>浏览 {{ formatNumber(page.viewCount) }}</span>
+              </div>
+            </template>
+          </BlogPageHeader>
 
           <div v-if="contentHtml" class="custom-page-content" v-html="contentHtml"></div>
           <p v-else class="custom-page-no-content">该页面暂无内容</p>
@@ -36,6 +35,7 @@
 <script setup lang="ts" name="PublicBlogPage">
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
 import { getPublishedPageBySlug, type BlogPage } from '@/api/blog/page'
 import { renderMarkdown } from '@/utils/markdown'
@@ -177,33 +177,6 @@ onMounted(loadPage)
   padding: var(--mo-sp-7);
 }
 
-.section-label {
-  display: inline-flex;
-  margin-bottom: var(--mo-sp-2);
-  padding: var(--mo-sp-1) var(--mo-sp-2);
-  border-radius: var(--mo-r-full);
-  background: var(--mo-p50);
-  color: var(--mo-p700);
-  font-size: var(--mo-fs-xs);
-  font-weight: 700;
-}
-
-.custom-page-title {
-  margin: 0 0 var(--mo-sp-2);
-  color: var(--mo-n900);
-  font-family: var(--mo-font-serif);
-  font-size: var(--mo-fs-4xl);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.custom-page-summary {
-  margin: 0;
-  color: var(--mo-n600);
-  font-size: var(--mo-fs-md);
-  line-height: 1.8;
-}
-
 .custom-page-meta {
   display: flex;
   flex-wrap: wrap;
@@ -293,11 +266,6 @@ html.dark .mo-custom-page {
 html.dark .custom-page-panel {
   border-color: var(--mo-n700);
   background: var(--mo-n800);
-}
-
-html.dark .section-label {
-  background: var(--mo-p50);
-  color: var(--mo-p300);
 }
 
 /* 深色下 --mo-* 色阶被重映射：n50/n0/n800/n900 是背景色，

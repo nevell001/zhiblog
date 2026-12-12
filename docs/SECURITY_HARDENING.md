@@ -159,7 +159,7 @@ sudo ls -l /opt/zhiblog/.env    # 应为 -rw------- deploy deploy
 - 生产用 `SECURITY_VALIDATION_ENABLED` 保持默认（让 `SecurityConfigValidator` 在缺密钥时**阻止启动**），
   只有本地调试才设 `false`；
 - `docker-compose.prod.yml` 已把 admin/前端端口绑到 `127.0.0.1`，对外只经 nginx —— 保持这样，
-  不要让 8080/3000/9090/3001 暴露到公网。
+  不要让 8080/3000 暴露到公网。
 
 ### 2.5 `[P1]` Docker 权限就是 root 权限
 
@@ -196,7 +196,7 @@ find "$OUT" -type f -mtime +14 -delete
 
 ### 2.7 `[P1]` 运行时可观测与告警
 
-- 保留 `Actuator/Prometheus` 仅供内网（本仓库监控页已走 `127.0.0.1` 绑定 + nginx 代理）；
+- 保留 `Actuator` 仅供内网（同源 `/manage/actuator`，由 nginx 代理）；不再内置 Prometheus/Grafana；
 - 对登录失败率、5xx 比例、磁盘/内存设置阈值告警；
 - 日志至少保留 30 天，并确认日志里不会打印验证码明文（只在 `EMAIL_DEV_PRINT_CODE=true` 的 dev 才打印，
   生产 `application-prod.yml` 已显式关闭）。

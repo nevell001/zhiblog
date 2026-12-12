@@ -1,31 +1,32 @@
 # ZhiBlog - 知博
 
-现代化的前后端分离博客系统：Spring Boot 3.3.0 + Vue 3 + Element Plus + TypeScript。
+现代化的前后端分离博客系统：Spring Boot 3.5.16 + Vue 3 + Element Plus + TypeScript。
 
 ## 🚀 项目特色
 
 - **内容创作**：富文本（Quill）与 Markdown 双编辑器，支持定时发布与自定义页面
-- **读者互动**：评论（游客/登录 + 审核）、点赞/取消、收藏、站内通知 + 邮件通知
+- **读者互动**：评论（游客/登录 + 审核）、站内通知 + 邮件通知
 - **SEO 友好**：动态 title/description/keywords/canonical、`/sitemap.xml`、`/robots.txt`
 - **统计完善**：按访客去重的浏览量、每日 PV/UV 聚合、访问明细（可筛选/导出/清理）
 - **安全**：JWT + 图形验证码 + 邮箱码防爆破、IP 限流、XSS 消毒、防盗链白名单后台化
 - **权限与开关**：Spring Security 细粒度权限；博客功能开关前台隐藏入口且接口拒绝
-- **一键部署**：Docker Compose 管理前后端、MySQL、Redis 与 Prometheus/Grafana
+- **一键部署**：Docker Compose 管理前后端、MySQL 与 Redis
 
-## 📦 最近更新 (v1.5.0)
+## 📦 最近更新 (v1.6.0)
 
-本版做后台功能精简，不影响博客核心业务。
+本版继续精简博客产品功能，移除当前未使用且已关闭的互动能力。
 
-**移除开发工具/平台冗余**
+**移除**
 
-- 移除 `zhi-generator` 代码生成模块及 `/admin/tool/gen` 页面
-- 移除 `zhi-quartz` 定时任务模块及 `/admin/monitor/job` 页面；现有定时任务仍由 Spring `@Scheduled` 执行
-- 移除 Swagger 页面、SpringDoc 依赖及对应配置
-- 清理上述功能的菜单、角色授权和前端路由
+- 文章收藏：前台「我的收藏」、收藏按钮、接口与后端服务
+- 文章/评论点赞：点赞按钮、接口、计数展示与 `like_enabled` 设置
+- 留言板：前台页面、后台留言管理、接口、菜单与 `guestbook_enabled` 设置
+- 友链申请入口：公开申请页、申请接口与相关设置；保留友链展示和后台友链管理
+- 通用岗位管理、通知公告：删除后台页面、接口和菜单授权；保留部门管理（用户归属与数据权限依赖）
 
-数据库中的 `sys_job`、`QRTZ_*`、`gen_*` 表暂时保留，重跑 `sql/00_init_database.sql` 会自动清理旧菜单与授权。
+数据库中的 `blog_bookmark`、`blog_article_like`、`blog_comment_like`、`blog_message` 表暂时保留，重跑 `sql/00_init_database.sql` 会自动清理旧菜单、授权和设置。
 
-详细变更见 [v1.5.0 发布说明](docs/releases/v1.5.0.md)。
+评论、通知、文章版本历史、备份恢复等核心能力保持不变。详细变更见 [v1.6.0 发布说明](docs/releases/v1.6.0.md)。
 
 ## 🌐 访问方式
 
@@ -33,7 +34,6 @@
 | --- | --- |
 | 博客前台 | http://localhost:3000/blog |
 | 管理后台 | http://localhost:3000/admin |
-| Prometheus / Grafana | http://localhost:9090 / http://localhost:3001 |
 
 默认账号 `admin`（首次登录请修改默认密码）。
 
@@ -99,9 +99,9 @@ cd zhi-ui && npm install && npm run dev
 
 所有表/列/索引/菜单/权限变更都收敛在唯一且**幂等**的 `sql/00_init_database.sql`，**已有库直接重跑**即可，会自动补齐：
 
-- 表：媒体库 `blog_upload`、点赞、每日 PV/UV、收藏、通知、留言板、自定义页面、访问明细等
+- 表：媒体库 `blog_upload`、每日 PV/UV、通知、自定义页面、访问明细等
 - 列：`blog_comment.like_count`、`blog_article.publish_time/format/content_md`、`blog_friend_link.email`、`blog_message.create_by/update_by` 等
-- 新菜单与按钮权限（含角色 1/2 分配）、`email_notify_enabled` / `friend_link_apply_enabled` 等设置种子
+- 新菜单与按钮权限（含角色 1/2 分配）、`email_notify_enabled` 等设置种子
 - 按已发布评论**重算评论数**
 
 ```bash
@@ -126,7 +126,6 @@ ZhiBlog/
 ├── zhi-ui/             # Vue3 + TS 前端（src/api、src/views/blog、src/views/admin）
 ├── sql/                # 数据库脚本（唯一初始化/迁移入口）
 ├── docs/               # 项目文档
-├── prometheus/         # Prometheus 配置
 ├── docker-compose.dev.yml
 └── docker-compose.prod.yml
 ```
@@ -135,17 +134,17 @@ ZhiBlog/
 
 ### 前台展示
 
-- 首页/文章详情/分类/标签/归档/关于/作者主页/搜索页/留言板/自定义页面
+- 首页/文章详情/分类/标签/归档/关于/作者主页/搜索页/自定义页面
 - 分类与标签总览页；文章标签与作者名可点击
 - 富文本与 Markdown 文章、定时发布、文章目录（TOC）、相关/热门文章、RSS
-- 评论（游客/登录、回复、审核）、点赞、收藏、通知铃铛、个人中心
+- 评论（游客/登录、回复、审核）、通知铃铛、个人中心
 - 主题（浅色/深色/跟随系统 + mo-blog 主题），深浅色文字均按 WCAG AA 校验
 
 ### 后台管理
 
 - 文章（草稿/发布/定时、Markdown 与富文本、置顶/推荐、版本历史与恢复，默认每篇保留最近 50 个版本）、分类、标签、评论（审核/导出）
 - 全站备份/恢复（MySQL dump + uploadPath 打包，支持下载、删除与确认式恢复）
-- 留言管理（审核/回复/删除/导出）、页面管理、友链申请审核
+- 页面管理、友链管理
 - 博客设置（站点信息 + 功能开关 + 邮件服务 + 防盗链域名 + SEO 优化）、媒体库、访问明细
 - 用户 / 角色权限 / 系统 / 日志 / 监控
 
@@ -156,11 +155,11 @@ ZhiBlog/
 - 邮件通知（评论/回复/审核结果，可开关）+ 过期验证码定时清理
 - 浏览量按访客 24h 去重；每日 PV/UV 聚合与曲线
 - `/sitemap.xml` + `/robots.txt` + 前台动态 SEO meta
-- 监控（Actuator / Prometheus / Grafana）、全局错误保护
+- Actuator 健康检查与指标、全局错误保护
 
 ## 🏗️ 技术栈
 
-- **后端**：Spring Boot 3.3 / Java 17、MyBatis + PageHelper、MySQL 8.4、Redis 6.2、Spring Security 6 + JWT、flexmark（Markdown 渲染）、Thumbnailator（图片压缩）、Quartz
+- **后端**：Spring Boot 3.5 / Java 17、MyBatis + PageHelper、MySQL 8.4、Redis 6.2、Spring Security 6 + JWT、flexmark（Markdown 渲染）、Thumbnailator（图片压缩）、Actuator
 - **前端**：Vue 3.5 / TypeScript 5.9 / Vite 7、Element Plus 2.13、Pinia、Vue Router、Quill + marked、DOMPurify、ECharts
 
 ## 🔧 配置说明
@@ -190,13 +189,16 @@ R_TOKEN_SECRET={your_secret_key}
 - **用户注册默认关闭**：真实开关是 `sys_config` 的 `sys.account.registerUser`，且只认字面 `"true"`（`"1"`/`"on"` 都算关闭）。请从「博客设置 → 功能设置 → 用户注册」切换，**不要手改 SQL**——`sys_config` 有 Redis 缓存，直接改库不生效
 - 防盗链（`referer_*`）与邮件通知（`email_notify_enabled`）默认取 .env/yml，**保存到后台设置后以数据库为准**
 - 图片压缩见 `application.yml` 的 `image.compress`（默认开启，阈值 2MB、最大 2560×1440、头像 200、缩略图 400）
-- **监控入口**（后台监控页里的 Prometheus / Grafana / Actuator 地址）默认按「站点访问地址」自动推导
-  （域名 + 9090 / 域名 + 3001，Actuator 走同源 `/manage/actuator`），也可在
-  后台 → 博客设置 → 站点信息 → **监控入口** 单独填写其它域名；换域名**无需重新构建前端**。
-  生产 compose 出于安全只把 Prometheus / Grafana 绑定在 `127.0.0.1`，如需外网访问请自行反代或使用隧道
+- **Actuator 监控入口**默认走同源 `/manage/actuator`（dev 由 Vite 代理、prod 由 Nginx 代理），也可在
+  后台 → 博客设置 → 站点信息 → **监控入口** 单独填写其它地址；换域名**无需重新构建前端**。
+  项目不再内置 Prometheus / Grafana，如需历史指标请接入外部监控服务
 - 上传端点：`/common/upload[/compressed|avatar|thumbnail|article-cover|mobile|watermark]`、`/common/uploads`、用户头像 `/system/user/profile/avatar`、图片处理 `/system/image/*`
 
 ## 📦 版本历史
+
+### v1.6.0 (2026-12-12)
+
+- 产品功能精简：移除文章收藏、文章/评论点赞、留言板、友链申请入口；移除通用岗位管理、通知公告（保留部门管理）；移除内置 Prometheus/Grafana，仅保留 Actuator。保留评论、通知、文章版本历史、备份恢复和友链展示/管理。数据库对应表暂时保留，重跑 `sql/00_init_database.sql` 自动清理旧菜单、授权和设置。同时升级 Spring Boot 3.5.16，新增 SQL 初始化/升级 CI 校验。详见 [发布说明](docs/releases/v1.6.0.md)
 
 ### v1.5.0 (2026-12-12)
 
@@ -265,7 +267,7 @@ R_TOKEN_SECRET={your_secret_key}
 5. **注册页提示「未开放注册」**：`sys.account.registerUser` 默认关闭，去「博客设置 → 功能设置 → 用户注册」打开（只认字面 `true`，且必须走后台，直接改库不会生效）
 6. **媒体删除后文件仍在 / 角色 2 看不到媒体管理**：前者是“尽力删除”（占用时仅删记录）；后者确认已重跑 00 并在角色管理中补勾权限
 7. **个人中心 404、登录后闪退、改了前端代码页面没变化**：确认后端已重启；前端清浏览器缓存，容器内 dev server 已启用轮询监听
-8. **监控页里的 Prometheus/Grafana 地址是 localhost 或打不开**：地址按「站点访问地址」推导，先确认后台该地址已填成真实域名；也可在「监控入口」里直接写完整地址。生产环境这两个服务默认只监听 `127.0.0.1`（安全考虑），外网访问需自行反代或走 SSH 隧道
+8. **Actuator 监控页打不开**：默认走同源 `/manage/actuator`，确认 Nginx 已反代 `/manage/`；也可在「博客设置 → 站点信息 → 监控入口」直接填写完整地址
 
 ## 📄 许可证
 
@@ -273,7 +275,7 @@ R_TOKEN_SECRET={your_secret_key}
 
 ## 📊 项目信息
 
-- **项目名称**：ZhiBlog - 知博　**当前版本**：v1.5.0　**Maven GroupId**：top.nevell
+- **项目名称**：ZhiBlog - 知博　**当前版本**：v1.6.0　**Maven GroupId**：top.nevell
 - **项目地址**：https://gitee.com/nevell/zhiblog
 - **维护者**：nevell
 - **最后更新**：2026-10-04

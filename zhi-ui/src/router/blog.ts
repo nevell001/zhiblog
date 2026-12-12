@@ -46,12 +46,6 @@ export const blogRoutes: RouteRecordRaw[] = [
     meta: { title: '作者文章' }
   },
   {
-    path: '/blog/friend-links/apply',
-    component: () => import('@/views/blog/friendLink/apply.vue'),
-    name: 'PublicBlogFriendLinkApply',
-    meta: { title: '友链申请' }
-  },
-  {
     path: '/blog/archive',
     component: () => import('@/views/blog/archive/index.vue'),
     name: 'PublicBlogArchive',
@@ -62,12 +56,6 @@ export const blogRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/blog/about.vue'),
     name: 'PublicAbout',
     meta: { title: '关于我们' }
-  },
-  {
-    path: '/blog/guestbook',
-    component: () => import('@/views/blog/guestbook/index.vue'),
-    name: 'PublicBlogGuestbook',
-    meta: { title: '留言板' }
   },
   {
     path: '/blog/page/:slug',
@@ -110,12 +98,6 @@ export const blogRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/blog/search/index.vue'),
     name: 'PublicBlogSearch',
     meta: { title: '搜索文章' }
-  },
-  {
-    path: '/blog/bookmarks',
-    component: () => import('@/views/blog/bookmark/index.vue'),
-    name: 'PublicBlogBookmarks',
-    meta: { title: '我的收藏' }
   },
   {
     path: '/index',

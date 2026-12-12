@@ -9,14 +9,14 @@
 
 | 附件 | 说明 |
 | --- | --- |
-| `zhi-admin.jar` | 后端可执行包（含 common/framework/system/quartz/generator 全部模块） |
+| `zhi-admin.jar` | 后端可执行包（含 common/framework/system 全部模块） |
 | `frontend-dist.zip` | 前端构建产物（解压后 `index.html` 在根目录） |
 | `deploy-assets.zip` | 部署配套：数据库脚本、nginx 配置、`.env` 示例、`Dockerfile-release`、compose 文件、本指南 |
 
 ## 2. 整理目录
 
 ```bash
-mkdir -p deploy/sql deploy/ssl uploadPath backup prometheus grafana
+mkdir -p deploy/sql deploy/ssl uploadPath backup
 mv zhi-admin.jar deploy/
 unzip frontend-dist.zip -d deploy/frontend-dist
 unzip deploy-assets.zip -d deploy/tmp
@@ -25,8 +25,6 @@ mv deploy/tmp/nginx.conf deploy/nginx.conf
 mv deploy/tmp/nginx-https.conf deploy/nginx-https.conf
 mv deploy/tmp/Dockerfile-release .
 mv deploy/tmp/docker-compose.release.yml .
-mv deploy/tmp/prometheus/* prometheus/
-mv deploy/tmp/grafana/* grafana/
 cp deploy/tmp/.env.example .env
 rm -rf deploy/tmp
 ```
@@ -42,10 +40,6 @@ deploy/
 ├── ssl/                    # HTTPS 证书目录（fullchain.pem / privkey.pem）
 └── sql/
     └── 00_init_database.sql
-prometheus/
-└── prometheus.yml
-grafana/
-└── provisioning/           # 已自动配置 Prometheus 数据源
 uploadPath/                 # 图片上传目录（可预先创建，须可写）
 backup/                     # 全站备份目录（可预先创建，须可写）
 Dockerfile-release          # Release 运行镜像（含 mysql-client）
@@ -87,10 +81,11 @@ docker compose -f docker-compose.release.yml up -d --build
 
 启用后 80 端口会自动 301 跳转到 HTTPS。**未放置证书时不要切换 HTTPS 配置**（nginx 会启动失败），保持 `nginx.conf` 即可。
 
-## 监控（release 编排已包含）
+## 监控（Actuator）
 
-- Prometheus：`http://127.0.0.1:9090`（抓取 `zhi-admin:8080/manage/actuator/prometheus`）
-- Grafana：`http://127.0.0.1:3001`，账号密码来自 `.env` 的 `GF_SECURITY_ADMIN_USER` / `GF_SECURITY_ADMIN_PASSWORD`；已通过 provisioning 自动配置 Prometheus 数据源
+- 健康检查：`http://127.0.0.1:8080/manage/actuator/health`
+- 指标：`http://127.0.0.1:8080/manage/actuator/metrics`
+- 后台「系统监控 → Actuator」页面可查看；不再内置 Prometheus/Grafana，如需历史指标和告警请接入外部监控服务
 
 ## 6. 更新版本
 

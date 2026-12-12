@@ -2,44 +2,39 @@
   <BlogLayout>
     <BlogPageShell class="about-page mo-about-page" width="standard">
       <div class="about-shell">
-        <header class="about-panel about-hero">
-          <div class="about-avatar-wrap">
-            <img
-              :src="blogAvatarUrl"
-              :alt="blogSettings.blog_author || '博客作者'"
-              loading="lazy"
-              @error="handleAvatarError"
-            />
-          </div>
+        <BlogPageHeader
+          variant="panel"
+          :title="blogSettings.blog_author || 'Nevell'"
+          :description="blogSettings.author_title || '全栈开发工程师'"
+        >
+          <template #icon>
+            <div class="about-avatar-wrap">
+              <img
+                :src="blogAvatarUrl"
+                :alt="blogSettings.blog_author || '博客作者'"
+                loading="lazy"
+                @error="handleAvatarError"
+              />
+            </div>
+          </template>
+          <p class="about-desc">
+            {{ blogSettings.blog_desc || '热爱技术，热爱生活，专注于Web开发和用户体验设计。' }}
+          </p>
+        </BlogPageHeader>
 
-          <div class="about-hero-copy">
-            <span class="section-label">About</span>
-            <h1 class="about-name">
-              {{ blogSettings.blog_author || 'Nevell' }}
-            </h1>
-            <p class="about-role">
-              {{ blogSettings.author_title || '全栈开发工程师' }}
-            </p>
-            <p class="about-desc">
-              {{ blogSettings.blog_desc || '热爱技术，热爱生活，专注于Web开发和用户体验设计。' }}
-            </p>
-          </div>
-
-          <div class="about-stat-strip" aria-label="博客统计">
-            <div v-for="item in statItems" :key="item.label" class="stat-item">
-              <div class="stat-num">
-                {{ item.value }}
-              </div>
-              <div class="stat-label">
-                {{ item.label }}
-              </div>
+        <div class="about-stat-strip" aria-label="博客统计">
+          <div v-for="item in statItems" :key="item.label" class="stat-item">
+            <div class="stat-num">
+              {{ item.value }}
+            </div>
+            <div class="stat-label">
+              {{ item.label }}
             </div>
           </div>
-        </header>
+        </div>
 
         <section class="about-panel about-content-panel">
           <div class="section-head">
-            <span class="section-label">Profile</span>
             <h2>关于我</h2>
           </div>
           <div class="about-content" v-html="aboutContentHtml"></div>
@@ -47,7 +42,6 @@
 
         <section class="about-panel contact-section">
           <div class="section-head">
-            <span class="section-label">Contact</span>
             <h2>联系我</h2>
           </div>
 
@@ -84,6 +78,7 @@
 import { ref, computed, onMounted, type Component } from 'vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { getPublishedPageBySlug } from '@/api/blog/page'
 import { getPublicStatisticsOverview } from '@/api/statistics'
@@ -266,16 +261,8 @@ onMounted(() => {
 .about-panel {
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-lg);
-  background: #fff;
+  background: var(--mo-n0);
   box-shadow: var(--mo-shadow-sm);
-}
-
-.about-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--mo-sp-7);
-  padding: var(--mo-sp-7);
 }
 
 .about-avatar-wrap {
@@ -292,38 +279,6 @@ onMounted(() => {
   object-fit: cover;
 }
 
-.about-hero-copy {
-  min-width: 0;
-}
-
-.section-label {
-  display: inline-flex;
-  margin-bottom: var(--mo-sp-2);
-  padding: var(--mo-sp-1) var(--mo-sp-2);
-  border-radius: var(--mo-r-full);
-  background: var(--mo-p50);
-  color: var(--mo-p700);
-  font-size: var(--mo-fs-xs);
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.about-name {
-  margin: 0 0 var(--mo-sp-2);
-  color: var(--mo-n900);
-  font-family: var(--mo-font-serif);
-  font-size: var(--mo-fs-4xl);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.about-role {
-  margin: 0 0 var(--mo-sp-3);
-  color: var(--mo-p700);
-  font-size: var(--mo-fs-md);
-  font-weight: 600;
-}
-
 .about-desc {
   max-width: 560px;
   margin: 0;
@@ -333,7 +288,6 @@ onMounted(() => {
 }
 
 .about-stat-strip {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
@@ -510,14 +464,8 @@ html.dark .about-avatar-wrap img {
   background: var(--mo-n700);
 }
 
-html.dark .section-label {
-  background: var(--mo-p50);
-  color: var(--mo-p300);
-}
-
 /* 深色下 --mo-* 色阶被重映射：n50/n0/n800/n900 是背景色，
    文字必须用 n100~n200（主文字）或 n300~n500（次要文字） */
-html.dark .about-name,
 html.dark .section-head h2,
 html.dark .about-content :deep(h1),
 html.dark .about-content :deep(h2),
@@ -525,7 +473,6 @@ html.dark .about-content :deep(h3) {
   color: var(--mo-n200);
 }
 
-html.dark .about-role,
 html.dark .stat-num,
 html.dark a.contact-value {
   color: var(--mo-p300);
@@ -580,13 +527,6 @@ html.dark .contact-value {
 }
 
 @media (max-width: 768px) {
-  .about-hero {
-    grid-template-columns: 1fr;
-    gap: var(--mo-sp-5);
-    padding: var(--mo-sp-6);
-    text-align: center;
-  }
-
   .about-avatar-wrap {
     margin: 0 auto;
     width: 104px;
@@ -608,10 +548,6 @@ html.dark .contact-value {
   .about-content-panel,
   .contact-section {
     padding: var(--mo-sp-6) var(--mo-sp-5) var(--mo-sp-6);
-  }
-
-  .about-name {
-    font-size: var(--mo-fs-2xl);
   }
 
   .contact-grid {

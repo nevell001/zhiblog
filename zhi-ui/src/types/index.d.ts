@@ -188,7 +188,6 @@ export interface UserInfo {
   deptId?: number
   roles?: Role[]
   roleIds?: number[]
-  postIds?: number[]
 }
 
 /**
@@ -236,18 +235,6 @@ export interface Menu {
   status?: string
   icon?: string
   children?: Menu[]
-}
-
-/**
- * 岗位信息
- */
-export interface Post {
-  postId?: number
-  postCode?: string
-  postName?: string
-  postSort?: number
-  status?: string
-  remark?: string
 }
 
 /**

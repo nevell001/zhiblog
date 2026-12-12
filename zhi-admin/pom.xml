@@ -5,7 +5,7 @@
     <parent>
         <artifactId>zhiblog</artifactId>
         <groupId>top.nevell</groupId>
-        <version>1.5.0</version>
+        <version>1.6.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
@@ -58,12 +58,6 @@
             <version>3.3.0</version>
         </dependency>
 
-        <!-- Prometheus 监控-->
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-prometheus</artifactId>
-        </dependency>
-
         <!-- Spring Dotenv - 自动加载 .env 文件 -->
         <dependency>
             <groupId>me.paulschwarz</groupId>
@@ -101,7 +95,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>3.3.0</version>
+                <version>${spring-boot.version}</version>
                 <configuration>
                     <!-- 启用分层 JAR 构建，提高启动速度和构建效率 -->
                     <layers>

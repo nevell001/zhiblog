@@ -744,6 +744,11 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     }
 
     @Override
+    public List<Map<String, Object>> getArticleCalendar(Integer year) {
+        return blogArticleMapper.getArticleCalendar(year);
+    }
+
+    @Override
     public List<BlogArticle> selectArticlesByTagId(Long tagId) {
         List<BlogArticle> articleList = blogArticleMapper.selectArticlesByTagId(tagId);
         loadTagsForArticles(articleList);
@@ -1015,23 +1020,6 @@ public class BlogArticleServiceImpl implements IBlogArticleService
             return 0;
         }
         return blogArticleMapper.updateArticleRecommendStatus(ids, isRecommend);
-    }
-
-    /**
-     * 点赞文章
-     *
-     * @param id 文章ID
-     * @return 结果
-     */
-    @Override
-    @BlogCacheEvict(keyPattern = "blog:*")
-    public int likeArticle(Long id)
-    {
-        if (id == null)
-        {
-            return 0;
-        }
-        return blogArticleMapper.likeArticle(id);
     }
 
     /**

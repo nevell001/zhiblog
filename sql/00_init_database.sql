@@ -904,9 +904,7 @@ INSERT IGNORE INTO `blog_setting` (`config_key`, `config_value`, `description`, 
 -- 联系方式设置
 ('blog_email', 'admin@example.com', '博客联系邮箱', NOW(), NOW()),
 ('blog_url', 'http://localhost:3000', '博客访问地址', NOW(), NOW()),
--- 监控入口（留空表示按站点访问地址自动推导：Prometheus +:9090 / Grafana +:3001 / Actuator 同源）
-('prometheus_url', '', 'Prometheus 监控地址', NOW(), NOW()),
-('grafana_url', '', 'Grafana 监控地址', NOW(), NOW()),
+-- Actuator 监控入口（留空表示同源 /manage/actuator）
 ('actuator_url', '', 'Actuator 监控地址', NOW(), NOW()),
 ('blog_avatar', '', '博主头像', NOW(), NOW()),
 ('blog_signature', 'Stay hungry, Stay foolish', '博主签名', NOW(), NOW()),
@@ -932,9 +930,6 @@ INSERT IGNORE INTO `blog_setting` (`config_key`, `config_value`, `description`, 
 ('comment_enabled', 'true', '是否开启评论功能', NOW(), NOW()),
 ('comment_review', 'true', '评论是否需要审核', NOW(), NOW()),
 ('friend_link_enabled', 'true', '前台是否展示友情链接', NOW(), NOW()),
-('friend_link_apply_enabled', 'false', '前台是否展示友链申请入口（关闭后申请页提示关闭且接口拒绝提交）', NOW(), NOW()),
-('like_enabled', 'true', '是否开启点赞功能', NOW(), NOW()),
-('guestbook_enabled', 'false', '前台是否展示留言板（关闭后导航隐藏入口、页面提示关闭、留言接口拒绝提交）', NOW(), NOW()),
 ('view_count_enabled', 'true', '是否开启浏览统计', NOW(), NOW()),
 ('share_enabled', 'true', '是否开启分享功能', NOW(), NOW()),
 ('search_enabled', 'true', '是否开启搜索功能', NOW(), NOW()),
@@ -1473,18 +1468,6 @@ INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 VALUES (2007, '媒体管理', 2000, 6, 'media', 'blog/media/index', '', '', 1, 0, 'C', '0', '0', 'blog:media:list', 'component', 'admin', NOW(), '', NULL, '媒体管理菜单');
 INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
 (20080, '媒体删除', 2007, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:media:remove', '#', 'admin', NOW(), '', NULL, '');
--- 留言管理
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
-(2008, '留言管理', 2000, 7, 'message', 'blog/message/index', '', '', 1, 0, 'C', '0', '0', 'blog:message:list', 'message', 'admin', NOW(), '', NULL, '留言管理菜单');
-
--- 留言管理按钮权限
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
-(20090, '留言查询', 2008, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:message:query', '#', 'admin', NOW(), '', NULL, ''),
-(20091, '留言审核', 2008, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:message:edit', '#', 'admin', NOW(), '', NULL, ''),
-(20092, '留言回复', 2008, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:message:reply', '#', 'admin', NOW(), '', NULL, ''),
-(20093, '留言删除', 2008, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:message:remove', '#', 'admin', NOW(), '', NULL, ''),
-(20094, '留言导出', 2008, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:message:export', '#', 'admin', NOW(), '', NULL, '');
-
 -- 自定义页面管理
 INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
 (2009, '页面管理', 2000, 8, 'page', 'blog/page/index', '', '', 1, 0, 'C', '0', '0', 'blog:page:list', 'documentation', 'admin', NOW(), '', NULL, '自定义页面管理菜单');
@@ -1573,7 +1556,6 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
 (1, 20060), (1, 20061), (1, 20062), (1, 20063), (1, 20064),
 (1, 20050), (1, 20051), (1, 20052), (1, 20053),
 (1, 20054), (1, 20055), (1, 20056), (1, 20057),
-(1, 2008), (1, 20090), (1, 20091), (1, 20092), (1, 20093), (1, 20094),
 (1, 2009), (1, 20100), (1, 20101), (1, 20102), (1, 20103), (1, 20104);
 
 -- 为普通角色(role_id=2)分配博客管理菜单及按钮权限（内容管理员）
@@ -1606,8 +1588,6 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
  (2, 2007),
 -- 媒体管理按钮权限（删除）
  (2, 20080),
--- 留言管理（审核/回复/删除）
- (2, 2008), (2, 20090), (2, 20091), (2, 20092), (2, 20093),
 -- 自定义页面（查询/新增/修改/删除）
  (2, 2009), (2, 20100), (2, 20101), (2, 20102), (2, 20103);
 
@@ -1671,18 +1651,6 @@ INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (1033, '部门修改', 103, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dept:edit', '#', 'admin', NOW(), '', NULL, ''),
 (1034, '部门删除', 103, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dept:remove', '#', 'admin', NOW(), '', NULL, '');
 
--- 5、岗位管理菜单
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-VALUES (104, '岗位管理', 1, 5, 'post', 'system/post/post/index', '', '', 1, 0, 'C', '0', '0', 'system:post:list', 'post', 'admin', NOW(), '', NULL, '岗位管理菜单');
-
--- 岗位管理按钮权限
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
-(1041, '岗位查询', 104, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:query', '#', 'admin', NOW(), '', NULL, ''),
-(1042, '岗位新增', 104, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:add', '#', 'admin', NOW(), '', NULL, ''),
-(1043, '岗位修改', 104, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:edit', '#', 'admin', NOW(), '', NULL, ''),
-(1044, '岗位删除', 104, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:remove', '#', 'admin', NOW(), '', NULL, ''),
-(1045, '岗位导出', 104, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:export', '#', 'admin', NOW(), '', NULL, '');
-
 -- 6、字典管理菜单
 INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 VALUES (105, '字典管理', 1, 6, 'dict', 'system/dict/dict/index', '', '', 1, 0, 'C', '0', '0', 'system:dict:list', 'dict', 'admin', NOW(), '', NULL, '字典管理菜单');
@@ -1706,17 +1674,6 @@ INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (1063, '参数修改', 106, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', NOW(), '', NULL, ''),
 (1064, '参数删除', 106, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:remove', '#', 'admin', NOW(), '', NULL, ''),
 (1065, '参数导出', 106, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:export', '#', 'admin', NOW(), '', NULL, '');
-
--- 8、通知公告菜单
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-VALUES (107, '通知公告', 1, 8, 'notice', 'system/notice/notice/index', '', '', 1, 0, 'C', '0', '0', 'system:notice:list', 'message', 'admin', NOW(), '', NULL, '通知公告菜单');
-
--- 通知公告按钮权限
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
-(1071, '公告查询', 107, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:query', '#', 'admin', NOW(), '', NULL, ''),
-(1072, '公告新增', 107, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:add', '#', 'admin', NOW(), '', NULL, ''),
-(1073, '公告修改', 107, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:edit', '#', 'admin', NOW(), '', NULL, ''),
-(1074, '公告删除', 107, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:remove', '#', 'admin', NOW(), '', NULL, '');
 
 -- ========== 配置系统监控菜单 ==========
 
@@ -1764,22 +1721,6 @@ VALUES (5000, 'Actuator监控', 2, 10, 'actuator', 'monitor/actuator/index', '',
 -- Actuator监控按钮权限
 INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
 (5001, 'Actuator查询', 5000, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:actuator:query', '#', 'admin', NOW(), '', NULL, '');
-
--- 2、Prometheus监控菜单
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-VALUES (5002, 'Prometheus监控', 2, 11, 'prometheus', 'monitor/prometheus/index', '', '', 1, 0, 'C', '0', '0', 'monitor:prometheus:list', 'chart', 'admin', NOW(), '', NULL, 'Prometheus监控菜单');
-
--- Prometheus监控按钮权限
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
-(5003, 'Prometheus查询', 5002, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:prometheus:query', '#', 'admin', NOW(), '', NULL, '');
-
--- 3、Grafana监控菜单
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-VALUES (5004, 'Grafana监控', 2, 12, 'grafana', 'monitor/grafana/index', '', '', 1, 0, 'C', '0', '0', 'monitor:grafana:list', 'dashboard', 'admin', NOW(), '', NULL, 'Grafana监控菜单');
-
--- Grafana监控按钮权限
-INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES
-(5005, 'Grafana查询', 5004, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:grafana:query', '#', 'admin', NOW(), '', NULL, '');
 
 -- 4、登录日志菜单
 INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, `query`, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
@@ -1860,14 +1801,10 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
 (1, 102), (1, 1021), (1, 1022), (1, 1023), (1, 1024),
 -- 部门管理
 (1, 103), (1, 1031), (1, 1032), (1, 1033), (1, 1034),
--- 岗位管理
-(1, 104), (1, 1041), (1, 1042), (1, 1043), (1, 1044), (1, 1045),
 -- 字典管理
 (1, 105), (1, 1051), (1, 1052), (1, 1053), (1, 1054), (1, 1055),
 -- 参数设置
-(1, 106), (1, 1061), (1, 1062), (1, 1063), (1, 1064), (1, 1065),
--- 通知公告
-(1, 107), (1, 1071), (1, 1072), (1, 1073), (1, 1074);
+(1, 106), (1, 1061), (1, 1062), (1, 1063), (1, 1064), (1, 1065);
 
 -- 系统监控菜单权限
 INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
@@ -1875,8 +1812,6 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
 (1, 112), (1, 113),
 (1, 114), (1, 1141), (1, 1142), (1, 1143), (1, 1144), (1, 1145),
 (1, 5000), (1, 5001),
-(1, 5002), (1, 5003),
-(1, 5004), (1, 5005),
 (1, 5006), (1, 5007), (1, 5008), (1, 5009), (1, 5014),
 (1, 5010), (1, 5011), (1, 5012), (1, 5013);
 
@@ -1898,6 +1833,36 @@ DELETE rm FROM sys_role_menu rm
 DELETE FROM sys_menu
  WHERE menu_id IN (3, 110, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108,
                    115, 116, 1161, 1162, 1163, 1164, 1165, 1166, 1167, 117);
+
+-- ========== 清理已下线的收藏 / 点赞 / 留言板 / 友链申请配置 ==========
+DELETE rm FROM sys_role_menu rm
+ WHERE rm.menu_id IN (2008, 20090, 20091, 20092, 20093, 20094);
+
+DELETE FROM sys_menu
+ WHERE menu_id IN (2008, 20090, 20091, 20092, 20093, 20094);
+
+DELETE FROM blog_setting
+ WHERE config_key IN ('like_enabled', 'guestbook_enabled',
+                      'friend_link_apply_enabled', 'friend_link_apply_notice');
+
+-- ========== 清理通用岗位 / 通知公告菜单（保留 sys_post / sys_notice 表） ==========
+DELETE rm FROM sys_role_menu rm
+ WHERE rm.menu_id IN (104, 1041, 1042, 1043, 1044, 1045,
+                      107, 1071, 1072, 1073, 1074);
+
+DELETE FROM sys_menu
+ WHERE menu_id IN (104, 1041, 1042, 1043, 1044, 1045,
+                   107, 1071, 1072, 1073, 1074);
+
+-- ========== 清理已下线的 Prometheus / Grafana 监控菜单与设置 ==========
+DELETE rm FROM sys_role_menu rm
+ WHERE rm.menu_id IN (5002, 5003, 5004, 5005);
+
+DELETE FROM sys_menu
+ WHERE menu_id IN (5002, 5003, 5004, 5005);
+
+DELETE FROM blog_setting
+ WHERE config_key IN ('prometheus_url', 'grafana_url');
 
 -- ========== 创建性能优化索引（幂等，调用前面的存储过程） ==========
 

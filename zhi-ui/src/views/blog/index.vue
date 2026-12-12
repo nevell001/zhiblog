@@ -2,40 +2,79 @@
   <BlogLayout>
     <div class="blog-home-v2 mo-home-page">
       <header class="home-hero">
-        <h1>记录与分享</h1>
-        <p>
-          {{
-            blogSettings.blog_desc ||
-            '在这里，每一篇文章都是一次思考的沉淀。无论技术随笔、生活感悟还是行业观察，都值得被认真对待。'
-          }}
-        </p>
-        <div v-if="isSearchEnabled" class="search-box">
-          <input
-            v-model="searchKeyword"
-            type="text"
-            placeholder="搜索文章、作者、标签..."
-            @keyup.enter="handleSearch"
-          />
-          <button type="button" @click="handleSearch">搜索</button>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">{{ blogSettings.blog_name || '我的博客' }}</p>
+            <h1>记录与分享</h1>
+            <p class="hero-intro">
+              {{
+                blogSettings.blog_desc ||
+                '在这里，每一篇文章都是一次思考的沉淀。无论技术随笔、生活感悟还是行业观察，都值得被认真对待。'
+              }}
+            </p>
+            <div v-if="isSearchEnabled" class="search-box">
+              <input
+                v-model="searchKeyword"
+                type="text"
+                placeholder="搜索文章、作者、标签..."
+                @keyup.enter="handleSearch"
+              />
+              <button type="button" @click="handleSearch">搜索</button>
+            </div>
+          </div>
         </div>
       </header>
 
       <main class="home-layout">
-        <section>
-          <article
-            v-for="article in articles"
+        <section class="home-feed">
+          <article v-if="featuredArticle" class="hero-feature">
+            <router-link
+              v-if="featuredArticle.coverUrl"
+              :to="`/blog/article/${featuredArticle.id}`"
+              class="feature-cover"
+            >
+              <img :src="featuredArticle.coverUrl" :alt="featuredArticle.title" loading="lazy" />
+            </router-link>
+            <div class="feature-copy">
+              <p class="feature-label">最新文章</p>
+              <h2 class="feature-title">
+                <router-link :to="`/blog/article/${featuredArticle.id}`">
+                  {{ featuredArticle.title }}
+                </router-link>
+              </h2>
+              <p v-if="featuredArticle.summary" class="feature-summary">
+                {{ featuredArticle.summary }}
+              </p>
+              <div class="feature-meta">
+                <span>{{ formatDate(featuredArticle.createTime) }}</span>
+                <span class="dot-sep">·</span>
+                <span>{{ featuredArticle.viewCount || 0 }} 阅读</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="feed-head">
+            <h2 class="feed-title">最新文章</h2>
+            <span class="feed-count">共 {{ total }} 篇</span>
+          </div>
+
+          <p v-if="!loading && articles.length === 0" class="feed-empty">
+            还没有发布文章，先去后台写一篇吧。
+          </p>
+
+          <BlogContentCard
+            v-for="article in feedArticles"
             :key="article.id"
-            class="article-card"
+            tag="article"
+            class="feed-item"
+            clickable
             @click="goToArticle(article.id)"
           >
-            <div
-              class="thumb"
-              :style="{
-                background: article.coverUrl
-                  ? `url(${article.coverUrl}) center/cover`
-                  : fallbackGradient(article.id)
-              }"
-            ></div>
+            <div class="row-date" aria-hidden="true">
+              <span class="row-year">{{ formatYear(article.createTime) }}</span>
+              <span class="row-day">{{ formatMonthDay(article.createTime) }}</span>
+            </div>
+
             <div class="body">
               <div
                 v-if="Number(article.isTop) === 1 || Number(article.isRecommend) === 1"
@@ -56,7 +95,7 @@
                   {{ tag.name }}
                 </router-link>
               </div>
-              <h2 class="title">{{ article.title }}</h2>
+              <h3 class="title">{{ article.title }}</h3>
               <p class="excerpt">
                 {{ article.summary || '这篇文章暂时没有摘要，点击进入阅读全文。' }}
               </p>
@@ -70,8 +109,6 @@
                   {{ article.authorName || '作者' }}
                 </span>
                 <span class="dot-sep">·</span>
-                <span>{{ formatDate(article.createTime) }}</span>
-                <span class="dot-sep">·</span>
                 <span>
                   <el-icon><View /></el-icon>
                   {{ article.viewCount || 0 }}
@@ -83,7 +120,7 @@
                 </span>
               </div>
             </div>
-          </article>
+          </BlogContentCard>
 
           <div v-if="total > 0" class="pagination">
             <button
@@ -197,6 +234,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
+import BlogContentCard from '@/components/BlogContentCard.vue'
 import { getArticleList, getBlogSettings, getHotArticles } from '@/api/blog'
 import { getCategoryList } from '@/api/blog/category'
 import { getTagCloud } from '@/api/blog/tag'
@@ -225,6 +263,12 @@ const pageItems = computed<(number | '…')[]>(() =>
   buildPageItems(totalPages.value, currentPage.value)
 )
 
+// 首页第一页把最新一篇作为头条，其余文章进入“最新文章”列表；第二页起不再重复头条。
+const featuredArticle = computed(() => (currentPage.value === 1 ? articles.value[0] : null))
+const feedArticles = computed(() =>
+  featuredArticle.value ? articles.value.slice(1) : articles.value
+)
+
 // 前台功能开关统一走 store 判定（search_enabled / sidebar_enabled 默认开启）
 const isSearchEnabled = computed(() => blogSettingsStore.isFeatureEnabled('search_enabled'))
 const isSidebarEnabled = computed(() => blogSettingsStore.isFeatureEnabled('sidebar_enabled'))
@@ -233,14 +277,11 @@ const formatDate = (date: string) => {
   return parseTime(date, '{y}-{m}-{d}')
 }
 
+const formatYear = (date: string) => parseTime(date, '{y}')
+const formatMonthDay = (date: string) => parseTime(date, '{m}-{d}')
+
 const tagClass = (index: number) => {
   return index === 0 ? 'tag-blue' : 'tag-gray'
-}
-
-const fallbackGradient = (id: number) => {
-  return Math.abs(Number(id) || 0) % 2 === 0
-    ? 'linear-gradient(135deg,var(--mo-p50),var(--mo-n50))'
-    : 'linear-gradient(135deg,var(--mo-n100),var(--mo-p100))'
 }
 
 const goToArticle = (id: number) => {
@@ -250,10 +291,6 @@ const goToArticle = (id: number) => {
 // 跳转到作者主页
 const goAuthor = (authorId?: number) => {
   if (authorId) router.push(`/blog/author/${authorId}`)
-}
-
-const scrollToAllArticles = () => {
-  document.getElementById('all-articles')?.scrollIntoView({ behavior: 'smooth' })
 }
 
 const handleCurrentChange = (page: number) => {
@@ -331,117 +368,264 @@ onMounted(async () => {
   padding-top: var(--mo-sp-10);
   background: var(--mo-n50);
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 .mo-home-page .home-hero {
-  padding: var(--mo-sp-10) var(--mo-sp-7);
-  background: linear-gradient(135deg, var(--mo-p600), var(--mo-p800));
-  color: #fff;
+  padding: var(--mo-sp-11) var(--mo-sp-7) var(--mo-sp-9);
+  background: var(--mo-n0);
+  border-bottom: 1px solid var(--mo-n200);
+  color: var(--mo-n900);
   text-align: center;
 }
 
-.mo-home-page .home-hero h1 {
-  margin: 0 0 var(--mo-sp-2);
-  color: #fff;
-  font-size: var(--mo-fs-4xl);
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.mo-home-page .home-hero p {
-  max-width: 520px;
+.mo-home-page .hero-inner {
+  width: min(var(--mo-page-width-narrow), 100%);
   margin: 0 auto;
-  opacity: 0.85;
-  font-size: var(--mo-fs-md);
-  line-height: 1.7;
 }
 
+.mo-home-page .hero-copy {
+  min-width: 0;
+}
+
+.mo-home-page .hero-eyebrow {
+  margin: 0 0 var(--mo-sp-3);
+  color: var(--mo-n500);
+  font-family: var(--mo-font-ui);
+  font-size: var(--mo-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.mo-home-page .home-hero h1 {
+  max-width: 820px;
+  margin: 0 auto var(--mo-sp-4);
+  color: var(--mo-n900);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-home-title-size);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.mo-home-page .home-hero h1::after {
+  content: '';
+  display: block;
+  width: var(--mo-sp-9);
+  height: 3px;
+  margin: var(--mo-sp-5) auto 0;
+  background: var(--mo-p600);
+}
+
+.mo-home-page .hero-intro {
+  max-width: 640px;
+  margin: 0 auto var(--mo-sp-6);
+  color: var(--mo-n600);
+  font-size: var(--mo-fs-lg);
+  line-height: 1.8;
+}
+
+.mo-home-page .hero-feature {
+  margin-bottom: var(--mo-sp-7);
+  padding-bottom: var(--mo-sp-7);
+  border-bottom: 1px solid var(--mo-n200);
+}
+
+.mo-home-page .feature-cover {
+  display: block;
+  margin-bottom: var(--mo-sp-5);
+  overflow: hidden;
+  border: 1px solid var(--mo-n200);
+  border-radius: var(--mo-r-md);
+  aspect-ratio: 3 / 1;
+}
+
+.mo-home-page .feature-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mo-home-page .feature-copy {
+  max-width: 760px;
+}
+
+.mo-home-page .feature-label {
+  margin: 0 0 var(--mo-sp-3);
+  color: var(--mo-p700);
+  font-family: var(--mo-font-ui);
+  font-size: var(--mo-fs-xs);
+  font-weight: 700;
+}
+
+.mo-home-page .feature-title {
+  margin: 0 0 var(--mo-sp-3);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-3xl);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.mo-home-page .feature-title a {
+  color: var(--mo-n900);
+  text-decoration: none;
+}
+
+.mo-home-page .feature-title a:hover {
+  color: var(--mo-p700);
+}
+
+.mo-home-page .feature-summary {
+  display: -webkit-box;
+  margin: 0 0 var(--mo-sp-4);
+  overflow: hidden;
+  color: var(--mo-n600);
+  font-size: var(--mo-fs-md);
+  line-height: 1.8;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.mo-home-page .feature-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mo-sp-2);
+  color: var(--mo-n500);
+  font-size: var(--mo-fs-sm);
+}
+
+/* 搜索与标题共用左对齐基线：编辑式布局刻意不居中，避免和右侧头条形成两个视觉中心。 */
 .mo-home-page .home-hero .search-box {
   display: flex;
   align-items: center;
-  max-width: 440px;
+  max-width: var(--mo-page-width-narrow);
   width: 100%;
-  margin: var(--mo-sp-6) auto 0;
-  padding: var(--mo-sp-1);
-  border: none;
-  border-radius: var(--mo-r-full);
-  background: #fff;
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid var(--mo-n200);
+  border-radius: var(--mo-r-md);
+  background: var(--mo-n0);
 }
 
 .mo-home-page .home-hero .search-box input {
   flex: 1;
   min-width: 0;
-  padding: var(--mo-sp-2) var(--mo-sp-5);
+  padding: var(--mo-sp-3) var(--mo-sp-4);
   border: none;
   outline: none;
   background: transparent;
   color: var(--mo-n800);
-  font-size: var(--mo-fs-sm);
+  font-size: var(--mo-fs-md);
 }
 
 .mo-home-page .home-hero .search-box button {
-  padding: var(--mo-sp-2) var(--mo-sp-6);
+  padding: var(--mo-sp-3) var(--mo-sp-5);
   border: none;
-  border-radius: var(--mo-r-full);
-  background: var(--el-color-primary, #409eff);
-  /* 与主色配对的前景色（默认主题亮主色 → 深墨；Mo-Blog 靛蓝 → 白） */
-  color: var(--mo-on-primary, #fff);
-  font-size: var(--mo-fs-sm);
+  border-radius: 0 var(--mo-r-sm) var(--mo-r-sm) 0;
+  background: var(--mo-p600);
+  color: var(--mo-on-primary);
+  font-size: var(--mo-fs-md);
   font-weight: 500;
+  cursor: pointer;
 }
 
 .mo-home-page .home-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: var(--mo-sp-7);
-  max-width: 1200px;
+  max-width: var(--mo-page-width-wide);
   margin: 0 auto;
   padding: var(--mo-sp-7);
 }
 
-.mo-home-page .article-card {
-  margin-bottom: var(--mo-sp-5);
-  overflow: hidden;
-  border: 1px solid var(--mo-n200);
-  border-radius: var(--mo-r-lg);
-  background: #fff;
-  cursor: pointer;
-  transition: all 0.2s;
+.mo-home-page .home-feed {
+  min-width: 0;
 }
 
-.mo-home-page .article-card:hover {
-  border-color: var(--mo-p300);
-  box-shadow: var(--mo-shadow-md);
-  transform: translateY(-1px);
+.mo-home-page .feed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mo-sp-4);
+  margin-bottom: var(--mo-sp-4);
+  padding-bottom: var(--mo-sp-3);
+  border-bottom: 1px solid var(--mo-n200);
 }
 
-.mo-home-page .article-card .thumb {
-  /* 与封面上传裁剪比例（3:1）一致：裁什么显示什么，避免 center/cover 二次裁掉选区 */
-  aspect-ratio: 3 / 1;
-  background-position: center;
-  background-size: cover;
+.mo-home-page .feed-title {
+  margin: 0;
+  color: var(--mo-n900);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-2xl);
+  font-weight: 700;
 }
 
-.mo-home-page .article-card .body {
-  padding: var(--mo-sp-6);
+.mo-home-page .feed-count {
+  color: var(--mo-n500);
+  font-size: var(--mo-fs-sm);
 }
 
-.mo-home-page .article-card .tags {
+.mo-home-page .feed-empty {
+  margin: 0;
+  padding: var(--mo-sp-8) var(--mo-sp-5);
+  border: 1px dashed var(--mo-n200);
+  border-radius: var(--mo-r-md);
+  color: var(--mo-n500);
+  font-size: var(--mo-fs-sm);
+  text-align: center;
+}
+
+.mo-home-page .feed-item {
+  display: grid;
+  grid-template-columns: var(--mo-sp-10) minmax(0, 1fr);
+  gap: var(--mo-sp-5);
+  margin-bottom: var(--mo-sp-3);
+  padding: var(--mo-sp-5);
+}
+
+.mo-home-page .row-date {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-sp-1);
+  padding-top: var(--mo-sp-1);
+  border-right: 1px solid var(--mo-n200);
+  color: var(--mo-n500);
+}
+
+.mo-home-page .row-year {
+  font-size: var(--mo-fs-xs);
+  letter-spacing: 0.08em;
+}
+
+.mo-home-page .row-day {
+  color: var(--mo-n700);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.mo-home-page .feed-item .body {
+  min-width: 0;
+}
+
+.mo-home-page .feed-item .tags {
   display: flex;
   gap: var(--mo-sp-2);
   margin-bottom: var(--mo-sp-2);
 }
 
-.mo-home-page .article-card .title {
+.mo-home-page .feed-item .title {
   margin: 0 0 var(--mo-sp-2);
   color: var(--mo-n900);
-  font-size: var(--mo-fs-lg);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-xl);
   font-weight: 600;
   line-height: 1.4;
 }
 
-.mo-home-page .article-card .excerpt {
+.mo-home-page .feed-item .excerpt {
   display: -webkit-box;
   margin: 0 0 var(--mo-sp-3);
   overflow: hidden;
@@ -452,7 +636,7 @@ onMounted(async () => {
   -webkit-line-clamp: 2;
 }
 
-.mo-home-page .article-card .meta {
+.mo-home-page .feed-item .meta {
   display: flex;
   align-items: center;
   gap: var(--mo-sp-3);
@@ -460,17 +644,17 @@ onMounted(async () => {
   font-size: var(--mo-fs-xs);
 }
 
-.mo-home-page .article-card .meta .author {
+.mo-home-page .feed-item .meta .author {
   display: flex;
   align-items: center;
   gap: var(--mo-sp-2);
   color: var(--mo-n600);
   font-weight: 500;
 }
-.mo-home-page .article-card .meta .author.clickable {
+.mo-home-page .feed-item .meta .author.clickable {
   cursor: pointer;
 }
-.mo-home-page .article-card .meta .author.clickable:hover {
+.mo-home-page .feed-item .meta .author.clickable:hover {
   color: var(--mo-p600);
 }
 
@@ -496,7 +680,7 @@ onMounted(async () => {
   padding: var(--mo-sp-5);
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-lg);
-  background: #fff;
+  background: var(--mo-n0);
 }
 
 .mo-home-page .widget-title {
@@ -619,7 +803,7 @@ onMounted(async () => {
   padding: var(--mo-sp-2) var(--mo-sp-3);
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-md);
-  background: #fff;
+  background: var(--mo-n0);
   color: var(--mo-n600);
   font-size: var(--mo-fs-sm);
   text-align: center;
@@ -651,7 +835,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--mo-n0);
   color: var(--mo-n600);
   font-size: var(--mo-fs-sm);
   cursor: pointer;
@@ -737,8 +921,23 @@ onMounted(async () => {
     padding: var(--mo-sp-7) var(--mo-sp-4);
   }
 
+  .mo-home-page .hero-inner {
+    grid-template-columns: 1fr;
+    gap: var(--mo-sp-7);
+  }
+
   .mo-home-page .home-hero h1 {
-    font-size: var(--mo-fs-2xl);
+    font-size: var(--mo-fs-3xl);
+  }
+
+  .mo-home-page .feed-item {
+    grid-template-columns: var(--mo-sp-9) minmax(0, 1fr);
+    gap: var(--mo-sp-4);
+    padding: var(--mo-sp-4);
+  }
+
+  .mo-home-page .feed-item .title {
+    font-size: var(--mo-fs-lg);
   }
 
   .mo-home-page .home-layout {
@@ -766,7 +965,7 @@ onMounted(async () => {
   padding: var(--mo-sp-7);
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-lg);
-  background: #fff;
+  background: var(--mo-n0);
   box-shadow: var(--mo-shadow-md);
 }
 
@@ -845,44 +1044,92 @@ html.dark.theme-mo-blog .mo-home-page {
 }
 
 html.dark .mo-home-page .home-hero {
-  background: linear-gradient(135deg, var(--mo-p800), var(--mo-p900));
+  background: var(--mo-n900);
+  border-bottom-color: var(--mo-n800);
+}
+
+html.dark .mo-home-page .home-hero h1 {
+  color: var(--mo-n100);
+}
+
+html.dark .mo-home-page .hero-intro {
+  color: var(--mo-n300);
+}
+
+html.dark .mo-home-page .hero-feature {
+  border-bottom-color: var(--mo-n700);
+}
+
+html.dark .mo-home-page .feature-cover {
+  border-color: var(--mo-n700);
+}
+
+html.dark .mo-home-page .feature-label {
+  color: var(--mo-p300);
+}
+
+html.dark .mo-home-page .feature-title a {
+  color: var(--mo-n100);
+}
+
+html.dark .mo-home-page .feature-title a:hover {
+  color: var(--mo-p300);
+}
+
+html.dark .mo-home-page .feature-summary,
+html.dark .mo-home-page .feature-meta {
+  color: var(--mo-n300);
+}
+
+html.dark .mo-home-page .home-hero h1::after {
+  background: var(--mo-p400);
 }
 
 html.dark .mo-home-page .home-hero .search-box {
   background: var(--mo-n800);
+  border-color: var(--mo-n700);
 }
 
 html.dark .mo-home-page .home-hero .search-box input {
   color: var(--mo-n100);
 }
 
-html.dark .mo-home-page .article-card {
-  background: var(--mo-n800);
+html.dark .mo-home-page .feed-head {
+  border-bottom-color: var(--mo-n800);
+}
+
+html.dark .mo-home-page .feed-empty {
   border-color: var(--mo-n700);
+  color: var(--mo-n400);
 }
 
-html.dark .mo-home-page .article-card:hover {
-  border-color: var(--mo-p600);
-}
-
-/* 无封面图时占位背景避免浅色残留 */
-html.dark .mo-home-page .article-card .thumb {
-  background-color: var(--mo-n700) !important;
-}
-
-html.dark .mo-home-page .article-card .title {
+html.dark .mo-home-page .feed-title {
   color: var(--mo-n100);
 }
 
-html.dark .mo-home-page .article-card .excerpt {
+html.dark .mo-home-page .feed-count,
+html.dark .mo-home-page .row-year {
+  color: var(--mo-n400);
+}
+
+html.dark .mo-home-page .row-date {
+  border-right-color: var(--mo-n700);
+}
+
+html.dark .mo-home-page .row-day {
+  color: var(--mo-n200);
+}
+
+html.dark .mo-home-page .feed-item .title {
+  color: var(--mo-n100);
+}
+
+html.dark .mo-home-page .feed-item .excerpt,
+html.dark .mo-home-page .feed-item .meta {
   color: var(--mo-n500);
 }
 
-html.dark .mo-home-page .article-card .meta {
-  color: var(--mo-n500);
-}
-
-html.dark .mo-home-page .article-card .meta .author {
+html.dark .mo-home-page .feed-item .meta .author {
   color: var(--mo-n400);
 }
 

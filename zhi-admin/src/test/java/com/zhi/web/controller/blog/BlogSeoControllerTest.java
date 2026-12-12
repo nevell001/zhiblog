@@ -76,8 +76,6 @@ class BlogSeoControllerTest
         assertFalse(xml.contains("localhost"), "站点地图绝不能出现 localhost：\n" + xml);
         assertTrue(xml.contains("<loc>https://blog.example.com/</loc>"), xml);
         assertTrue(xml.contains("https://blog.example.com/blog/about"), xml);
-        assertTrue(xml.contains("https://blog.example.com/blog/guestbook"),
-                "guestbook_enabled 未配置时应按开启处理");
         verify(blogArticleService).selectSitemapArticles();
     }
 
@@ -91,18 +89,6 @@ class BlogSeoControllerTest
         String xml = body("/sitemap.xml", "blog.example.com", 443);
 
         assertFalse(xml.contains("/blog/about"), "没有关于页时不应输出 /blog/about：\n" + xml);
-    }
-
-    @Test
-    @DisplayName("留言板关闭时 sitemap 不再输出 /blog/guestbook")
-    void sitemapOmitsGuestbookWhenDisabled() throws Exception
-    {
-        when(blogSettingService.selectSettingValueByKey("blog_url")).thenReturn("https://blog.example.com");
-        when(blogSettingService.selectSettingValueByKey("guestbook_enabled")).thenReturn("false");
-
-        String xml = body("/sitemap.xml", "blog.example.com", 443);
-
-        assertFalse(xml.contains("/blog/guestbook"), "关闭的留言板不应出现在 sitemap：\n" + xml);
     }
 
     @Test

@@ -1,15 +1,15 @@
 <template>
   <BlogLayout>
-    <BlogPageShell class="tag-page" width="standard">
-      <header class="tag-head">
-        <span class="tag-head-icon" aria-hidden="true">
+    <BlogPageShell class="tag-page" width="wide">
+      <BlogPageHeader
+        variant="inline"
+        title="文章标签"
+        :description="`共 ${tags.length} 个标签 · 字号越大表示该标签下的文章越多`"
+      >
+        <template #icon>
           <el-icon><PriceTag /></el-icon>
-        </span>
-        <div class="tag-head-copy">
-          <h1 class="tag-head-title">文章标签</h1>
-          <p class="tag-head-desc">共 {{ tags.length }} 个标签 · 字号越大表示该标签下的文章越多</p>
-        </div>
-      </header>
+        </template>
+      </BlogPageHeader>
 
       <div v-loading="loading" class="tag-cloud-wrap">
         <div v-if="tags.length > 0" class="tag-cloud">
@@ -41,6 +41,7 @@ import { computed, onMounted, ref } from 'vue'
 import { PriceTag } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import { getTagCloud } from '@/api/blog/tag'
 
 interface TagCloudItem {
@@ -105,40 +106,6 @@ onMounted(loadTags)
 </script>
 
 <style scoped>
-.tag-head {
-  display: flex;
-  align-items: center;
-  gap: var(--mo-sp-4);
-  margin-bottom: var(--mo-sp-7);
-}
-
-.tag-head-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--mo-sp-9);
-  height: var(--mo-sp-9);
-  border-radius: var(--mo-r-lg);
-  background: var(--mo-p50);
-  color: var(--mo-p700);
-  font-size: var(--mo-fs-2xl);
-}
-
-.tag-head-title {
-  margin: 0;
-  font-size: var(--mo-fs-4xl);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--mo-n900);
-}
-
-.tag-head-desc {
-  margin: var(--mo-sp-1) 0 0;
-  font-size: var(--mo-fs-sm);
-  color: var(--mo-n500);
-}
-
 .tag-cloud-wrap {
   min-height: var(--mo-sp-12);
 }
@@ -178,8 +145,6 @@ onMounted(loadTags)
   color: var(--mo-p700);
   border-color: color-mix(in srgb, var(--tag-accent) 55%, transparent);
   background: color-mix(in srgb, var(--tag-accent) 10%, var(--tag-tint));
-  box-shadow: var(--mo-shadow-md);
-  transform: translateY(-2px);
 }
 
 .tag-dot {
@@ -237,18 +202,6 @@ onMounted(loadTags)
   background: var(--mo-n300);
 }
 
-html.dark .tag-head-icon {
-  color: var(--mo-p300);
-}
-
-html.dark .tag-head-title {
-  color: var(--mo-n100);
-}
-
-html.dark .tag-head-desc {
-  color: var(--mo-n400);
-}
-
 html.dark .tag-chip {
   --tag-accent: var(--mo-p300);
   --tag-tint: var(--mo-n800);
@@ -270,22 +223,6 @@ html.dark .tag-count {
 }
 
 @media (max-width: 768px) {
-  /* 顶部内边距必须大于固定导航高度（约 61px），否则标题会被压到导航下面 */
-  .tag-head {
-    gap: var(--mo-sp-3);
-    margin-bottom: var(--mo-sp-5);
-  }
-
-  .tag-head-icon {
-    width: var(--mo-sp-8);
-    height: var(--mo-sp-8);
-    font-size: var(--mo-fs-xl);
-  }
-
-  .tag-head-title {
-    font-size: var(--mo-fs-3xl);
-  }
-
   .tag-cloud {
     gap: var(--mo-sp-2);
   }

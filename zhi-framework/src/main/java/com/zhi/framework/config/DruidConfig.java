@@ -10,6 +10,7 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import javax.sql.DataSource;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +34,17 @@ import com.zhi.framework.datasource.DynamicDataSource;
 public class DruidConfig
 {
     private static final Logger log = LoggerFactory.getLogger(DruidConfig.class);
+
+    /**
+     * Boot 3.5 在排除 DataSourceAutoConfiguration 后不再自动注册 DataSourceProperties，
+     * 而 Druid 的 DataSourceBuilder 需要它来绑定 spring.datasource 基础属性。
+     */
+    @Bean
+    @ConfigurationProperties(prefix = "spring.datasource")
+    public DataSourceProperties dataSourceProperties()
+    {
+        return new DataSourceProperties();
+    }
 
     @Bean
     @ConfigurationProperties("spring.datasource.druid.master")

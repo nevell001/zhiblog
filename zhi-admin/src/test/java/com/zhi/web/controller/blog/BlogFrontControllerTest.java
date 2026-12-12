@@ -499,7 +499,7 @@ class BlogFrontControllerTest
     void rssShouldFallBackToRequestHostWhenBlogUrlMissing() throws Exception
     {
         when(blogSettingService.selectSettingValueByKey("blog_url")).thenReturn(null);
-        when(blogArticleService.selectBlogArticleList(any(BlogArticle.class))).thenReturn(List.of());
+        when(blogArticleService.selectBlogArticleListForExport(any(BlogArticle.class))).thenReturn(List.of());
 
         mockMvc.perform(get("/blog/rss")
                 .header("X-Forwarded-Proto", "https")
@@ -514,7 +514,7 @@ class BlogFrontControllerTest
         when(blogSettingService.selectSettingValueByKey(anyString())).thenReturn("博客");
         java.util.concurrent.atomic.AtomicReference<com.github.pagehelper.Page<?>> captured =
             new java.util.concurrent.atomic.AtomicReference<>();
-        when(blogArticleService.selectBlogArticleList(any())).thenAnswer(invocation -> {
+        when(blogArticleService.selectBlogArticleListForExport(any())).thenAnswer(invocation -> {
             captured.set(com.github.pagehelper.PageHelper.getLocalPage());
             return List.of();
         });

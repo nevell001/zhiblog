@@ -154,6 +154,14 @@ public interface BlogArticleMapper
     List<Map<String, Object>> getArticleArchive();
 
     /**
+     * 获取指定年份的文章日历（按天聚合）
+     *
+     * @param year 年份
+     * @return 年-月-日与文章数
+     */
+    List<Map<String, Object>> getArticleCalendar(@Param("year") Integer year);
+
+    /**
      * 获取上一篇文章
      * @param id 当前文章ID
      * @return 上一篇文章
@@ -236,14 +244,6 @@ public interface BlogArticleMapper
      * @return 结果
      */
     int updateArticleRecommendStatus(@Param("ids") List<Long> ids, @Param("isRecommend") Integer isRecommend);
-
-    /**
-     * 点赞文章
-     *
-     * @param id 文章ID
-     * @return 结果
-     */
-    int likeArticle(@Param("id") Long id);
 
     /**
      * 获取相关文章（基于相同分类或标签）

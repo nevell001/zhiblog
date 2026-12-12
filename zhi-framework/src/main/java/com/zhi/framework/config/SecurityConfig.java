@@ -1,10 +1,8 @@
 package com.zhi.framework.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -66,12 +64,6 @@ public class SecurityConfig
      */
     @Autowired
     private PermitAllUrlProperties permitAllUrl;
-
-    /**
-     * 当前环境配置
-     */
-    @Value("${spring.profiles.active:dev}")
-    private String activeProfile;
 
     /**
      * 身份验证实现
@@ -140,24 +132,22 @@ public class SecurityConfig
                 requests.requestMatchers(
                         org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/error")).permitAll();
                 
-                // Actuator 安全监控端点（所有环境允许访问，不含敏感信息）
+                // Actuator 仅 health/info 匿名开放，供容器健康检查/探活使用；
+                // 根入口、metrics、env、configprops 需要 Actuator 菜单权限（管理员为 *:*:*）。
                 requests.requestMatchers(
-                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator"),
                         org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/health/**"),
-                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/info"),
-                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/metrics/**"),
-                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/prometheus")
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/info")
                 ).permitAll();
 
-                // 开发环境允许访问Actuator敏感端点
-                if (!"prod".equals(activeProfile)) {
-                    requests.requestMatchers(
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/env"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/env/**"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/configprops"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/configprops/**")
-                    ).permitAll();
-                }
+                requests.requestMatchers(
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator"),
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/metrics"),
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/metrics/**"),
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/env"),
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/env/**"),
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/configprops"),
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/configprops/**")
+                ).hasAnyAuthority("monitor:actuator:list", "*:*:*");
 
                 // 博客前台接口：@Anonymous注解机制自动处理匿名访问
                 // 不使用 /blog/** 和 /common/blog/** 全路径permitAll，
@@ -165,8 +155,7 @@ public class SecurityConfig
                 requests.requestMatchers(
                         org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/index"),
                         org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/about"),
-                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/system/friendLink/front/**"),
-                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/system/friendLink/apply")
+                        org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/system/friendLink/front/**")
                 ).permitAll()
                     // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();

@@ -98,6 +98,9 @@ import { getCodeImg } from '@/api/login'
 import { unifiedLogin } from '@/api/unifiedAuth'
 import { setToken } from '@/utils/auth'
 import { useUserStore } from '@/stores/user'
+import { useBlogThemeClass } from '@/composables/useBlogThemeClass'
+
+useBlogThemeClass()
 
 const router = useRouter()
 const route = useRoute()
@@ -504,7 +507,7 @@ html.dark.theme-mo-blog .auth-switch {
    等于把 Mo-Blog 的配色硬塞进默认主题；合并后两条规则变成一条。 */
 
 html.dark .mo-auth-page {
-  background: radial-gradient(circle at top left, var(--mo-p50), transparent 34%), var(--mo-n900);
+  background: var(--mo-n900);
 }
 
 html.dark .auth-card {

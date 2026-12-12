@@ -32,6 +32,38 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  sql:
+    name: SQL 初始化与迁移
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 安装 MySQL 客户端
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-mysql-client
+      - name: 验证全新建库与 v1.5.0 升级
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: '3306'
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          VERIFY_UPGRADE: '1'
+        run: bash scripts/verify-sql.sh
+
   frontend:
     name: 前端检查与构建
     # 钉 24.04：ubuntu-latest 自 2026-10-19 迁移 Ubuntu 26，适配后再放开

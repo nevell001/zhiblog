@@ -225,7 +225,7 @@ xss:
   # 过滤开关
   enabled: true
   # 排除链接（多个用逗号分隔）
-  excludes: /system/notice,/system/article,/manage/**
+  excludes: /system/article,/manage/**
   # 匹配链接
   urlPatterns: /system/*,/monitor/*
 
@@ -274,15 +274,24 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,env,configprops,prometheus
+        include: health,info,metrics,env,configprops
       base-path: /manage/actuator
   # 健康检查配置
   health:
+    mail:
+      enabled: false
     redis:
       enabled: true
     db:
       enabled: true
     diskspace:
+      enabled: true
+  # 端点配置
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: always
+    metrics:
       enabled: true
   # 应用信息配置
   info:
@@ -292,6 +301,11 @@ management:
       enabled: true
     os:
       enabled: true
+  # Metrics 配置
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active}
 
 # 应用信息配置
 info:
@@ -303,25 +317,6 @@ info:
     artifact: zhi-admin
     name: zhi-admin
     description: 博客管理系统
-  # 端点详情
-  endpoint:
-    health:
-      show-details: when-authorized
-      show-components: always
-    metrics:
-      enabled: true
-      tags:
-        application: ${spring.application.name}
-    prometheus:
-      enabled: true
-  # Metrics 配置
-  metrics:
-    export:
-      prometheus:
-        enabled: true
-    tags:
-      application: ${spring.application.name}
-      environment: ${spring.profiles.active}
 
 # 全站备份（数据库 + uploadPath）
 blog:

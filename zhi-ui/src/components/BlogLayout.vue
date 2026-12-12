@@ -91,10 +91,6 @@
                     <el-icon><User /></el-icon>
                     个人中心
                   </el-dropdown-item>
-                  <el-dropdown-item command="bookmark">
-                    <el-icon><CollectionTag /></el-icon>
-                    我的收藏
-                  </el-dropdown-item>
                   <el-dropdown-item divided command="logout">
                     <el-icon><SwitchButton /></el-icon>
                     退出登录
@@ -135,9 +131,6 @@
           {{ m.name }}
         </router-link>
         <template v-if="userStore.token && userStore.name">
-          <router-link to="/blog/bookmarks" class="mobile-nav-link" @click="mobileMenuOpen = false">
-            我的收藏
-          </router-link>
           <router-link to="/user/profile" class="mobile-nav-link" @click="mobileMenuOpen = false">
             个人中心
           </router-link>
@@ -181,9 +174,6 @@
             <router-link to="/blog/tag">标签</router-link>
             <router-link to="/blog/archive">归档</router-link>
             <router-link to="/blog/about">关于</router-link>
-            <router-link v-if="isFriendLinkApplyEnabled" to="/blog/friend-links/apply">
-              友链申请
-            </router-link>
           </div>
           <div class="footer-col">
             <h4>社交平台</h4>
@@ -238,6 +228,7 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from '@/plugins/element-plus-service'
+import { useBlogThemeClass } from '@/composables/useBlogThemeClass'
 import { useUserStore } from '@/stores/user'
 import { useSettingsStore } from '@/stores/settings'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
@@ -246,7 +237,6 @@ import {
   UserFilled,
   ArrowDown,
   User,
-  CollectionTag,
   SwitchButton,
   Monitor,
   Sunny,
@@ -404,13 +394,9 @@ const markAllNotifications = async () => {
 const isFriendLinkEnabled = computed(() =>
   blogSettingsStore.isFeatureEnabled('friend_link_enabled')
 )
-const isFriendLinkApplyEnabled = computed(() =>
-  blogSettingsStore.isFeatureEnabled('friend_link_apply_enabled')
-)
 const isFooterEnabled = computed(() => blogSettingsStore.isFeatureEnabled('footer_enabled'))
 const isCopyrightEnabled = computed(() => blogSettingsStore.isFeatureEnabled('copyright_enabled'))
 const isBeianEnabled = computed(() => blogSettingsStore.isFeatureEnabled('beian_enabled'))
-const isGuestbookEnabled = computed(() => blogSettingsStore.isFeatureEnabled('guestbook_enabled'))
 
 // 导航菜单：固定入口 + showInNav === '1' 的自定义页面
 interface NavMenuItem {
@@ -429,11 +415,6 @@ const menus = computed<NavMenuItem[]>(() => {
     { name: '标签', path: '/blog/tag' },
     { name: '归档', path: '/blog/archive' }
   ]
-  // 留言板是固定入口里唯一受开关控制的一项，关闭后同时隐藏导航与页面内容
-  if (isGuestbookEnabled.value) {
-    items.push({ name: '留言板', path: '/blog/guestbook' })
-  }
-
   customPages.value.forEach(page => {
     if (page?.showInNav === '1' && page.slug) {
       // about 是带统计/联系方式的专用页，不能落到通用正文页，否则导航和页脚两个入口
@@ -500,8 +481,6 @@ const goToAdmin = () => {
 const handleUserCommand = async (command: string) => {
   if (command === 'profile') {
     window.location.href = '/user/profile'
-  } else if (command === 'bookmark') {
-    router.push('/blog/bookmarks')
   } else if (command === 'logout') {
     try {
       await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
@@ -517,6 +496,8 @@ const handleUserCommand = async (command: string) => {
     }
   }
 }
+
+useBlogThemeClass()
 
 onMounted(() => {
   // 加载博客设置：页脚/版权/友链开关依赖它，而本组件在所有前台页面都会渲染，
@@ -621,7 +602,7 @@ function fetchPublishedPages() {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--mo-p600), var(--mo-p800));
+  background: var(--mo-p600);
   color: #fff;
   display: flex;
   align-items: center;

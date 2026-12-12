@@ -3,7 +3,7 @@ FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends default-mysql-client \
+RUN apt-get update && apt-get install -y --no-install-recommends default-mysql-client curl \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /app/uploadPath /app/backup
 

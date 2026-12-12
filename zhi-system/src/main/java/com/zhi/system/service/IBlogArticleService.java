@@ -187,6 +187,14 @@ public interface IBlogArticleService
     public List<Map<String, Object>> getArticleArchive();
 
     /**
+     * 获取指定年份的文章日历（按天聚合）
+     *
+     * @param year 年份
+     * @return 年-月-日与文章数
+     */
+    public List<Map<String, Object>> getArticleCalendar(Integer year);
+
+    /**
      * 搜索文章（根据标题和内容搜索）
      * 
      * @param keyword 搜索关键词
@@ -292,14 +300,6 @@ public interface IBlogArticleService
      * @return 结果
      */
     public int updateArticleRecommendStatus(List<Long> ids, Integer isRecommend);
-
-    /**
-     * 点赞文章
-     *
-     * @param id 文章ID
-     * @return 结果
-     */
-    public int likeArticle(Long id);
 
     /**
      * 获取相关文章（基于相同分类或标签）

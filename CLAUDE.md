@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ZhiBlog (知博) is a full-stack blog system built on Spring Boot 3.3.0 + Vue 3 + Element Plus + TypeScript. The backend is a multi-module Maven project based on RuoYi-Vue 3.9.1, upgraded to Jakarta EE and Java 17.
+ZhiBlog (知博) is a full-stack blog system built on Spring Boot 3.5.16 + Vue 3 + Element Plus + TypeScript. The backend is a multi-module Maven project based on RuoYi-Vue 3.9.1, upgraded to Jakarta EE and Java 17.
 
-**Current Version**: v1.5.0 (defined in `pom.xml`)
+**Current Version**: v1.6.0 (defined in `pom.xml`)
 
 **Brand Identity**:
 - Brand name: "ZhiBlog - 知博"
@@ -103,7 +103,7 @@ mysql -u root -p zhiblog < sql/00_init_database.sql
 - `UnifiedAuthController` - Unified login for admin + blog users (JWT)
 
 **Blog Feature Toggles** (stored in `blog_setting` table):
-- `comment_review`, `view_count_enabled`, `like_enabled`, `share_enabled`
+- `comment_review`, `view_count_enabled`, `share_enabled`
 - `search_enabled`, `sidebar_enabled`, `footer_enabled`, `copyright_enabled`
 
 **Public vs Admin API Pattern**:
@@ -137,7 +137,7 @@ The `comment_review` blog setting controls whether new comments default to statu
 Version defined in `pom.xml` (`<version>` and `<app.version>`). When updating:
 1. Update root `pom.xml` `<version>` and `<app.version>`
 2. Update all 4 sub-module parent `<version>` references
-3. Frontend version in `package.json` (and the two `"version"` fields in `package-lock.json`) is aligned with the backend (currently 1.5.0)
+3. Frontend version in `package.json` (and the two `"version"` fields in `package-lock.json`) is aligned with the backend (currently 1.6.0)
 
 See `docs/VERSION_MANAGEMENT.md` for detailed instructions.
 

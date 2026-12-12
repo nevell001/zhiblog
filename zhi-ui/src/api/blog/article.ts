@@ -5,7 +5,8 @@ import type {
   QueryResult,
   DataResult,
   ArticleDetailResponse,
-  ArticleArchive
+  ArticleArchive,
+  ArticleCalendarRow
 } from '@/types/api'
 
 /**
@@ -55,12 +56,24 @@ export function getArticleArchive(): Promise<DataResult<ArticleArchive[]>> {
 }
 
 /**
- * 根据归档月份获取文章列表
+ * 获取指定年份的文章日历（按天聚合）
+ */
+export function getArticleCalendar(year: number): Promise<DataResult<ArticleCalendarRow[]>> {
+  return request({
+    url: '/blog/api/article/archive-calendar',
+    method: 'get',
+    params: { year },
+    headers: { isToken: false }
+  })
+}
+
+/**
+ * 根据归档月份/日期获取文章列表
  */
 export function getArticlesByArchive(
   year: number,
   month: number,
-  query?: ArticleParams
+  query?: ArticleParams & { day?: number }
 ): Promise<QueryResult<Article>> {
   return request({
     url: `/blog/api/article/archive-month/${year}/${month}`,

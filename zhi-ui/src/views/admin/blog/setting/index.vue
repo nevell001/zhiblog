@@ -107,20 +107,6 @@
             </el-form-item>
 
             <el-divider content-position="left">监控入口</el-divider>
-            <el-form-item label="Prometheus 地址" prop="prometheus_url">
-              <el-input
-                v-model="settingsMap.prometheus_url"
-                placeholder="留空 = 站点访问地址 + :9090，例如 https://blog.example.com:9090"
-                maxlength="255"
-              />
-            </el-form-item>
-            <el-form-item label="Grafana 地址" prop="grafana_url">
-              <el-input
-                v-model="settingsMap.grafana_url"
-                placeholder="留空 = 站点访问地址 + :3001；也可以填其它域名/反代路径"
-                maxlength="255"
-              />
-            </el-form-item>
             <el-form-item label="Actuator 地址" prop="actuator_url">
               <el-input
                 v-model="settingsMap.actuator_url"
@@ -128,9 +114,8 @@
                 maxlength="255"
               />
               <div class="setting-tip">
-                监控页里的「访问 Prometheus / 打开 Grafana / 查看指标」都会跳转到这里配置的地址；
-                留空时按站点访问地址自动推导，因此换域名无需重新构建前端。生产环境默认只把
-                Prometheus / Grafana 绑定在 127.0.0.1，如需外网访问请自行反代或使用隧道。
+                监控页里的「查看指标」会跳转到这里配置的地址；留空时使用同源
+                `/manage/actuator`（跟随当前域名与反代），因此换域名无需重新构建前端。
               </div>
             </el-form-item>
           </el-form>
@@ -612,13 +597,7 @@ const featureGroups: { title: string; desc: string; icon: any; items: FeatureIte
         desc: '新评论需要管理员审核后才能显示',
         dependsOn: 'comment_enabled'
       },
-      { key: 'like_enabled', label: '点赞功能', desc: '允许访客为文章点赞' },
-      { key: 'share_enabled', label: '分享功能', desc: '允许访客分享文章到社交媒体' },
-      {
-        key: 'guestbook_enabled',
-        label: '留言板',
-        desc: '允许访客在留言板发言；关闭后前台导航隐藏入口，且留言接口也会拒绝'
-      }
+      { key: 'share_enabled', label: '分享功能', desc: '允许访客分享文章到社交媒体' }
     ]
   },
   {
@@ -660,19 +639,13 @@ const featureGroups: { title: string; desc: string; icon: any; items: FeatureIte
   },
   {
     title: '友情链接',
-    desc: '页脚友链列表与申请入口',
+    desc: '页脚友链列表',
     icon: Message,
     items: [
       {
         key: 'friend_link_enabled',
         label: '页脚友链列表',
         desc: '控制页脚「友情链接」列表（已通过的友链）是否展示'
-      },
-      {
-        key: 'friend_link_apply_enabled',
-        label: '友链申请入口',
-        desc: '控制页脚「友链申请」链接与申请页是否开放，关闭后提交接口也会拒绝',
-        instant: true
       }
     ]
   },
@@ -702,8 +675,6 @@ const defaultSettings: Record<string, any> = {
   blog_copyright: '',
   blog_beian: '',
   blog_url: '',
-  prometheus_url: '',
-  grafana_url: '',
   actuator_url: '',
   referer_enabled: false,
   referer_allowed_domains: 'localhost,127.0.0.1',
@@ -719,8 +690,6 @@ const defaultSettings: Record<string, any> = {
   // 功能开关
   comment_enabled: true,
   comment_review: true,
-  like_enabled: true,
-  guestbook_enabled: false,
   view_count_enabled: true,
   share_enabled: true,
   search_enabled: true,
@@ -729,7 +698,6 @@ const defaultSettings: Record<string, any> = {
   copyright_enabled: true,
   beian_enabled: false,
   friend_link_enabled: true,
-  friend_link_apply_enabled: false,
   email_notify_enabled: true,
   // 用户注册（真实值读自 sys_config，默认关闭与 SQL 种子一致）
   [REGISTER_KEY]: false,
@@ -755,8 +723,6 @@ const managedKeys = [
   'blog_copyright',
   'blog_beian',
   'blog_url',
-  'prometheus_url',
-  'grafana_url',
   'actuator_url',
   'referer_enabled',
   'referer_allowed_domains',
@@ -769,8 +735,6 @@ const managedKeys = [
   'theme_color',
   'comment_enabled',
   'comment_review',
-  'like_enabled',
-  'guestbook_enabled',
   'view_count_enabled',
   'share_enabled',
   'search_enabled',
@@ -779,7 +743,6 @@ const managedKeys = [
   'copyright_enabled',
   'beian_enabled',
   'friend_link_enabled',
-  'friend_link_apply_enabled',
   'email_notify_enabled',
   'blog_email',
   'author_title',

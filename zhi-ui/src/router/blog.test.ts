@@ -89,15 +89,8 @@ describe('Blog Routes 详细测试', () => {
     expect(route?.meta?.title).toBe('关于')
   })
 
-  it('路由总数应该为 21 个', () => {
-    expect(blogRoutes.length).toBe(21)
-  })
-
-  it('留言板路由应该有正确的路径、组件与标题', () => {
-    const route = blogRoutes.find(r => r.path === '/blog/guestbook')
-    expect(route?.path).toBe('/blog/guestbook')
-    expect(route?.name).toBe('PublicBlogGuestbook')
-    expect(route?.meta?.title).toBe('留言板')
+  it('路由总数应该为 18 个', () => {
+    expect(blogRoutes.length).toBe(18)
   })
 
   it('自定义页面路由应该有正确的路径、组件与标题', () => {

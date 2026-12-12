@@ -18,11 +18,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.zhi.common.core.domain.entity.SysRole;
 import com.zhi.common.core.domain.entity.SysUser;
 import com.zhi.common.exception.ServiceException;
-import com.zhi.system.domain.SysPost;
-import com.zhi.system.mapper.SysPostMapper;
 import com.zhi.system.mapper.SysRoleMapper;
 import com.zhi.system.mapper.SysUserMapper;
-import com.zhi.system.mapper.SysUserPostMapper;
 import com.zhi.system.mapper.SysUserRoleMapper;
 import com.zhi.system.service.ISysConfigService;
 import com.zhi.system.service.ISysDeptService;
@@ -42,13 +39,7 @@ class SysUserServiceImplTest {
     private SysRoleMapper roleMapper;
 
     @Mock
-    private SysPostMapper postMapper;
-
-    @Mock
     private SysUserRoleMapper userRoleMapper;
-
-    @Mock
-    private SysUserPostMapper userPostMapper;
 
     @Mock
     private ISysConfigService configService;
@@ -184,40 +175,6 @@ class SysUserServiceImplTest {
     }
 
     /**
-     * 测试查询用户岗位组
-     */
-    @Test
-    void testSelectUserPostGroup() {
-        SysPost post1 = new SysPost();
-        post1.setPostName("技术总监");
-        SysPost post2 = new SysPost();
-        post2.setPostName("开发工程师");
-
-        List<SysPost> postList = Arrays.asList(post1, post2);
-        when(postMapper.selectPostsByUserName("testuser")).thenReturn(postList);
-
-        String result = userService.selectUserPostGroup("testuser");
-
-        assertNotNull(result);
-        assertEquals("技术总监,开发工程师", result);
-        verify(postMapper).selectPostsByUserName("testuser");
-    }
-
-    /**
-     * 测试查询用户岗位组 - 无岗位
-     */
-    @Test
-    void testSelectUserPostGroup_Empty() {
-        when(postMapper.selectPostsByUserName("testuser")).thenReturn(Collections.emptyList());
-
-        String result = userService.selectUserPostGroup("testuser");
-
-        assertNotNull(result);
-        assertEquals("", result);
-        verify(postMapper).selectPostsByUserName("testuser");
-    }
-
-    /**
      * 测试校验用户名唯一性 - 唯一
      */
     @Test
@@ -350,7 +307,6 @@ class SysUserServiceImplTest {
     @Test
     void testInsertUser() {
         testUser.setUserId(null);
-        testUser.setPostIds(new Long[]{1L, 2L});
         testUser.setRoleIds(new Long[]{1L});
 
         when(userMapper.insertUser(testUser)).thenReturn(1);
@@ -403,7 +359,6 @@ class SysUserServiceImplTest {
         assertEquals(1, result);
         verify(userMapper).updateUser(testUser);
         verify(userRoleMapper).deleteUserRoleByUserId(1L);
-        verify(userPostMapper).deleteUserPostByUserId(1L);
     }
 
     /**
@@ -509,7 +464,6 @@ class SysUserServiceImplTest {
 
         assertEquals(1, result);
         verify(userRoleMapper).deleteUserRoleByUserId(1L);
-        verify(userPostMapper).deleteUserPostByUserId(1L);
         verify(userMapper).deleteUserById(1L);
     }
 

@@ -1,20 +1,23 @@
 <template>
   <BlogLayout>
-    <BlogPageShell class="category-overview-page" width="standard">
-      <header class="ov-header">
-        <h1>文章分类</h1>
-        <p>浏览不同主题的文章，找到感兴趣的内容</p>
-      </header>
+    <BlogPageShell class="category-overview-page" width="wide">
+      <BlogPageHeader
+        variant="inline"
+        title="文章分类"
+        description="浏览不同主题的文章，找到感兴趣的内容"
+      />
 
       <div v-if="loading" v-loading="loading" class="ov-loading"></div>
 
       <template v-else-if="categories.length > 0">
         <div class="cat-grid">
-          <router-link
+          <BlogContentCard
             v-for="category in categories"
             :key="category.id"
+            tag="router-link"
             :to="`/blog/category/${category.id}`"
             class="cat-card"
+            clickable
           >
             <div class="cat-card-head">
               <span class="cat-icon">📂</span>
@@ -24,7 +27,7 @@
             <div class="cat-meta">
               <span>{{ category.articleCount || category.count || 0 }} 篇文章</span>
             </div>
-          </router-link>
+          </BlogContentCard>
         </div>
       </template>
 
@@ -39,6 +42,8 @@
 import { onMounted, ref } from 'vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
+import BlogContentCard from '@/components/BlogContentCard.vue'
 import { getCategoryList } from '@/api/blog/category'
 
 interface CategoryItem {
@@ -76,20 +81,6 @@ onMounted(loadCategories)
 </script>
 
 <style scoped>
-.ov-header {
-  margin-bottom: var(--mo-sp-6);
-}
-.ov-header h1 {
-  margin: 0 0 var(--mo-sp-2);
-  font-size: var(--mo-fs-2xl);
-  font-weight: 700;
-  color: var(--el-text-color-primary, #303133);
-}
-.ov-header p {
-  margin: 0;
-  color: var(--el-text-color-secondary, #606266);
-  font-size: var(--mo-fs-sm);
-}
 .ov-loading {
   min-height: 160px;
 }
@@ -101,17 +92,7 @@ onMounted(loadCategories)
 .cat-card {
   display: block;
   padding: var(--mo-sp-5);
-  background: var(--el-bg-color-overlay, #fff);
-  border: 1px solid var(--el-border-color-lighter, #ebeef5);
-  border-radius: 10px;
   text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.cat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 .cat-card-head {
   display: flex;

@@ -14,28 +14,12 @@ const getArticleComments = vi.fn()
 const addBlogComment = vi.fn()
 const updateMyComment = vi.fn()
 const deleteMyComment = vi.fn()
-const getArticleLikeStatus = vi.fn()
-const getCommentLikedStatuses = vi.fn()
-const toggleCommentLike = vi.fn()
-const toggleArticleLike = vi.fn()
-const toggleBookmark = vi.fn()
 const getBlogSettings = vi.fn()
 const getBlogSettingsAnonymous = vi.fn()
 
 vi.mock('@/api/blog/article', () => ({
   getArticleDetail: (...args: unknown[]) => getArticleDetail(...args),
   getRelatedArticles: (...args: unknown[]) => getRelatedArticles(...args)
-}))
-
-vi.mock('@/api/blog/like', () => ({
-  getArticleLikeStatus: (...args: unknown[]) => getArticleLikeStatus(...args),
-  toggleArticleLike: (...args: unknown[]) => toggleArticleLike(...args),
-  toggleCommentLike: (...args: unknown[]) => toggleCommentLike(...args),
-  getCommentLikedStatuses: (...args: unknown[]) => getCommentLikedStatuses(...args)
-}))
-
-vi.mock('@/api/blog/bookmark', () => ({
-  toggleBookmark: (...args: unknown[]) => toggleBookmark(...args)
 }))
 
 vi.mock('@/api/blog/comment', () => ({

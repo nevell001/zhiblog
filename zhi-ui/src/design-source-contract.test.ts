@@ -31,7 +31,7 @@ const LEGACY_ICON_ALLOWLIST = ['layout/components/TagsView/index.vue']
 const DARK_HEX_CEILING: Record<string, number> = {
   'views/admin/system/user/user/profile/index.vue': 30,
   'components/ArticleTOC.vue': 1,
-  'assets/styles/themes/mo-blog.scss': 2,
+  'assets/styles/themes/mo-blog.scss': 1,
   'views/admin/blog/setting/index.vue': 4,
   'views/admin/blog/article/index.vue': 1
 }

@@ -257,7 +257,7 @@
               <div v-if="state.user.dept" class="detail-row">
                 <svg-icon icon-class="tree" />
                 所属部门
-                <span>{{ state.user.dept.deptName }} / {{ state.postGroup }}</span>
+                <span>{{ state.user.dept.deptName }}</span>
               </div>
               <div class="detail-row">
                 <svg-icon icon-class="peoples" />
@@ -303,8 +303,7 @@ const selectedTab = ref(isAdmin.value ? 'articles' : 'notifications')
 const settingsSubTab = ref('userinfo')
 const state = reactive<Record<string, any>>({
   user: {},
-  roleGroup: {},
-  postGroup: {}
+  roleGroup: {}
 })
 const profileArticles = ref<any[]>([])
 const articlesLoading = ref(false)
@@ -365,7 +364,6 @@ function getUser() {
     .then(response => {
       state.user = response.data
       state.roleGroup = response.roleGroup
-      state.postGroup = response.postGroup
       if (isAdmin.value) {
         getProfileArticles()
       }

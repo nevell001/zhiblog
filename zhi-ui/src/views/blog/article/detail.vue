@@ -83,24 +83,7 @@
             <div ref="contentBodyRef" class="content-body" v-html="processedContent"></div>
 
             <div class="article-actions">
-              <el-button
-                v-if="isFeatureEnabled('like_enabled')"
-                :loading="likeLoading"
-                :type="article.isLiked ? 'success' : 'primary'"
-                plain
-                @click="handleLike"
-              >
-                <el-icon><Star /></el-icon>
-                点赞 {{ article.likeCount || 0 }}
-              </el-button>
               <ShareButton v-if="isFeatureEnabled('share_enabled')" :article="article" />
-              <el-button
-                :type="article.isBookmarked ? 'warning' : 'default'"
-                plain
-                @click="handleBookmark"
-              >
-                {{ article.isBookmarked ? '已收藏' : '收藏' }}
-              </el-button>
             </div>
 
             <div v-if="prevArticle || nextArticle" class="article-navigation">
@@ -147,10 +130,6 @@
                 <div class="a-stat">
                   <div class="num">{{ relatedArticles.length || 0 }}</div>
                   <div class="lbl">相关</div>
-                </div>
-                <div class="a-stat">
-                  <div class="num">{{ article.likeCount || 0 }}</div>
-                  <div class="lbl">获赞</div>
                 </div>
                 <div class="a-stat">
                   <div class="num">{{ articleCommentCount }}</div>
@@ -262,10 +241,6 @@
                 </div>
                 <div class="c-text">{{ comment.content }}</div>
                 <div class="c-actions">
-                  <span :class="{ 'is-liked': comment.liked }" @click="handleLikeComment(comment)">
-                    <el-icon><Star /></el-icon>
-                    {{ comment.likeCount || 0 }}
-                  </span>
                   <span @click="handleReply(comment)">
                     <el-icon><ChatDotRound /></el-icon>
                     回复
@@ -292,13 +267,6 @@
                       </div>
                       <div class="c-text">{{ reply.content }}</div>
                       <div class="c-actions">
-                        <span
-                          :class="{ 'is-liked': reply.liked }"
-                          @click="handleLikeComment(reply)"
-                        >
-                          <el-icon><Star /></el-icon>
-                          {{ reply.likeCount || 0 }}
-                        </span>
                         <span @click="handleReply(reply)">
                           <el-icon><ChatDotRound /></el-icon>
                           回复
@@ -345,24 +313,8 @@ import BlogLayout from '@/components/BlogLayout.vue'
 import ArticleTOC from '@/components/ArticleTOC.vue'
 import ShareButton from '@/components/ShareButton.vue'
 import BlogPager from '@/components/BlogPager.vue'
-import {
-  ChatDotRound,
-  Delete,
-  DocumentCopy,
-  Edit,
-  Star,
-  Timer,
-  View
-} from '@element-plus/icons-vue'
+import { ChatDotRound, Delete, DocumentCopy, Edit, Timer, View } from '@element-plus/icons-vue'
 import { getArticleDetail, getRelatedArticles } from '@/api/blog/article'
-import {
-  getArticleLikeStatus,
-  toggleArticleLike,
-  toggleCommentLike,
-  getCommentLikedStatuses
-} from '@/api/blog/like'
-import { toggleBookmark } from '@/api/blog/bookmark'
-
 import {
   getArticleComments,
   addBlogComment as apiSubmitComment,
@@ -392,7 +344,6 @@ const commentPage = ref(1)
 const commentSort = ref<'newest' | 'oldest'>('newest')
 const COMMENT_PAGE_SIZE = 10
 const loading = ref(false)
-const likeLoading = ref(false)
 const commentSubmitting = ref(false)
 const isLoggedIn = ref(false)
 const blogSettings = computed(() => blogSettingsStore.blogSettings)
@@ -548,9 +499,6 @@ const loadArticleDetail = async () => {
       // 获取评论列表
       await loadComments()
 
-      // 登录用户：回显文章点赞状态
-      fetchArticleLikeStatus()
-
       // 应用文章级 SEO（标题/描述/canonical）
       const siteName = (blogSettings.value as any)?.blog_name || '我的博客'
       applySeo({
@@ -579,35 +527,6 @@ const loadArticleDetail = async () => {
     ElMessage.error(errorMsg)
   } finally {
     loading.value = false
-  }
-}
-
-// 登录用户：回显当前页评论（含楼层内回复）的点赞态
-const echoCommentLikedStatuses = async (comments: any[]) => {
-  if (!isLoggedIn.value || !Array.isArray(comments) || comments.length === 0) return
-  const ids: number[] = []
-  const collect = (list: any[]) => {
-    list.forEach(c => {
-      const id = Number(c?.id)
-      if (Number.isFinite(id) && id > 0) ids.push(id)
-      if (Array.isArray(c?.replies)) collect(c.replies)
-    })
-  }
-  collect(comments)
-  if (ids.length === 0) return
-
-  try {
-    const likeResponse = await getCommentLikedStatuses(ids)
-    const likedIds = Array.isArray(likeResponse?.data) ? likeResponse.data.map(Number) : []
-    const apply = (list: any[]) => {
-      list.forEach(c => {
-        c.liked = likedIds.includes(Number(c.id))
-        if (Array.isArray(c.replies)) apply(c.replies)
-      })
-    }
-    apply(comments)
-  } catch {
-    // 点赞态回显失败不影响评论展示
   }
 }
 
@@ -643,7 +562,6 @@ const loadComments = async () => {
     }
 
     commentList.value = comments
-    await echoCommentLikedStatuses(comments)
   } catch (error: any) {
     logger.error('获取评论列表失败:', error)
     commentList.value = []
@@ -677,73 +595,6 @@ const handleCommentPageChange = async (page: number) => {
   }
 }
 
-// 查询文章点赞状态（登录后回显）
-const fetchArticleLikeStatus = async () => {
-  if (!isLoggedIn.value || !article.value) return
-  try {
-    const response = await getArticleLikeStatus(article.value.id)
-    const data = response?.data
-    if (data) {
-      article.value.isLiked = !!data.liked
-      if (typeof data.likeCount === 'number') {
-        article.value.likeCount = data.likeCount
-      }
-    }
-  } catch {
-    // 点赞态回显失败不影响文章展示
-  }
-}
-
-// 点赞文章
-const handleLike = async () => {
-  if (likeLoading.value) return
-
-  try {
-    if (!isLoggedIn.value) {
-      ElMessage.info('请先登录后再进行点赞')
-      router.push(`/login?redirect=${encodeURIComponent(route.fullPath)}`)
-      return
-    }
-    likeLoading.value = true
-
-    // 调用点赞API（支持取消，返回最新状态）
-    const response = await toggleArticleLike(article.value.id)
-    const data = response?.data || {}
-    const liked = !!data.liked
-    article.value.isLiked = liked
-    if (typeof data.likeCount === 'number') {
-      article.value.likeCount = data.likeCount
-    }
-
-    ElMessage.success(liked ? '点赞成功' : '已取消点赞')
-  } catch (error: any) {
-    logger.error('点赞失败:', error)
-    ElMessage.error('操作失败')
-  } finally {
-    likeLoading.value = false
-  }
-}
-
-// 收藏文章
-const handleBookmark = async () => {
-  if (!isLoggedIn.value) {
-    ElMessage.info('请先登录后再进行收藏')
-    router.push(`/login?redirect=${encodeURIComponent(route.fullPath)}`)
-    return
-  }
-
-  try {
-    const response = await toggleBookmark(article.value.id)
-    if (response.code === 200) {
-      article.value.isBookmarked = response.data.bookmarked
-      ElMessage.success(article.value.isBookmarked ? '收藏成功' : '取消收藏')
-    }
-  } catch (error: any) {
-    logger.error('收藏失败:', error)
-    ElMessage.error('操作失败')
-  }
-}
-
 // 回复评论（游客与登录用户均可回复；游客使用昵称/邮箱字段）
 const handleReply = comment => {
   replyTarget.value = { id: comment.id, nickname: comment.nickname || '匿名' }
@@ -759,27 +610,6 @@ const handleReply = comment => {
 const cancelReply = () => {
   replyTarget.value = null
   commentForm.parentId = null
-}
-
-// 点赞评论
-const handleLikeComment = async (comment: any) => {
-  if (!isLoggedIn.value) {
-    ElMessage.info('请先登录后再给评论点赞')
-    router.push(`/login?redirect=${encodeURIComponent(route.fullPath)}`)
-    return
-  }
-  try {
-    const response = await toggleCommentLike(comment.id)
-    const data = response?.data || {}
-    const liked = !!data.liked
-    comment.liked = liked
-    if (typeof data.likeCount === 'number') {
-      comment.likeCount = data.likeCount
-    }
-  } catch (error: any) {
-    logger.error('评论点赞失败:', error)
-    ElMessage.error('操作失败')
-  }
 }
 
 // 评论快捷键：Ctrl/⌘ + Enter 发送
@@ -980,7 +810,7 @@ watch(
   padding-top: var(--mo-sp-10);
   background: var(--mo-n50);
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 /* ===== 深色模式：博文详情页 =====
@@ -1149,6 +979,7 @@ html.dark .mo-article-page .content-body :deep(li) {
   max-width: 720px;
   margin: 0 auto;
   padding: var(--mo-sp-8) var(--mo-sp-7) var(--mo-sp-6);
+  font-family: var(--mo-font-reading);
   text-align: center;
 }
 
@@ -1166,6 +997,7 @@ html.dark .mo-article-page .content-body :deep(li) {
 .mo-article-page .mo-article-header h1 {
   margin: 0 0 var(--mo-sp-3);
   color: var(--mo-n900);
+  font-family: var(--mo-font-reading);
   font-size: var(--mo-fs-3xl);
   font-weight: 700;
   line-height: 1.4;
@@ -1191,7 +1023,7 @@ html.dark .mo-article-page .content-body :deep(li) {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) 260px;
   gap: var(--mo-sp-7);
-  max-width: 1240px;
+  max-width: var(--mo-page-width-reading);
   margin: 0 auto;
   padding: 0 var(--mo-sp-7) var(--mo-sp-8);
 }
@@ -1262,7 +1094,7 @@ html.dark .mo-article-page .toc :deep(.toc-title) {
   max-width: 680px;
   margin: 0;
   color: var(--mo-n700);
-  font-family: var(--mo-font-serif);
+  font-family: var(--mo-font-reading);
   font-size: var(--mo-fs-lg);
   line-height: 1.9;
 }
@@ -1277,9 +1109,10 @@ html.dark .mo-article-page .toc :deep(.toc-title) {
 .mo-article-page .content-body {
   max-width: none;
   color: var(--mo-n700);
-  font-family: var(--mo-font-serif);
+  font-family: var(--mo-font-reading);
   font-size: var(--mo-fs-lg);
   line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 .mo-article-page .content-body :deep(h2) {
@@ -1287,17 +1120,19 @@ html.dark .mo-article-page .toc :deep(.toc-title) {
   padding-bottom: var(--mo-sp-2);
   border-bottom: 1px solid var(--mo-n200);
   color: var(--mo-n900);
-  font-family: var(--mo-font-sans);
-  font-size: var(--mo-fs-xl);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-2xl);
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .mo-article-page .content-body :deep(h3) {
   margin: var(--mo-sp-6) 0 var(--mo-sp-2);
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
-  font-size: var(--mo-fs-lg);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-xl);
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .mo-article-page .content-body :deep(p) {
@@ -1653,14 +1488,6 @@ html.dark .mo-article-page .comment-sort button.active {
   color: var(--el-color-danger);
 }
 
-.mo-article-page .c-actions .is-liked {
-  color: var(--mo-a500);
-}
-
-html.dark .mo-article-page .c-actions .is-liked {
-  color: var(--mo-a400);
-}
-
 .mo-article-page .c-reply {
   margin-top: var(--mo-sp-2);
   padding: var(--mo-sp-3);
@@ -1775,13 +1602,13 @@ html.dark.theme-mo-blog .article-detail-container {
 .mo-article-page .content-body :deep(h6) {
   margin: var(--mo-sp-7) 0 var(--mo-sp-3);
   color: var(--mo-n900);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-reading);
   font-weight: 600;
   line-height: 1.35;
 }
 
 .mo-article-page .content-body :deep(h1) {
-  font-size: var(--mo-fs-2xl);
+  font-size: var(--mo-fs-3xl);
 }
 
 .mo-article-page .content-body :deep(h4) {
@@ -1819,6 +1646,19 @@ html.dark.theme-mo-blog .article-detail-container {
   border-radius: var(--mo-r-lg);
 }
 
+.mo-article-page .content-body :deep(figure) {
+  margin: var(--mo-sp-6) 0;
+}
+
+.mo-article-page .content-body :deep(figcaption) {
+  margin-top: var(--mo-sp-2);
+  color: var(--mo-n500);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-sm);
+  line-height: 1.6;
+  text-align: center;
+}
+
 .mo-article-page .content-body :deep(table) {
   display: block;
   width: 100%;
@@ -1828,8 +1668,8 @@ html.dark.theme-mo-blog .article-detail-container {
   border: 1px solid var(--mo-n200);
   border-collapse: collapse;
   border-radius: var(--mo-r-md);
-  font-family: var(--mo-font-sans);
-  font-size: var(--mo-fs-sm);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-md);
 }
 
 .mo-article-page .content-body :deep(th),

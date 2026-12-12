@@ -39,10 +39,10 @@ public class BlogFrontSettingController extends BaseController {
     private static final String[] BLOG_CONFIG_KEYS = {
         "blog_name", "blog_desc", "blog_author", "blog_email",
         "blog_avatar", "blog_copyright", "blog_beian",
-        "comment_enabled", "comment_review", "like_enabled", "view_count_enabled",
+        "comment_enabled", "comment_review", "view_count_enabled",
         "share_enabled", "search_enabled", "sidebar_enabled", "footer_enabled", "copyright_enabled",
         "beian_enabled",
-        "friend_link_enabled", "friend_link_apply_enabled", "guestbook_enabled",
+        "friend_link_enabled",
         "user_agreement_content", "privacy_policy_content",
         "author_title", "author_bio", "github_url", "weibo_url", "wechat_qr", "author_location", "personal_website",
         // SEO 相关键（前台动态 title/description/keywords 使用）
@@ -194,9 +194,6 @@ public class BlogFrontSettingController extends BaseController {
             case "comment_enabled":
                 settings.put(configKey, "true");
                 break;
-            case "like_enabled":
-                settings.put(configKey, "true");
-                break;
             case "view_count_enabled":
                 settings.put(configKey, "true");
                 break;
@@ -220,12 +217,6 @@ public class BlogFrontSettingController extends BaseController {
                 break;
             case "friend_link_enabled":
                 settings.put(configKey, "true");
-                break;
-            case "friend_link_apply_enabled":
-                settings.put(configKey, "false");
-                break;
-            case "guestbook_enabled":
-                settings.put(configKey, "false");
                 break;
             default:
                 settings.put(configKey, "");

@@ -20,6 +20,16 @@ describe('BlogPageHeader', () => {
     expect(wrapper.find('.test-action').text()).toBe('返回首页')
   })
 
+  it('按 variant 输出 band / inline / panel 三种骨架', () => {
+    const band = mount(BlogPageHeader, { props: { title: '文章归档' } })
+    const inline = mount(BlogPageHeader, { props: { title: '文章分类', variant: 'inline' } })
+    const panel = mount(BlogPageHeader, { props: { title: '关于', variant: 'panel' } })
+
+    expect(band.find('.mo-page-header').classes()).toContain('mo-page-header--band')
+    expect(inline.find('.mo-page-header').classes()).toContain('mo-page-header--inline')
+    expect(panel.find('.mo-page-header').classes()).toContain('mo-page-header--panel')
+  })
+
   it('没有描述和插槽时不渲染空区域', () => {
     const wrapper = mount(BlogPageHeader, { props: { title: '文章标签' } })
 

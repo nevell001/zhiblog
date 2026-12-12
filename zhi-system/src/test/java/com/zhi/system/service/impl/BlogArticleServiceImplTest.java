@@ -700,6 +700,21 @@ class BlogArticleServiceImplTest {
         verify(blogArticleMapper).getArticleArchive();
     }
 
+    @Test
+    void testGetArticleCalendar() {
+        List<java.util.Map<String, Object>> calendar = Arrays.asList(
+            java.util.Map.of("archive_month", "2026-01", "archive_day", 15, "article_count", 1),
+            java.util.Map.of("archive_month", "2026-01", "archive_day", 28, "article_count", 1)
+        );
+        when(blogArticleMapper.getArticleCalendar(2026)).thenReturn(calendar);
+
+        List<java.util.Map<String, Object>> result = blogArticleService.getArticleCalendar(2026);
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        verify(blogArticleMapper).getArticleCalendar(2026);
+    }
+
     /**
      * 测试根据标签ID查询文章
      */
@@ -1384,35 +1399,6 @@ class BlogArticleServiceImplTest {
         // 验证结果
         assertEquals(0, result);
         verify(blogArticleMapper, never()).updateArticleRecommendStatus(anyList(), any());
-    }
-
-    /**
-     * 测试点赞文章 - 成功
-     */
-    @Test
-    void testLikeArticle_Success() {
-        // 准备数据
-        when(blogArticleMapper.likeArticle(1L)).thenReturn(1);
-
-        // 执行测试
-        int result = blogArticleService.likeArticle(1L);
-
-        // 验证结果
-        assertEquals(1, result);
-        verify(blogArticleMapper).likeArticle(1L);
-    }
-
-    /**
-     * 测试点赞文章 - null ID
-     */
-    @Test
-    void testLikeArticle_Null() {
-        // 执行测试
-        int result = blogArticleService.likeArticle(null);
-
-        // 验证结果
-        assertEquals(0, result);
-        verify(blogArticleMapper, never()).likeArticle(anyLong());
     }
 
     /**

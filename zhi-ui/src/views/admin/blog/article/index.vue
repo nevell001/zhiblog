@@ -2126,7 +2126,7 @@ onMounted(async () => {
   gap: var(--mo-sp-2);
   padding: var(--mo-sp-3) 0 0;
   margin-top: auto;
-  background: linear-gradient(180deg, rgb(252 252 251 / 70%), #fcfcfb 18%);
+  background: var(--el-bg-color-overlay, #fcfcfb);
   border-top: 1px solid #e7e5e4;
 }
 

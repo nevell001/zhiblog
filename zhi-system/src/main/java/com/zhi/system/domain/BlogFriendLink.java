@@ -35,7 +35,7 @@ public class BlogFriendLink extends BaseEntity
     @Excel(name = "网站描述")
     private String description;
 
-    /** 申请人邮箱（友链申请） */
+    /** 联系邮箱 */
     @Excel(name = "申请人邮箱")
     /** 申请者邮箱：仅后台可见，前台查询不取该列，因此这里让 null 值不出现在 JSON 中 */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -51,12 +51,6 @@ public class BlogFriendLink extends BaseEntity
 
     /** 删除标志（0代表存在 1代表删除） */
     private String delFlag;
-
-    /** 图形验证码（仅前台申请时使用，不落库） */
-    private String code;
-
-    /** 图形验证码唯一标识（仅前台申请时使用，不落库） */
-    private String uuid;
 
     public void setId(Long id) 
     {
@@ -141,26 +135,6 @@ public class BlogFriendLink extends BaseEntity
     public void setDelFlag(String delFlag) 
     {
         this.delFlag = delFlag;
-    }
-
-    public void setCode(String code) 
-    {
-        this.code = code;
-    }
-
-    public String getCode() 
-    {
-        return code;
-    }
-
-    public void setUuid(String uuid) 
-    {
-        this.uuid = uuid;
-    }
-
-    public String getUuid() 
-    {
-        return uuid;
     }
 
     public String getDelFlag() 

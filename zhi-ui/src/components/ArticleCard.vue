@@ -1,5 +1,9 @@
 <template>
-  <div class="article-card" :style="{ animationDelay: `${(index ?? 0) * 0.1}s` }">
+  <BlogContentCard
+    tag="div"
+    class="article-card"
+    :style="{ animationDelay: `${(index ?? 0) * 0.1}s` }"
+  >
     <div v-if="article.coverUrl" class="article-card-cover">
       <img :src="article.coverUrl" :alt="article.title" loading="lazy" />
       <div v-if="article.categoryName" class="article-card-badge">
@@ -28,10 +32,6 @@
           <el-icon><View /></el-icon>
           {{ article.viewCount || 0 }} 阅读
         </span>
-        <span v-if="article.likeCount" class="article-card-meta-item">
-          <el-icon><Star /></el-icon>
-          {{ article.likeCount }} 点赞
-        </span>
         <span v-if="article.commentCount" class="article-card-meta-item">
           <el-icon><ChatDotRound /></el-icon>
           {{ article.commentCount }} 评论
@@ -52,11 +52,12 @@
         </router-link>
       </div>
     </div>
-  </div>
+  </BlogContentCard>
 </template>
 
 <script setup lang="ts">
-import { ArrowRight, Calendar, ChatDotRound, Star, View } from '@element-plus/icons-vue'
+import { ArrowRight, Calendar, ChatDotRound, View } from '@element-plus/icons-vue'
+import BlogContentCard from './BlogContentCard.vue'
 
 interface ArticleCardTag {
   id: number | string
@@ -72,7 +73,6 @@ export interface ArticleCardItem {
   isTop?: number
   isRecommend?: number
   viewCount?: number
-  likeCount?: number
   commentCount?: number
   summary?: string
   content?: string
@@ -98,19 +98,9 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  border-radius: var(--mo-r-md);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.2s ease;
   opacity: 0;
   animation: articleCardIn 0.6s ease forwards;
-}
-
-.article-card:hover {
-  border-color: rgba(79, 70, 229, 0.1);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-  transform: translateY(-4px);
 }
 
 .article-card-cover {
@@ -118,7 +108,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   /* 与封面上传裁剪比例（3:1）一致：裁什么显示什么 */
   aspect-ratio: 3 / 1;
   overflow: hidden;
-  background: linear-gradient(45deg, var(--mo-n100), var(--mo-n200));
+  background: var(--mo-n100);
 }
 
 .article-card-cover img {
@@ -194,12 +184,8 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   color: var(--mo-n900);
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: linear-gradient(135deg, var(--mo-n900), var(--mo-n800));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: color 0.2s ease;
 }
 
 .article-card-title a:hover {
@@ -221,14 +207,14 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   align-items: center;
   gap: var(--mo-sp-2);
   padding: var(--mo-sp-1) var(--mo-sp-2);
-  background: rgba(102, 102, 102, 0.05);
+  background: var(--mo-n100);
   border-radius: var(--mo-r-sm);
   transition: background-color 0.3s ease;
 }
 
 .article-card-meta-item:hover {
   color: var(--mo-p600);
-  background: rgba(79, 70, 229, 0.1);
+  background: var(--mo-p50);
 }
 
 .article-card-meta-item .el-icon {
@@ -257,35 +243,17 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
 }
 
 .article-card-tag {
-  position: relative;
-  overflow: hidden;
   padding: var(--mo-sp-2) var(--mo-sp-4);
   color: var(--mo-p700);
   font-size: var(--mo-fs-sm);
   font-weight: 600;
   background: var(--mo-p50);
   border-radius: var(--mo-r-md);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.article-card-tag::before {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
-  content: '';
+  transition: background-color 0.2s ease;
 }
 
 .article-card-tag:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
-}
-
-.article-card-tag:hover::before {
-  left: 100%;
+  background: var(--mo-p100);
 }
 
 .article-card-footer {
@@ -315,7 +283,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--mo-p600), var(--mo-p800));
+  background: var(--mo-p600);
   transition: width 0.3s ease;
   content: '';
 }
@@ -381,7 +349,7 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
 @media (max-width: 480px) {
   .article-card {
     border-radius: var(--mo-r-sm);
-    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 8px color-mix(in srgb, var(--mo-n900) 8%, transparent);
   }
 
   .article-card-content {
@@ -400,29 +368,15 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
   }
 }
 
-html.dark .article-card {
-  background: var(--mo-n800);
-  border-color: var(--mo-n800);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-html.dark .article-card:hover {
-  border-color: rgba(79, 70, 229, 0.2);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-}
-
 html.dark .article-card-badge {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.2);
+  background: color-mix(in srgb, var(--mo-p600) 20%, transparent);
   border-color: var(--mo-p600);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 html.dark .article-card-title a {
-  background: linear-gradient(135deg, var(--mo-n100), var(--mo-n200));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--mo-n100);
 }
 
 html.dark .article-card-title a:hover {
@@ -440,7 +394,7 @@ html.dark .article-card-meta-item {
 
 html.dark .article-card-meta-item:hover {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.15);
+  background: color-mix(in srgb, var(--mo-p600) 15%, transparent);
 }
 
 html.dark .article-card-summary {

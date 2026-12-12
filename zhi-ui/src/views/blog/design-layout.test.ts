@@ -12,6 +12,11 @@ const categoryView = readFileSync(resolve(__dirname, 'category/index.vue'), 'utf
 const tagView = readFileSync(resolve(__dirname, 'tag/index.vue'), 'utf8')
 const archiveView = readFileSync(resolve(__dirname, 'archive/index.vue'), 'utf8')
 const aboutView = readFileSync(resolve(__dirname, 'about.vue'), 'utf8')
+const articleCard = readFileSync(resolve(__dirname, '../../components/ArticleCard.vue'), 'utf8')
+const articleListSkeleton = readFileSync(
+  resolve(__dirname, '../../components/ArticleListSkeleton.vue'),
+  'utf8'
+)
 
 const publicBlogSurfaces = [
   homeView,
@@ -27,10 +32,33 @@ const publicBlogSurfaces = [
 ]
 
 describe('blog design layout guards', () => {
-  it('首页搜索框应在 hero 区域居中', () => {
+  it('公共博客页面不应使用装饰性渐变', () => {
+    const sources = [
+      homeView,
+      articleDetailView,
+      blogLayout,
+      categoryView,
+      tagView,
+      archiveView,
+      aboutView,
+      articleCard,
+      articleListSkeleton
+    ]
+    for (const source of sources) {
+      expect(source).not.toMatch(/gradient/i)
+    }
+  })
+
+  it('首页 hero 使用左对齐编辑式布局，不再使用居中渐变横幅', () => {
+    expect(homeView).toContain('class="hero-inner"')
+    expect(homeView).toContain('class="hero-feature"')
+    expect(homeView).toContain('class="feature-cover"')
+    expect(homeView).toContain('aspect-ratio: 3 / 1')
+    expect(homeView).toContain('class="feed-item"')
     expect(homeView).toContain('text-align: center;')
-    // 上外边距走 --mo-sp-6（=24px），左右 auto 保持水平居中
-    expect(homeView).toContain('margin: var(--mo-sp-6) auto 0;')
+    expect(homeView).toContain('margin: 0 auto;')
+    expect(homeView).toContain('font-family: var(--mo-font-reading);')
+    expect(homeView).not.toContain('linear-gradient(135deg, var(--mo-p600), var(--mo-p800))')
   })
 
   it('首页分类导航和热门标签应能跳转到对应列表页', () => {
@@ -106,7 +134,9 @@ describe('blog design layout guards', () => {
   it('关于页应降噪为当前主题页面结构', () => {
     expect(aboutView).toContain('class="about-page mo-about-page"')
     expect(aboutView).toContain('class="about-shell"')
-    expect(aboutView).toContain('class="about-panel about-hero"')
+    expect(aboutView).toContain('<BlogPageHeader')
+    expect(aboutView).toContain('variant="panel"')
+    expect(aboutView).toContain('class="about-stat-strip"')
     expect(aboutView).toContain('var(--mo-p600)')
     expect(aboutView).toContain('var(--mo-n50)')
     expect(aboutView).not.toContain('email-icon')

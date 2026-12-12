@@ -54,10 +54,10 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 })
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  background: var(--mo-n0);
+  border: 1px solid var(--mo-n100);
   border-radius: var(--mo-r-md);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--mo-shadow-sm);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
   animation: skeletonCardIn 0.6s ease forwards;
@@ -67,7 +67,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 6 })
   position: relative;
   height: 200px;
   overflow: hidden;
-  background: linear-gradient(45deg, var(--mo-n100), var(--mo-n200));
+  background: var(--mo-n100);
 }
 
 .skeleton-body {

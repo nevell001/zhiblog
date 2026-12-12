@@ -383,19 +383,6 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="岗位">
-              <el-select v-model="form.postIds" multiple placeholder="请选择">
-                <el-option
-                  v-for="item in postOptions"
-                  :key="item.postId"
-                  :label="item.postName"
-                  :value="item.postId"
-                  :disabled="item.status == 1"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
             <el-form-item label="角色">
               <el-select v-model="form.roleIds" multiple placeholder="请选择">
                 <el-option
@@ -511,7 +498,6 @@ const deptName = ref('')
 const deptOptions = ref(undefined)
 const enabledDeptOptions = ref(undefined)
 const initPassword = ref(undefined)
-const postOptions = ref([])
 const roleOptions = ref([])
 /*** 用户导入参数 */
 const upload = reactive({
@@ -785,7 +771,6 @@ function reset() {
     sex: undefined,
     status: '0',
     remark: undefined,
-    postIds: [],
     roleIds: []
   }
   proxy.resetForm('userRef')
@@ -801,7 +786,6 @@ function cancel() {
 function handleAdd() {
   reset()
   getUser().then(response => {
-    postOptions.value = response.posts
     roleOptions.value = response.roles
     open.value = true
     title.value = '添加用户'
@@ -816,9 +800,7 @@ function handleUpdate(row) {
   const userId = row.userId || ids.value
   getUser(userId).then(response => {
     form.value = response.data
-    postOptions.value = response.posts
     roleOptions.value = response.roles
-    form.value.postIds = response.postIds
     form.value.roleIds = response.roleIds
     open.value = true
     title.value = '修改用户'

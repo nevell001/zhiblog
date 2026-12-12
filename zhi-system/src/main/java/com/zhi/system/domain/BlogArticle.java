@@ -100,6 +100,9 @@ public class BlogArticle extends BaseEntity
     /** 归档日期（非数据库字段，用于查询） */
     private String archiveDate;
 
+    /** 归档日（非数据库字段，用于按天筛选） */
+    private Integer archiveDay;
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -343,6 +346,16 @@ public class BlogArticle extends BaseEntity
     public String getArchiveDate()
     {
         return archiveDate;
+    }
+
+    public void setArchiveDay(Integer archiveDay)
+    {
+        this.archiveDay = archiveDay;
+    }
+
+    public Integer getArchiveDay()
+    {
+        return archiveDay;
     }
 
     @Override

@@ -3,10 +3,7 @@
     <BlogPageShell class="legal-page mo-legal-page" width="narrow">
       <div class="legal-shell">
         <section class="legal-panel">
-          <header class="legal-head">
-            <span class="section-label">Legal</span>
-            <h1 class="legal-title">{{ pageTitle }}</h1>
-          </header>
+          <BlogPageHeader variant="inline" :title="pageTitle" />
           <div class="legal-content" v-html="contentHtml"></div>
         </section>
       </div>
@@ -19,6 +16,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
+import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
 import { sanitizeArticleContent } from '@/utils/sanitize'
@@ -82,26 +80,6 @@ onMounted(() => {
   box-shadow: var(--mo-shadow-sm);
 }
 
-.section-label {
-  display: inline-flex;
-  margin-bottom: var(--mo-sp-3);
-  padding: var(--mo-sp-1) var(--mo-sp-3);
-  border-radius: var(--mo-r-full);
-  background: var(--mo-p50);
-  color: var(--mo-p700);
-  font-size: var(--mo-fs-xs);
-  font-weight: 700;
-}
-
-.legal-title {
-  margin: 0;
-  color: var(--mo-n900);
-  font-family: var(--mo-font-serif);
-  font-size: var(--mo-fs-2xl);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
 .legal-content {
   margin-top: var(--mo-sp-5);
   color: var(--mo-n700);
@@ -141,12 +119,6 @@ html.dark .legal-panel {
   background: var(--mo-n800);
 }
 
-html.dark .section-label {
-  background: var(--mo-p50);
-  color: var(--mo-p300);
-}
-
-html.dark .legal-title,
 html.dark .legal-content :deep(h3) {
   color: var(--mo-n200);
 }

@@ -14,18 +14,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.zhi.common.annotation.Log;
 import com.zhi.common.annotation.Anonymous;
-import com.zhi.common.annotation.RateLimiter;
 import com.zhi.common.core.controller.BaseController;
 import com.zhi.common.core.domain.AjaxResult;
 import com.zhi.common.enums.BusinessType;
-import com.zhi.common.enums.LimitType;
 import com.zhi.common.cache.annotation.BlogCacheEvict;
 import com.zhi.common.constant.CacheConstants;
 import com.zhi.system.domain.BlogFriendLink;
 import com.zhi.system.service.IBlogFriendLinkService;
-import com.zhi.system.service.IBlogSettingService;
-import com.zhi.system.service.ICaptchaService;
-import com.zhi.common.utils.BlogSwitchUtils;
 import com.zhi.common.utils.poi.ExcelUtil;
 import com.zhi.common.core.page.TableDataInfo;
 
@@ -41,12 +36,6 @@ public class BlogFriendLinkController extends BaseController
 {
     @Autowired
     private IBlogFriendLinkService blogFriendLinkService;
-
-    @Autowired
-    private IBlogSettingService blogSettingService;
-
-    @Autowired
-    private ICaptchaService captchaService;
 
     /**
      * 查询友情链接列表
@@ -69,68 +58,6 @@ public class BlogFriendLinkController extends BaseController
     {
         List<BlogFriendLink> list = blogFriendLinkService.selectFrontFriendLinkList();
         return success(list);
-    }
-
-    /**
-     * 前台申请友情链接（提交后进入待审核状态 status=2）
-     */
-    @Anonymous
-    @RateLimiter(key = "blog:friendLink:apply:", time = 60, count = 5, limitType = LimitType.IP)
-    @PostMapping("/apply")
-    public AjaxResult apply(@RequestBody BlogFriendLink blogFriendLink)
-    {
-        String name = blogFriendLink.getName();
-        String url = blogFriendLink.getUrl();
-        if (name == null || name.trim().isEmpty())
-        {
-            return error("网站名称不能为空");
-        }
-        if (name.trim().length() > 64)
-        {
-            return error("网站名称不能超过64个字符");
-        }
-        if (url == null || url.trim().isEmpty())
-        {
-            return error("网站地址不能为空");
-        }
-        if (url.trim().length() > 255)
-        {
-            return error("网站地址不能超过255个字符");
-        }
-        if (blogFriendLink.getEmail() != null && blogFriendLink.getEmail().length() > 100)
-        {
-            return error("邮箱长度不能超过100个字符");
-        }
-
-        blogFriendLink.setId(null);
-        blogFriendLink.setName(name.trim());
-        blogFriendLink.setUrl(url.trim());
-        if (blogFriendLink.getDescription() != null && blogFriendLink.getDescription().length() > 255)
-        {
-            blogFriendLink.setDescription(blogFriendLink.getDescription().substring(0, 255));
-        }
-        if (blogFriendLink.getLogo() != null && blogFriendLink.getLogo().length() > 255)
-        {
-            blogFriendLink.setLogo(blogFriendLink.getLogo().substring(0, 255));
-        }
-        // 前台是否开放友链申请（后台开关，默认开放）
-        String applyEnabled = blogSettingService.selectSettingValueByKey("friend_link_apply_enabled");
-        if (BlogSwitchUtils.isOff(applyEnabled))
-        {
-            return error("本站暂未开放友链申请");
-        }
-
-        // 图形验证码：仅在验证码启用时校验（与登录/注册同一开关）
-        captchaService.validate(blogFriendLink.getCode(), blogFriendLink.getUuid());
-
-        blogFriendLink.setStatus("2"); // 待审核
-        blogFriendLink.setDelFlag("0");
-        if (blogFriendLink.getSort() == null)
-        {
-            blogFriendLink.setSort(0);
-        }
-        blogFriendLink.setCreateBy("游客申请");
-        return toAjax(blogFriendLinkService.insertBlogFriendLink(blogFriendLink));
     }
 
     /**

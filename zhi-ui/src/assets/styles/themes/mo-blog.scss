@@ -55,8 +55,14 @@
   /* 字体栈：Inter / Noto Serif SC / JetBrains Mono 从未通过 @font-face
      或外链加载，写在这里只会白白回退；已删除，保留原本实际生效的顺序
      （PingFang SC / Microsoft YaHei / system-ui；Georgia；Fira Code / Consolas）。 */
-  --mo-font-sans: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --mo-font-serif: Georgia, 'Songti SC', serif;
+  --mo-font-ui:
+    'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', system-ui,
+    sans-serif;
+  --mo-font-reading:
+    Georgia, 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  /* 兼容旧组件：新代码优先使用 --mo-font-ui / --mo-font-reading */
+  --mo-font-sans: var(--mo-font-ui);
+  --mo-font-serif: var(--mo-font-reading);
   --mo-font-mono: 'Fira Code', Consolas, monospace;
   --mo-r-sm: 6px;
   --mo-r-md: 8px;
@@ -95,19 +101,29 @@
   --mo-sp-10: 64px;
   --mo-sp-11: 80px;
   --mo-sp-12: 96px;
-  /* 页面骨架：固定导航避让、左右留白与三档内容宽度，避免各页面再写 84/96px、860/960/1200px */
+  /* 页面骨架：固定导航避让、左右留白与内容宽度。
+     宽度映射（新增页面按类型选，不再手写数值）：
+     - wide 1200：首页、分类/标签总览与详情
+     - standard 1000：关于等个人资料页
+     - narrow 880：搜索、归档、自定义页、协议、作者页
+     - reading 1240：文章详情三栏（正文仍限制 680） */
   --mo-page-pad-top: 84px;
   --mo-page-pad-x: 24px;
   --mo-page-pad-bottom: 72px;
   --mo-page-width-narrow: 880px;
   --mo-page-width-standard: 1000px;
   --mo-page-width-wide: 1200px;
+  /* 文章详情三栏布局（目录 / 正文 / 侧栏）；正文自身仍限制 680px */
+  --mo-page-width-reading: 1240px;
+  /* 二级页面统一标题尺度：移动端 28px，桌面端 48px，中间随视口平滑缩放 */
+  --mo-page-title-size: clamp(var(--mo-fs-3xl), 4vw, var(--mo-fs-6xl));
+  /* 首页编辑式 hero 标题：比二级页面略大，但不使用装饰性渐变 */
+  --mo-home-title-size: clamp(var(--mo-fs-4xl), 5vw, var(--mo-fs-7xl));
   /* 认证页：登录/注册/找回密码共用同一张卡片尺度与页面底色 */
   --mo-auth-card-width: 420px;
   --mo-auth-card-padding: var(--mo-sp-7);
   --mo-auth-card-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
-  --mo-auth-page-bg:
-    radial-gradient(circle at top left, var(--mo-p50), transparent 32%), var(--mo-n50);
+  --mo-auth-page-bg: var(--mo-n50);
   /* TagsView 标签栏变量 - 全局默认值（浅色模式） */
   --tags-bg: #fff;
   --tags-item-border: #d8dce5;
@@ -292,7 +308,7 @@ html.theme-mo-blog {
 
 .theme-mo-blog .brand-logo,
 .theme-mo-blog .footer-logo {
-  background: linear-gradient(135deg, var(--mo-p600), var(--mo-a500));
+  background: var(--mo-p600);
   border-radius: var(--mo-r-md);
   box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
 }
@@ -331,9 +347,7 @@ html.theme-mo-blog {
 
 .theme-mo-blog .hero-section {
   min-height: 430px;
-  background:
-    radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.34), transparent 30%),
-    linear-gradient(135deg, var(--mo-p900), var(--mo-p600) 52%, var(--mo-a500));
+  background: var(--mo-p700);
 }
 
 .theme-mo-blog .hero-wave-bg {
@@ -421,9 +435,7 @@ html.dark.theme-mo-blog .article-actions {
 }
 
 .theme-mo-blog .cta-inner {
-  background:
-    radial-gradient(circle at 78% 22%, rgba(236, 72, 153, 0.25), transparent 30%),
-    linear-gradient(135deg, var(--mo-p800), var(--mo-p600));
+  background: var(--mo-p700);
   border-radius: var(--mo-r-xl);
 }
 
@@ -437,7 +449,7 @@ html.dark.theme-mo-blog .article-actions {
 
 .theme-mo-blog .article-header {
   padding-top: var(--mo-sp-12);
-  background: linear-gradient(180deg, var(--mo-p50), rgba(250, 250, 249, 0));
+  background: var(--mo-p50);
   text-align: center;
 }
 
@@ -509,7 +521,7 @@ html.dark.theme-mo-blog .article-actions {
 }
 
 .theme-mo-blog .sidebar-container {
-  background: linear-gradient(180deg, var(--mo-n900), #171312);
+  background: var(--mo-n900);
   border-right: 1px solid rgba(250, 250, 249, 0.08);
   box-shadow: none;
 }
@@ -865,9 +877,7 @@ html.dark.theme-mo-blog .tags-view-container .contextmenu li:hover {
 
 .theme-mo-blog .login,
 .theme-mo-blog .register {
-  background:
-    radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.22), transparent 28%),
-    linear-gradient(135deg, var(--mo-p900), var(--mo-p600) 54%, var(--mo-a500));
+  background: var(--mo-p700);
 }
 
 .theme-mo-blog .login-form,
@@ -975,9 +985,9 @@ html.dark.theme-mo-blog .tags-view-container {
 
 .theme-mo-blog .blog-layout .brand-logo,
 .theme-mo-blog .blog-layout .footer-logo {
-  background: linear-gradient(135deg, var(--mo-p600), var(--mo-a500));
+  background: var(--mo-p600);
   border-radius: var(--mo-r-md);
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+  box-shadow: none;
 }
 
 .theme-mo-blog .blog-layout .brand-name,
@@ -1097,9 +1107,7 @@ html.dark.theme-mo-blog .blog-layout .footer-logo {
 
 .theme-mo-blog .blog-home-v2 .hero-section {
   min-height: 430px;
-  background:
-    radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.34), transparent 30%),
-    linear-gradient(135deg, var(--mo-p900), var(--mo-p600) 52%, var(--mo-a500));
+  background: var(--mo-p700);
 }
 
 .theme-mo-blog .blog-home-v2 .hero-title {
@@ -1213,9 +1221,7 @@ html.dark.theme-mo-blog .mo-home-page .home-hero .search-box input {
 .theme-mo-blog .blog-home-v2 .cta-inner {
   padding: var(--mo-sp-9);
   border-radius: var(--mo-r-xl);
-  background:
-    radial-gradient(circle at 78% 22%, rgba(236, 72, 153, 0.25), transparent 30%),
-    linear-gradient(135deg, var(--mo-p800), var(--mo-p600));
+  background: var(--mo-p700);
 }
 
 .theme-mo-blog .blog-home-v2 .cta-btn {
@@ -1228,7 +1234,7 @@ html.dark.theme-mo-blog .mo-home-page .home-hero .search-box input {
 }
 
 .theme-mo-blog .article-detail-container .article-header {
-  background: linear-gradient(180deg, var(--mo-p50), rgba(250, 250, 249, 0));
+  background: var(--mo-p50);
   text-align: center;
 }
 
@@ -1273,7 +1279,7 @@ html.dark.theme-mo-blog .article-detail-container .not-found-container {
 }
 
 html.dark.theme-mo-blog .article-detail-container .article-header {
-  background: linear-gradient(180deg, var(--mo-p900), rgba(28, 25, 23, 0));
+  background: var(--mo-n900);
 }
 
 html.dark.theme-mo-blog .article-detail-container .article-title,
@@ -1370,7 +1376,7 @@ html.dark.theme-mo-blog .navbar .avatar-wrapper .user-avatar {
 
 /* 侧边栏渐变：从 n900 到更深的棕色（#171312），装饰性效果 */
 html.dark.theme-mo-blog .sidebar-container {
-  background: linear-gradient(180deg, var(--mo-n900), #171312);
+  background: var(--mo-n900);
   border-right-color: var(--mo-n700);
 }
 
@@ -1916,6 +1922,24 @@ html.dark.theme-mo-blog .mo-auth-page .el-input__inner {
 html.dark.theme-mo-blog .el-input__inner::placeholder,
 html.dark.theme-mo-blog .mo-auth-page .el-input__inner::placeholder {
   color: var(--mo-n400) !important;
+}
+
+/* ===== 博客前台 Element 主色桥接 =====
+   公共页面（.blog-layout / 认证页）统一使用 Mo-Blog 靛蓝主色，
+   避免出现「Element 按钮蓝、--mo-p* 装饰靛蓝」的混用。
+   Element Plus 依赖以下 light/dark 派生色，必须一起覆盖。 */
+.blog-layout,
+body.blog-theme,
+.mo-auth-page {
+  --el-color-primary: var(--mo-p600);
+  --el-color-primary-light-3: color-mix(in srgb, var(--mo-p600) 70%, #ffffff);
+  --el-color-primary-light-5: color-mix(in srgb, var(--mo-p600) 50%, #ffffff);
+  --el-color-primary-light-7: color-mix(in srgb, var(--mo-p600) 30%, #ffffff);
+  --el-color-primary-light-8: color-mix(in srgb, var(--mo-p600) 20%, #ffffff);
+  --el-color-primary-light-9: color-mix(in srgb, var(--mo-p600) 10%, #ffffff);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--mo-p600) 80%, #000000);
+  /* 靛蓝底配白字（#4f46e5 上约 6.3:1），不要沿用 Tech Blue 深墨色 */
+  --mo-on-primary: #ffffff;
 }
 
 /* ===== 深色补丁：标题/正文色阶 =====

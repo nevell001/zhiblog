@@ -12,7 +12,6 @@ interface BlogSettingsState {
   blog_beian: string
   comment_enabled: boolean
   comment_review: boolean
-  like_enabled: boolean
   view_count_enabled: boolean
   share_enabled: boolean
   search_enabled: boolean
@@ -20,8 +19,6 @@ interface BlogSettingsState {
   footer_enabled: boolean
   copyright_enabled: boolean
   beian_enabled: boolean
-  friend_link_apply_enabled: boolean
-  guestbook_enabled: boolean
   user_agreement_content: string
   privacy_policy_content: string
   author_title: string
@@ -54,7 +51,6 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
       // 功能设置
       comment_enabled: true,
       comment_review: true,
-      like_enabled: true,
       view_count_enabled: true,
       share_enabled: true,
       search_enabled: true,
@@ -62,8 +58,6 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
       footer_enabled: true,
       copyright_enabled: true,
       beian_enabled: false,
-      friend_link_apply_enabled: false,
-      guestbook_enabled: false,
 
       // 其他设置
       user_agreement_content: '',
