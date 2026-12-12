@@ -19,31 +19,23 @@ withDefaults(defineProps<{ label: string; value: string | number; align?: 'cente
 <style lang="scss" scoped>
 .stat-card {
   display: flex;
+  align-items: flex-start;
+  gap: var(--mo-sp-2);
   height: 100%;
-  padding: 20px;
+  min-height: 84px;
+  padding: var(--mo-sp-4) var(--mo-sp-5);
   background: var(--el-bg-color-overlay);
-  border: 1px solid var(--el-border-color);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 4px;
-}
-
-.stat-card--center {
-  flex-direction: column;
-  justify-content: space-between;
-  text-align: center;
-}
-
-.stat-card--left {
-  flex-direction: row;
-  align-items: center;
-  gap: 20px;
-  text-align: left;
+  box-shadow: none;
 }
 
 .stat-card__icon {
   flex: none;
-  font-size: 40px;
+  margin-top: 2px;
+  color: var(--el-text-color-secondary);
+  font-size: var(--el-font-size-base);
   line-height: 1;
-  color: var(--el-color-primary);
 }
 
 .stat-card__body {
@@ -52,18 +44,18 @@ withDefaults(defineProps<{ label: string; value: string | number; align?: 'cente
 }
 
 .stat-card__label {
-  margin-bottom: 10px;
+  margin-bottom: var(--mo-sp-1);
   color: var(--el-text-color-secondary);
-  font-size: 14px;
-}
-
-.stat-card--left .stat-card__label {
-  margin-bottom: 5px;
+  font-size: var(--el-font-size-small);
+  line-height: 1.4;
 }
 
 .stat-card__value {
   color: var(--el-text-color-primary);
-  font-size: 24px;
-  font-weight: bold;
+  font-family: var(--mo-font-reading);
+  font-size: var(--admin-font-size-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.15;
 }
 </style>

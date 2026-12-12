@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, watchEffect, onUnmounted } from 'vue'
+import { computed, ref, watch, watchEffect, onMounted, onUnmounted } from 'vue'
 import { useWindowSize } from '@vueuse/core'
 import Sidebar from './components/Sidebar/index.vue'
 import { AppMain, Navbar, Settings, TagsView } from './components'
@@ -72,9 +72,13 @@ function setLayout() {
   settingRef.value.openSetting()
 }
 
-// 组件卸载时清理
+// 后台主题类挂到 body，覆盖 Teleport 到 body 的弹层，同时不影响博客前台
+onMounted(() => {
+  document.body.classList.add('admin-theme')
+})
+
 onUnmounted(() => {
-  // Watchers will be automatically cleaned up by Vue 3
+  document.body.classList.remove('admin-theme')
 })
 
 defineOptions({

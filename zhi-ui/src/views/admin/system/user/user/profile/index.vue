@@ -1010,11 +1010,11 @@ function onSwitchProfileTab(event: Event) {
 /* ===== 深色模式 =====
    个人中心的亮色样式大量引用 --mo-n* 变量，深色下需反转色阶。
    为与各主题深色配色一致：
-   - 默认主题（Tech Blue 深蓝）：将 --mo-n* 映射到 --el-* 变量（#0a192f/#112240 系）
+   - 默认主题（后台石墨色）：将 --mo-n* 映射到 --el-* 变量（#0a192f/#112240 系）
    - Mo-Blog 主题（中性深棕）：用 mo-blog 棕色色阶反转
    两种映射都使背景变深、文字变浅，自动适配所有引用变量的子元素。 */
 
-/* 默认主题深色：映射到 Tech Blue 深蓝系（与其他管理页面一致） */
+/* 默认主题深色：映射到 后台石墨色系（与其他管理页面一致） */
 html.dark .profile-page {
   --mo-n0: var(--el-bg-color-overlay);
   --mo-n50: var(--el-bg-color);

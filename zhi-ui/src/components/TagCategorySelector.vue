@@ -36,6 +36,9 @@
           :placeholder="placeholder"
           clearable
           filterable
+          allow-create
+          default-first-option
+          no-data-text="输入名称后回车自动创建"
           collapse-tags
           collapse-tags-tooltip
           style="width: 100%; margin-bottom: 10px"
@@ -50,7 +53,7 @@
             <div style="display: flex; align-items: center">
               <el-tag
                 :style="{
-                  backgroundColor: tag.color || '#409EFF',
+                  backgroundColor: tag.color || '#4f46e5',
                   color: 'white',
                   border: 'none'
                 }"
@@ -71,7 +74,7 @@
               v-for="tag in selectedTagsDisplay"
               :key="tag.id || tag.tagId"
               :style="{
-                backgroundColor: tag.color || '#409EFF',
+                backgroundColor: tag.color || '#4f46e5',
                 color: 'white',
                 border: 'none',
                 margin: '2px 4px 2px 0'
@@ -83,20 +86,6 @@
               {{ tag.name || tag.tagName }}
             </el-tag>
           </div>
-        </div>
-
-        <!-- 快速添加标签 -->
-        <div v-if="allowQuickAdd" class="quick-add-tag">
-          <el-input
-            v-model="newTagName"
-            placeholder="输入新标签名称"
-            size="small"
-            style="width: 200px; margin-right: 8px"
-            @keyup.enter="addNewTag"
-          />
-          <el-button type="primary" size="small" :disabled="!newTagName.trim()" @click="addNewTag">
-            添加标签
-          </el-button>
         </div>
       </div>
     </el-form-item>
@@ -127,10 +116,6 @@ const props = defineProps({
     type: Boolean,
     default: true
   },
-  allowQuickAdd: {
-    type: Boolean,
-    default: true
-  },
   placeholder: {
     type: String,
     default: '请选择标签'
@@ -143,7 +128,6 @@ const emit = defineEmits(['update:selectedTags', 'update:selectedCategory', 'cha
 // 响应式数据
 const categoryOptions = ref([])
 const tagOptions = ref([])
-const newTagName = ref('')
 
 // 计算属性
 const localSelectedCategory = computed({
@@ -172,8 +156,82 @@ const handleCategoryChange = value => {
   localSelectedCategory.value = value
 }
 
-const handleTagChange = value => {
-  localSelectedTags.value = value
+const creatingTag = ref(false)
+
+const getTagId = tag => tag.id ?? tag.tagId
+
+const findTagByName = name =>
+  tagOptions.value.find(
+    tag => (tag.name || tag.tagName || '').trim().toLowerCase() === name.trim().toLowerCase()
+  )
+
+/** 输入框中回车创建的新标签是字符串；数字才是已有标签 ID。 */
+const isExistingTagId = value => typeof value === 'number'
+
+const handleTagChange = async value => {
+  if (creatingTag.value) return
+
+  const selected = Array.isArray(value) ? value : []
+  const names = selected
+    .filter(item => typeof item === 'string')
+    .map(name => name.trim())
+    .filter(Boolean)
+  const tagIds = selected.filter(isExistingTagId).map(Number)
+
+  if (names.length === 0) {
+    localSelectedTags.value = [...new Set(tagIds)]
+    return
+  }
+
+  creatingTag.value = true
+  try {
+    const nextIds = [...new Set(tagIds)]
+    for (const name of [...new Set(names)]) {
+      let tag = findTagByName(name)
+      if (!tag) {
+        try {
+          const response = await addTag({
+            name,
+            color: getTagColor(name),
+            description: `自动创建的标签：${name}`
+          })
+
+          if (response.code === 200) {
+            await getTagList()
+            tag = findTagByName(name)
+            ElMessage.success(`已创建标签「${name}」`)
+          } else if (!String(response.msg || '').includes('已存在')) {
+            ElMessage.error(response.msg || `创建标签「${name}」失败`)
+          } else {
+            // 并发创建或前端列表过期：重新拉取后按名称复用已有标签
+            await getTagList()
+            tag = findTagByName(name)
+          }
+        } catch (error) {
+          console.error('创建标签失败:', error)
+          ElMessage.error(`创建标签「${name}」失败`)
+        }
+      }
+
+      if (tag) {
+        const tagId = getTagId(tag)
+        if (typeof tagId !== 'undefined') {
+          nextIds.push(Number(tagId))
+        }
+      }
+    }
+
+    localSelectedTags.value = [...new Set(nextIds)]
+  } finally {
+    creatingTag.value = false
+  }
+}
+
+const getTagColor = name => {
+  const colors = ['#4f46e5', '#0f766e', '#9a3412', '#7c3aed', '#334155', '#b45309']
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return colors[hash % colors.length]
 }
 
 const removeTag = tagId => {
@@ -183,84 +241,6 @@ const removeTag = tagId => {
     currentTags.splice(index, 1)
     localSelectedTags.value = currentTags
   }
-}
-
-const addNewTag = async () => {
-  if (!newTagName.value.trim()) {
-    ElMessage.warning('请输入标签名称')
-    return
-  }
-
-  // 检查标签是否已存在
-  const existingTag = tagOptions.value.find(
-    tag => (tag.name || tag.tagName) === newTagName.value.trim()
-  )
-
-  if (existingTag) {
-    ElMessage.warning('标签已存在')
-    // 如果标签存在但未选中，则选中它
-    const tagId = existingTag.id || existingTag.tagId
-    if (!localSelectedTags.value.includes(tagId)) {
-      localSelectedTags.value = [...localSelectedTags.value, tagId]
-    }
-    newTagName.value = ''
-    return
-  }
-
-  try {
-    // 创建新标签
-    const newTag = {
-      name: newTagName.value.trim(),
-      color: getRandomColor(),
-      description: `自动创建的标签：${newTagName.value.trim()}`
-    }
-
-    const response = await addTag(newTag)
-
-    if (response.code === 200) {
-      ElMessage.success('标签创建成功')
-
-      // 重新加载标签列表
-      await getTagList()
-
-      // 自动选中新创建的标签
-      const createdTag = tagOptions.value.find(
-        tag => (tag.name || tag.tagName) === newTagName.value.trim()
-      )
-
-      if (createdTag) {
-        const tagId = createdTag.id || createdTag.tagId
-        if (!localSelectedTags.value.includes(tagId)) {
-          localSelectedTags.value = [...localSelectedTags.value, tagId]
-        }
-      }
-
-      newTagName.value = ''
-    } else {
-      ElMessage.error(response.msg || '创建标签失败')
-    }
-  } catch (error) {
-    console.error('创建标签失败:', error)
-    ElMessage.error('创建标签失败')
-  }
-}
-
-const getRandomColor = () => {
-  const colors = [
-    '#FF6B6B',
-    '#4ECDC4',
-    '#45B7D1',
-    '#96CEB4',
-    '#FECA57',
-    '#FF9FF3',
-    '#54A0FF',
-    '#5F27CD',
-    '#00D2D3',
-    '#FF9F43',
-    '#10AC84',
-    '#EE5A24'
-  ]
-  return colors[Math.floor(Math.random() * colors.length)]
 }
 
 const getCategoryList = async () => {
@@ -314,14 +294,14 @@ defineExpose({
 .selected-tags {
   margin-top: 10px;
   padding: 10px;
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   border-radius: 4px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-lighter);
 }
 
 .selected-tags-label {
   font-size: 12px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   margin-bottom: 8px;
   font-weight: 500;
 }
@@ -332,52 +312,13 @@ defineExpose({
   gap: 4px;
 }
 
-.quick-add-tag {
-  margin-top: 10px;
-  padding: 10px;
-  background-color: #fafbfc;
-  border-radius: 4px;
-  border: 1px dashed #d9d9d9;
-  display: flex;
-  align-items: center;
-}
-
-.quick-add-tag:hover {
-  border-color: #409eff;
-  background-color: #f0f9ff;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .quick-add-tag {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .quick-add-tag .el-input {
-    width: 100% !important;
-    margin-right: 0 !important;
-    margin-bottom: 8px;
-  }
-}
-
 /* 深色模式：标签选择器浅色背景/边框/文字适配 */
 html.dark .selected-tags {
-  background-color: var(--el-bg-color-overlay, #112240);
-  border-color: var(--el-border-color, #112240);
+  background-color: var(--el-bg-color-overlay, #292524);
+  border-color: var(--el-border-color, #292524);
 }
 
 html.dark .selected-tags-label {
-  color: var(--el-text-color-regular, #ccd6f6);
-}
-
-html.dark .quick-add-tag {
-  background-color: var(--el-bg-color-overlay, #112240);
-  border-color: var(--el-border-color, #112240);
-}
-
-html.dark .quick-add-tag:hover {
-  border-color: var(--el-color-primary, #00d4ff);
-  background-color: var(--el-color-primary-light-9, rgba(0, 212, 255, 0.1));
+  color: var(--el-text-color-regular, #e7e5e4);
 }
 </style>

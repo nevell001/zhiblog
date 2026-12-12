@@ -23,8 +23,8 @@
     left: 0;
     z-index: 1001;
     overflow: hidden;
-    -webkit-box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
-    box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: none;
 
     // reset element-ui css
     .horizontal-collapse-transition {
@@ -200,6 +200,27 @@
       transition: none;
     }
   }
+}
+
+/* 深色/浅色侧边栏的激活底色统一跟随激活文字色，避免 Element 默认蓝色残留 */
+#app .sidebar-container .el-menu-item.is-active,
+#app .sidebar-container .el-sub-menu .el-menu-item.is-active {
+  background-color: color-mix(
+    in srgb,
+    var(--menu-active-text, #a5b4fc) 12%,
+    transparent
+  ) !important;
+}
+
+#app .sidebar-container .el-menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--menu-active-text, #a5b4fc);
 }
 
 // when menu collapsed

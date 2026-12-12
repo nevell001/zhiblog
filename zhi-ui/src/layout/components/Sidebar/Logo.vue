@@ -88,12 +88,7 @@ const getLogoTextColor = computed(() => {
       font-weight: 600;
       line-height: 50px;
       font-size: var(--el-font-size-base);
-      font-family:
-        Avenir,
-        Helvetica Neue,
-        Arial,
-        Helvetica,
-        sans-serif;
+      font-family: var(--mo-font-ui);
       vertical-align: middle;
     }
   }

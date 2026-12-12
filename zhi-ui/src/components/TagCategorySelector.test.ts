@@ -1,74 +1,87 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { defineComponent } from 'vue'
 import TagCategorySelector from './TagCategorySelector.vue'
+import { addTag, listTag } from '@/api/admin/blog/tag'
 
-describe('TagCategorySelector 组件测试', () => {
+vi.mock('@/api/admin/blog/tag', () => ({
+  listTag: vi.fn(),
+  addTag: vi.fn()
+}))
+
+vi.mock('@/api/admin/blog/category', () => ({
+  listCategory: vi.fn()
+}))
+
+const ElSelectStub = defineComponent({
+  name: 'ElSelect',
+  props: {
+    modelValue: {
+      type: Array,
+      default: () => []
+    }
+  },
+  emits: ['update:modelValue', 'change'],
+  template: '<div class="el-select-stub"><slot /></div>'
+})
+
+const mountSelector = (selectedTags: number[] = []) =>
+  mount(TagCategorySelector, {
+    props: {
+      selectedTags,
+      showCategory: false,
+      showTags: true
+    },
+    global: {
+      stubs: {
+        'el-form-item': { template: '<div><slot /></div>' },
+        'el-select': ElSelectStub,
+        'el-option': { template: '<div><slot /></div>' },
+        'el-tag': { template: '<span><slot /></span>' }
+      }
+    }
+  })
+
+describe('TagCategorySelector 组件', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(addTag).mockResolvedValue({ code: 200, msg: '操作成功' })
   })
 
-  it('应该导出 TagCategorySelector 组件', () => {
-    expect(TagCategorySelector).toBeDefined()
-    expect(typeof TagCategorySelector).toBe('object')
+  it('输入不存在的标签后自动创建并选中', async () => {
+    vi.mocked(listTag)
+      .mockResolvedValueOnce({ code: 200, rows: [] })
+      .mockResolvedValueOnce({ code: 200, rows: [{ id: 9, name: '新标签' }] })
+
+    const wrapper = mountSelector()
+    await flushPromises()
+
+    wrapper.findComponent(ElSelectStub).vm.$emit('change', ['新标签'])
+    await flushPromises()
+
+    expect(addTag).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: '新标签',
+        description: '自动创建的标签：新标签'
+      })
+    )
+    expect(wrapper.emitted('update:selectedTags')?.at(-1)?.[0]).toEqual([9])
+    expect(wrapper.find('.quick-add-tag').exists()).toBe(false)
   })
 
-  it('应该支持标签选择', () => {
-    const tags = ['JavaScript', 'TypeScript', 'Vue']
-    expect(Array.isArray(tags)).toBe(true)
-    expect(tags.length).toBe(3)
-  })
+  it('输入已存在的标签时直接复用 ID，不重复创建', async () => {
+    vi.mocked(listTag).mockResolvedValueOnce({
+      code: 200,
+      rows: [{ id: 3, name: 'Vue' }]
+    })
 
-  it('应该支持分类选择', () => {
-    const categories = ['技术', '生活', '随笔']
-    expect(Array.isArray(categories)).toBe(true)
-    expect(categories.length).toBe(3)
-  })
+    const wrapper = mountSelector()
+    await flushPromises()
 
-  it('应该有选择器功能', () => {
-    const selectTag = (tag: string) => {
-      return `选择标签: ${tag}`
-    }
-    expect(typeof selectTag).toBe('function')
-    expect(selectTag('JavaScript')).toBe('选择标签: JavaScript')
-  })
+    wrapper.findComponent(ElSelectStub).vm.$emit('change', ['Vue'])
+    await flushPromises()
 
-  it('应该支持多选', () => {
-    const selectedTags = ['JavaScript', 'TypeScript']
-    expect(Array.isArray(selectedTags)).toBe(true)
-    expect(selectedTags.length).toBe(2)
-  })
-
-  it('应该支持清除选择', () => {
-    const clearSelection = () => {
-      return []
-    }
-    expect(typeof clearSelection).toBe('function')
-    expect(clearSelection()).toEqual([])
-  })
-
-  it('应该有标签列表', () => {
-    const tagList = [
-      { id: 1, name: 'JavaScript' },
-      { id: 2, name: 'TypeScript' },
-      { id: 3, name: 'Vue' }
-    ]
-    expect(tagList[0].id).toBe(1)
-    expect(tagList[0].name).toBe('JavaScript')
-  })
-
-  it('应该有分类列表', () => {
-    const categoryList = [
-      { id: 1, name: '技术' },
-      { id: 2, name: '生活' }
-    ]
-    expect(categoryList[1].id).toBe(2)
-    expect(categoryList[1].name).toBe('生活')
-  })
-
-  it('应该支持搜索功能', () => {
-    const searchTags = (query: string) => {
-      const tags = ['JavaScript', 'TypeScript', 'Vue', 'React']
-      return tags.filter(tag => tag.toLowerCase().includes(query.toLowerCase()))
-    }
-    expect(searchTags('ja')).toEqual(['JavaScript'])
+    expect(addTag).not.toHaveBeenCalled()
+    expect(wrapper.emitted('update:selectedTags')?.at(-1)?.[0]).toEqual([3])
   })
 })

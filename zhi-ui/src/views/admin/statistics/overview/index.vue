@@ -157,9 +157,11 @@ const renderArticleChart = async data => {
       {
         data: data.data || [],
         type: 'line',
-        smooth: true,
+        smooth: false,
+        symbol: 'none',
+        lineStyle: { width: 2 },
         itemStyle: {
-          color: '#409EFF'
+          color: colors.primaryColor
         }
       }
     ]
@@ -198,7 +200,7 @@ const renderUserChart = async data => {
         data: data.data || [],
         type: 'bar',
         itemStyle: {
-          color: '#67C23A'
+          color: colors.successColor
         }
       }
     ]

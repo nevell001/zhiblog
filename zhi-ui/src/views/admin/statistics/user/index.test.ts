@@ -30,7 +30,10 @@ vi.mock('@/utils/echarts', () => ({
     textColor: '#303133',
     secondaryColor: '#909399',
     borderColor: '#e4e7ed',
-    splitLineColor: '#ebeef5'
+    splitLineColor: '#ebeef5',
+    primaryColor: '#4f46e5',
+    successColor: '#67c23a',
+    warningColor: '#e6a23c'
   })
 }))
 

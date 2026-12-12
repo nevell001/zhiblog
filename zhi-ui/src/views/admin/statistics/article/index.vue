@@ -1,42 +1,40 @@
 <template>
   <div class="app-container">
-    <el-card header="文章统计">
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <StatCard label="发布文章数" :value="articleStats.publishedCount || 0" />
-        </el-col>
-        <el-col :span="8">
-          <StatCard label="草稿文章数" :value="articleStats.draftCount || 0" />
-        </el-col>
-        <el-col :span="8">
-          <StatCard label="平均浏览量" :value="articleStats.avgViews || 0" />
-        </el-col>
-      </el-row>
+    <el-row :gutter="20">
+      <el-col :span="8">
+        <StatCard label="发布文章数" :value="articleStats.publishedCount || 0" />
+      </el-col>
+      <el-col :span="8">
+        <StatCard label="草稿文章数" :value="articleStats.draftCount || 0" />
+      </el-col>
+      <el-col :span="8">
+        <StatCard label="平均浏览量" :value="articleStats.avgViews || 0" />
+      </el-col>
+    </el-row>
 
-      <el-row :gutter="20" style="margin-top: 30px">
-        <el-col :span="12">
-          <el-card header="文章分类分布">
-            <div v-if="categoryReady" id="categoryChart" style="height: 300px"></div>
-            <el-empty v-else description="暂无分类数据" :image-size="70" />
-          </el-card>
-        </el-col>
-        <el-col :span="12">
-          <el-card header="热门标签">
-            <div v-if="tagReady" id="tagChart" style="height: 300px"></div>
-            <el-empty v-else description="暂无标签数据" :image-size="70" />
-          </el-card>
-        </el-col>
-      </el-row>
+    <el-row :gutter="20" style="margin-top: 30px">
+      <el-col :span="12">
+        <el-card header="文章分类分布">
+          <div v-if="categoryReady" id="categoryChart" style="height: 300px"></div>
+          <el-empty v-else description="暂无分类数据" :image-size="70" />
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card header="热门标签">
+          <div v-if="tagReady" id="tagChart" style="height: 300px"></div>
+          <el-empty v-else description="暂无标签数据" :image-size="70" />
+        </el-card>
+      </el-col>
+    </el-row>
 
-      <el-row :gutter="20" style="margin-top: 30px">
-        <el-col :span="24">
-          <el-card header="每日阅读 PV/UV（近 30 天）">
-            <div v-if="dailyReady" id="dailyPvUvChart" style="height: 300px"></div>
-            <el-empty v-else description="暂无 PV/UV 数据" :image-size="70" />
-          </el-card>
-        </el-col>
-      </el-row>
-    </el-card>
+    <el-row :gutter="20" style="margin-top: 30px">
+      <el-col :span="24">
+        <el-card header="每日阅读 PV/UV（近 30 天）">
+          <div v-if="dailyReady" id="dailyPvUvChart" style="height: 300px"></div>
+          <el-empty v-else description="暂无 PV/UV 数据" :image-size="70" />
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
 </template>
 
@@ -170,16 +168,20 @@ const renderDailyChart = async rows => {
       {
         name: 'PV',
         type: 'line',
-        smooth: true,
+        smooth: false,
+        symbol: 'none',
+        lineStyle: { width: 2 },
         data: pvData,
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: colors.primaryColor }
       },
       {
         name: 'UV',
         type: 'line',
-        smooth: true,
+        smooth: false,
+        symbol: 'none',
+        lineStyle: { width: 2 },
         data: uvData,
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: colors.successColor }
       }
     ]
   }
@@ -267,7 +269,7 @@ const renderTagsChart = async data => {
         data: data.data || [],
         type: 'bar',
         itemStyle: {
-          color: '#67C23A'
+          color: colors.successColor
         }
       }
     ]

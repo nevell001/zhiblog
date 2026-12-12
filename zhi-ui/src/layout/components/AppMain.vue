@@ -54,6 +54,7 @@ onUnmounted(() => {
   width: 100%;
   position: relative;
   overflow: hidden;
+  background: var(--el-bg-color-page, #fafaf9);
 }
 
 .app-main:has(.copyright) {

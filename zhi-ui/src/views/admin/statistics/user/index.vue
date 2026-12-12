@@ -1,36 +1,34 @@
 <template>
   <div class="app-container">
-    <el-card header="用户统计">
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <StatCard label="总用户数" :value="userStats.totalCount || 0" />
-        </el-col>
-        <el-col :span="6">
-          <StatCard label="活跃用户" :value="userStats.activeCount || 0" />
-        </el-col>
-        <el-col :span="6">
-          <StatCard label="新增用户" :value="userStats.newCount || 0" />
-        </el-col>
-        <el-col :span="6">
-          <StatCard label="管理员数" :value="userStats.adminCount || 0" />
-        </el-col>
-      </el-row>
+    <el-row :gutter="20">
+      <el-col :span="6">
+        <StatCard label="总用户数" :value="userStats.totalCount || 0" />
+      </el-col>
+      <el-col :span="6">
+        <StatCard label="活跃用户" :value="userStats.activeCount || 0" />
+      </el-col>
+      <el-col :span="6">
+        <StatCard label="新增用户" :value="userStats.newCount || 0" />
+      </el-col>
+      <el-col :span="6">
+        <StatCard label="管理员数" :value="userStats.adminCount || 0" />
+      </el-col>
+    </el-row>
 
-      <el-row :gutter="20" style="margin-top: 30px">
-        <el-col :span="12">
-          <el-card header="用户注册趋势">
-            <div v-if="registerReady" id="registerChart" style="height: 300px"></div>
-            <el-empty v-else description="暂无注册趋势数据" :image-size="70" />
-          </el-card>
-        </el-col>
-        <el-col :span="12">
-          <el-card header="用户角色分布">
-            <div v-if="roleReady" id="roleChart" style="height: 300px"></div>
-            <el-empty v-else description="暂无角色分布数据" :image-size="70" />
-          </el-card>
-        </el-col>
-      </el-row>
-    </el-card>
+    <el-row :gutter="20" style="margin-top: 30px">
+      <el-col :span="12">
+        <el-card header="用户注册趋势">
+          <div v-if="registerReady" id="registerChart" style="height: 300px"></div>
+          <el-empty v-else description="暂无注册趋势数据" :image-size="70" />
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card header="用户角色分布">
+          <div v-if="roleReady" id="roleChart" style="height: 300px"></div>
+          <el-empty v-else description="暂无角色分布数据" :image-size="70" />
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
 </template>
 
@@ -129,9 +127,11 @@ const renderRegisterChart = async data => {
       {
         data: data && data.data ? data.data : [],
         type: 'line',
-        smooth: true,
+        smooth: false,
+        symbol: 'none',
+        lineStyle: { width: 2 },
         itemStyle: {
-          color: '#E6A23C'
+          color: colors.warningColor
         }
       }
     ]
@@ -178,9 +178,9 @@ const renderRoleChart = async data => {
         radius: ['40%', '70%'],
         avoidLabelOverlap: false,
         itemStyle: {
-          borderRadius: 10,
-          borderColor: '#fff',
-          borderWidth: 2
+          borderRadius: 4,
+          borderColor: colors.borderColor,
+          borderWidth: 1
         },
         label: {
           show: false,

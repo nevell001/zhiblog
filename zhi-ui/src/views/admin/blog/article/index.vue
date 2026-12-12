@@ -469,7 +469,7 @@
                   v-model:selected-tags="form.tagIds"
                   v-model:selected-category="form.categoryId"
                   :show-category="false"
-                  placeholder="选择或创建标签"
+                  placeholder="选择或输入标签，回车创建"
                 />
               </el-form-item>
             </section>
@@ -2448,7 +2448,7 @@ onMounted(async () => {
 
 /* ===== 深色模式：编辑器作用域内映射 mo 中性色阶 =====
    为与各主题深色配色一致：
-   - 默认主题（Tech Blue 深蓝）：将 --mo-n* 映射到 --el-* 变量
+   - 默认主题（后台石墨色）：将 --mo-n* 映射到 --el-* 变量
    - Mo-Blog 主题（中性深棕）：用棕色色阶反转（特异性更高，覆盖默认） */
 
 html.dark .mo-editor-form {
