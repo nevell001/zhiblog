@@ -79,7 +79,8 @@ const extractHeadings = () => {
   const tempDiv = document.createElement('div')
   tempDiv.innerHTML = props.content
 
-  const headingElements = tempDiv.querySelectorAll('h1, h2, h3, h4, h5, h6')
+  // 目录只收 H2/H3：H1 通常与文章标题重复，H4 以下过碎。
+  const headingElements = tempDiv.querySelectorAll('h2, h3')
   const items = []
   const idSet = new Set()
 
@@ -88,8 +89,8 @@ const extractHeadings = () => {
     const text = heading.textContent.trim()
 
     if (text) {
-      // 生成唯一ID
-      let id = `heading-${index}`
+      // 优先使用正文渲染阶段已写入的 heading id，保证滚动目标一致。
+      let id = heading.id || `heading-${index}`
       if (idSet.has(id)) {
         let counter = 1
         while (idSet.has(`${id}-${counter}`)) {

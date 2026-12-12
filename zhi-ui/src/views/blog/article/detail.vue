@@ -67,13 +67,9 @@
           </div>
         </header>
 
-        <main class="body-layout">
-          <aside class="toc">
-            <ArticleTOC
-              v-if="article && article.content"
-              :content="article.content"
-              @toc-ready="handleTOCReady"
-            />
+        <main class="body-layout" :class="{ 'no-toc': !hasToc }">
+          <aside v-if="hasToc" class="toc">
+            <ArticleTOC :content="processedContent" />
           </aside>
 
           <article class="article-content">
@@ -348,7 +344,6 @@ const commentSubmitting = ref(false)
 const isLoggedIn = ref(false)
 const blogSettings = computed(() => blogSettingsStore.blogSettings)
 const isFeatureEnabled = (feature: string) => blogSettingsStore.isFeatureEnabled(feature)
-const tocItems = ref([])
 
 // 处理文章内容，为标题添加ID并消毒内容
 const contentBodyRef = ref<HTMLElement | null>(null)
@@ -382,6 +377,23 @@ const processedContent = computed(() => {
   return tempDiv.innerHTML
 })
 
+// 目录只在“至少两个 H2/H3 且足够长”的文章里出现；提纲型文章（4 个以上标题）例外。
+const contentTextLength = computed(
+  () => article.value?.content?.replace(/<[^>]+>/g, '').replace(/\s+/g, '').length || 0
+)
+
+const hasToc = computed(() => {
+  if (!processedContent.value) return false
+  const tempDiv = document.createElement('div')
+  tempDiv.innerHTML = processedContent.value
+  const headingCount = [...tempDiv.querySelectorAll('h2, h3')].filter(heading =>
+    heading.textContent?.trim()
+  ).length
+  if (headingCount < 2) return false
+  // 结构型长文（提纲多、正文少）也值得给目录；普通长文仍要求足够阅读量。
+  return headingCount >= 4 || contentTextLength.value >= 800
+})
+
 // v-html 更新完 DOM 后再对代码块做语法高亮（flush: 'post'）。
 // 同时看着容器 ref：正文在 loading 结束后才挂载，只盯 processedContent
 // 会在容器还不存在时白跑一次，挂载后的内容就再也没机会高亮
@@ -404,11 +416,6 @@ const articleCommentCount = computed(() => {
   const count = Number(article.value?.commentCount)
   return Number.isFinite(count) ? count : totalComments.value
 })
-
-// 处理目录就绪事件
-const handleTOCReady = items => {
-  tocItems.value = items
-}
 
 // 评论表单
 const commentForm = reactive({
@@ -1532,6 +1539,17 @@ html.dark .mo-article-page .reply-item + .reply-item {
   width: 100%;
   padding: var(--mo-sp-1) var(--mo-sp-3);
   font-size: var(--mo-fs-sm);
+}
+
+@media (min-width: 769px) {
+  .mo-article-page .body-layout.no-toc {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+
+  .mo-article-page .body-layout.no-toc .article-content {
+    max-width: 720px;
+    margin: 0 auto;
+  }
 }
 
 @media (max-width: 1024px) {
