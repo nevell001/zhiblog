@@ -986,8 +986,12 @@ html.dark .mo-article-page .content-body :deep(li) {
   max-width: 720px;
   margin: 0 auto;
   padding: var(--mo-sp-8) var(--mo-sp-7) var(--mo-sp-6);
-  font-family: var(--mo-font-reading);
+  font-family: var(--mo-font-ui);
   text-align: center;
+}
+
+.mo-article-page .mo-article-header h1 {
+  font-family: var(--mo-font-reading);
 }
 
 .mo-article-page .cat-badge {

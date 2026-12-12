@@ -16,7 +16,7 @@ withDefaults(defineProps<{ width?: 'narrow' | 'standard' | 'wide' }>(), {
 .mo-page-shell {
   min-height: 100vh;
   padding: var(--mo-page-pad-top) var(--mo-page-pad-x) var(--mo-page-pad-bottom);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 /* 零特异性：让各页面自己的 html.dark .mo-xxx-page 背景/文字覆盖稳定生效 */

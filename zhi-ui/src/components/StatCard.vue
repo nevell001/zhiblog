@@ -52,7 +52,7 @@ withDefaults(defineProps<{ label: string; value: string | number; align?: 'cente
 
 .stat-card__value {
   color: var(--el-text-color-primary);
-  font-family: var(--mo-font-reading);
+  font-family: var(--mo-font-ui);
   font-size: var(--admin-font-size-2xl);
   font-variant-numeric: tabular-nums;
   font-weight: 600;

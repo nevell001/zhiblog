@@ -94,7 +94,7 @@ public class DruidServletConfig {
             writer.println("<meta charset='UTF-8'>");
             writer.println("<title>Druid 数据库监控</title>");
             writer.println("<style>");
-            writer.println("body { font-family: Arial, sans-serif; margin: 40px; background-color: #f5f5f5; }");
+            writer.println("body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; margin: 40px; background-color: #f5f5f5; }");
             writer.println(".container { max-width: 800px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }");
             writer.println("h1 { color: #333; }");
             writer.println("p { color: #666; line-height: 1.6; }");

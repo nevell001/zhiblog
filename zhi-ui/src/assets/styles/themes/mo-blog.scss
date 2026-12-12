@@ -52,17 +52,18 @@
   --mo-warning: #f59e0b;
   --mo-danger: #ef4444;
   --mo-info: #3b82f6;
-  /* 字体栈：Inter / Noto Serif SC / JetBrains Mono 从未通过 @font-face
-     或外链加载，写在这里只会白白回退；已删除，保留原本实际生效的顺序
-     （PingFang SC / Microsoft YaHei / system-ui；Georgia；Fira Code / Consolas）。 */
+  /* 字体分工：界面无衬线，文章正文/标题衬线，代码等宽。
+     UI 使用系统中文字体，保证后台表格、表单和导航在高密度下清晰；
+     阅读层用本地可用的衬线回退，不加载不存在的 Web Font。 */
   --mo-font-ui:
     'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', system-ui,
     sans-serif;
   --mo-font-reading:
-    Georgia, 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+    Georgia, 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
   /* 兼容旧组件：新代码优先使用 --mo-font-ui / --mo-font-reading */
-  --mo-font-sans: var(--mo-font-ui);
   --mo-font-serif: var(--mo-font-reading);
+  /* Element Plus 控件（按钮、输入框、表格、分页）跟随界面无衬线 */
+  --el-font-family: var(--mo-font-ui);
   --mo-font-mono: 'Fira Code', Consolas, monospace;
   --mo-r-sm: 6px;
   --mo-r-md: 8px;
@@ -202,7 +203,7 @@ html.dark {
   --el-text-color-regular: var(--mo-n700);
   color: var(--mo-n800);
   background: var(--mo-n50);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 /* 本主题主色是靛蓝（#4f46e5 / 深色 #6366f1），白字对比度 6.29 / 4.47，故选白色。
@@ -214,7 +215,7 @@ html.theme-mo-blog {
 .theme-mo-blog body {
   background: var(--mo-n50);
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 .theme-mo-blog .el-button {
@@ -292,7 +293,7 @@ html.theme-mo-blog {
 .theme-mo-blog .blog-layout {
   background: var(--mo-n50);
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 .theme-mo-blog .blog-top-nav {
@@ -471,7 +472,7 @@ html.dark.theme-mo-blog .article-actions {
 .theme-mo-blog .content-body h2,
 .theme-mo-blog .content-body h3 {
   color: var(--mo-n900);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-reading);
   letter-spacing: 0;
 }
 
@@ -517,7 +518,7 @@ html.dark.theme-mo-blog .article-actions {
   padding: var(--mo-sp-5);
   color: var(--mo-n800);
   background: var(--mo-n50);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 .theme-mo-blog .sidebar-container {
@@ -535,7 +536,7 @@ html.dark.theme-mo-blog .article-actions {
 
 .theme-mo-blog .sidebar-logo-container .sidebar-title {
   color: var(--mo-n50);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
   font-weight: 750;
   letter-spacing: 0;
 }
@@ -738,7 +739,7 @@ html.dark.theme-mo-blog .tags-view-container .contextmenu li:hover {
 .theme-mo-blog .login,
 .theme-mo-blog .register {
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 .theme-mo-blog .el-card,

@@ -157,12 +157,12 @@ Token 来源于 `docs/design/prototypes/shared.css`。
 ### 字体
 
 ```scss
---mo-font-sans: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+--mo-font-ui: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 --mo-font-serif: 'Noto Serif SC', Georgia, 'Songti SC', serif;
 --mo-font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 ```
 
-文章正文使用 `--mo-font-serif`，后台管理和表单使用 `--mo-font-sans`。
+文章正文使用 `--mo-font-serif`，后台管理和表单使用 `--mo-font-ui`；代码块使用 `--mo-font-mono`。
 
 ### 圆角和阴影
 

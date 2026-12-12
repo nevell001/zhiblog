@@ -38,7 +38,7 @@ export function renderStartupError(error: unknown, doc: Document = document): vo
   const panel = doc.createElement('div')
   panel.className = 'app-startup-error'
   panel.style.cssText =
-    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;color:#172033;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;'
+    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;color:#172033;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;'
 
   const card = doc.createElement('div')
   card.style.cssText =

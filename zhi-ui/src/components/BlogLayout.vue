@@ -569,7 +569,7 @@ function fetchPublishedPages() {
   min-height: 100vh;
   background: var(--mo-n50);
   color: var(--mo-n800);
-  font-family: var(--mo-font-sans);
+  font-family: var(--mo-font-ui);
 }
 
 /* 导航栏 */
