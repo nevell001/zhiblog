@@ -509,6 +509,33 @@ class BlogFrontControllerTest
     }
 
     @Test
+    void categoryArticlesShouldIncludeAllDescendantsWhenRequested() throws Exception
+    {
+        BlogCategory parent = new BlogCategory();
+        parent.setId(1L);
+        parent.setParentId(0L);
+        BlogCategory child = new BlogCategory();
+        child.setId(2L);
+        child.setParentId(1L);
+        BlogCategory grandchild = new BlogCategory();
+        grandchild.setId(3L);
+        grandchild.setParentId(2L);
+
+        when(blogCategoryService.selectCategoryListForFront(any(BlogCategory.class)))
+            .thenReturn(List.of(parent, child, grandchild));
+        when(blogArticleService.selectBlogArticleList(any(BlogArticle.class)))
+            .thenReturn(List.of());
+
+        mockMvc.perform(get("/blog/article/category/1").param("includeChildren", "true"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<BlogArticle> captor = ArgumentCaptor.forClass(BlogArticle.class);
+        verify(blogArticleService).selectBlogArticleList(captor.capture());
+        assertEquals(List.of(1L, 2L, 3L), captor.getValue().getCategoryIds());
+    }
+
+    @Test
     void rssShouldLimitToTenArticles() throws Exception
     {
         when(blogSettingService.selectSettingValueByKey(anyString())).thenReturn("博客");

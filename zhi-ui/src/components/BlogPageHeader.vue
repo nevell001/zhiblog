@@ -83,7 +83,7 @@ withDefaults(
   padding: var(--mo-sp-7);
   background: var(--mo-n0);
   border: 1px solid var(--mo-n200);
-  border-radius: var(--mo-r-lg);
+  border-radius: var(--mo-r-md);
 }
 
 .mo-page-header--panel .mo-page-header__inner {

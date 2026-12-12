@@ -68,13 +68,26 @@
         SELECT
             bt.id,
             bt.name,
+            bt.description,
             bt.color,
-            COUNT(DISTINCT CASE WHEN ba.status = 1 AND ba.del_flag = 0 THEN bat.article_id END) as article_count
+            COUNT(DISTINCT CASE WHEN ba.status = 1 AND ba.del_flag = 0 THEN bat.article_id END) as article_count,
+            (SELECT ba2.title
+               FROM blog_article_tag bat2
+               INNER JOIN blog_article ba2 ON ba2.id = bat2.article_id
+              WHERE bat2.tag_id = bt.id AND ba2.status = 1 AND ba2.del_flag = 0
+              ORDER BY ba2.create_time DESC, ba2.id DESC
+              LIMIT 1) AS latest_article_title,
+            (SELECT ba2.id
+               FROM blog_article_tag bat2
+               INNER JOIN blog_article ba2 ON ba2.id = bat2.article_id
+              WHERE bat2.tag_id = bt.id AND ba2.status = 1 AND ba2.del_flag = 0
+              ORDER BY ba2.create_time DESC, ba2.id DESC
+              LIMIT 1) AS latest_article_id
         FROM blog_tag bt
         LEFT JOIN blog_article_tag bat ON bt.id = bat.tag_id
         LEFT JOIN blog_article ba ON bat.article_id = ba.id
         WHERE bt.del_flag = 0
-        GROUP BY bt.id, bt.name, bt.color
+        GROUP BY bt.id, bt.name, bt.description, bt.color
         ORDER BY article_count DESC, bt.create_time DESC
     </select>
 

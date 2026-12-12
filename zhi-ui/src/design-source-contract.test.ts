@@ -316,7 +316,7 @@ describe('设计源码契约', () => {
 
     // 2026-12-09 基线：字号已全部令牌化；间距只剩 1px/2px 发丝线。
     const FONT_SIZE_CEILING = 0
-    const SPACING_CEILING = 11
+    const SPACING_CEILING = 10
     const SPACING_DECL =
       /(?:padding|margin|gap|row-gap|column-gap)(?:-top|-right|-bottom|-left|-inline|-block)?\s*:\s*([^;{}]+);/g
     const LITERAL = /^-?[0-9.]+(px|rem)$/

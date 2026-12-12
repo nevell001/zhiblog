@@ -277,7 +277,7 @@
         label-position="top"
       >
         <div class="editor-topbar">
-          <button type="button" class="back-btn" @click="cancel">← 返回</button>
+          <button type="button" class="back-btn" @click="cancel">返回</button>
           <el-form-item prop="title" class="title-field">
             <el-input v-model="form.title" class="title-input" placeholder="请输入文章标题" />
           </el-form-item>
@@ -2619,9 +2619,27 @@ html.dark .mo-editor-form :deep(.el-textarea__inner:focus) {
   box-shadow: 0 0 0 1px var(--mo-p600) inset;
 }
 
+/* Mo-Blog 深色下全局 .el-input__wrapper 会用 --mo-n800（编辑器作用域里是浅色文字令牌）
+   刷成浅底，编辑器表单必须显式用深色 --mo-n0 覆盖；标题框保持透明。 */
+html.dark .mo-editor-form :deep(.el-input__wrapper),
+html.dark .mo-editor-form :deep(.el-textarea__inner) {
+  background: var(--mo-n0) !important;
+  box-shadow: 0 0 0 1px var(--mo-n200) inset !important;
+}
+
+html.dark .mo-editor-form .title-input :deep(.el-input__wrapper) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 html.dark .mo-editor-form :deep(.el-input__inner),
 html.dark .mo-editor-form :deep(.el-textarea__inner) {
-  color: var(--mo-n700);
+  color: var(--mo-n800) !important;
+}
+
+/* 标题栏底色是 --mo-n0，标题文字用最亮文字色，避免浅色 on 浅色 */
+html.dark .mo-editor-form .title-input :deep(.el-input__inner) {
+  color: var(--mo-n900) !important;
 }
 
 html.dark .mo-editor-form :deep(.el-input__inner::placeholder),

@@ -518,16 +518,46 @@ public class BlogFrontController extends BaseController
      */
     @Anonymous
     @GetMapping("/article/category/{categoryId}")
-    public TableDataInfo getArticlesByCategory(@PathVariable("categoryId") Long categoryId, BlogArticle blogArticle)
+    public TableDataInfo getArticlesByCategory(@PathVariable("categoryId") Long categoryId,
+            BlogArticle blogArticle,
+            @RequestParam(value = "includeChildren", required = false, defaultValue = "false") boolean includeChildren)
     {
         // 设置查询条件
         blogArticle.setCategoryId(categoryId);
+        if (includeChildren)
+        {
+            blogArticle.setCategoryIds(collectCategoryIds(categoryId));
+        }
         blogArticle.setStatus(1L); // 只查询已发布的文章
         blogArticle.setDelFlag(0L); // 只查询未删除的文章
-        
+
         startPage(); // 启用分页
         List<BlogArticle> list = blogArticleService.selectBlogArticleList(blogArticle);
         return getDataTable(list);
+    }
+
+    /** 收集父栏目自身及全部子孙栏目 ID，供父栏目页聚合文章。 */
+    private List<Long> collectCategoryIds(Long rootId)
+    {
+        List<Long> ids = new java.util.ArrayList<>();
+        ids.add(rootId);
+
+        List<BlogCategory> categories = blogCategoryService.selectCategoryListForFront(new BlogCategory());
+        boolean changed = true;
+        while (changed)
+        {
+            changed = false;
+            for (BlogCategory category : categories)
+            {
+                if (category.getId() != null && category.getParentId() != null
+                        && ids.contains(category.getParentId()) && !ids.contains(category.getId()))
+                {
+                    ids.add(category.getId());
+                    changed = true;
+                }
+            }
+        }
+        return ids;
     }
 
     /**

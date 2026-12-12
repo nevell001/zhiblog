@@ -9,7 +9,9 @@ const articleTOC = readFileSync(resolve(__dirname, '../../components/ArticleTOC.
 const forgotPasswordView = readFileSync(resolve(__dirname, 'auth/ForgotPassword.vue'), 'utf8')
 const registerView = readFileSync(resolve(__dirname, 'auth/Register.vue'), 'utf8')
 const categoryView = readFileSync(resolve(__dirname, 'category/index.vue'), 'utf8')
+const categoryOverviewView = readFileSync(resolve(__dirname, 'category/list.vue'), 'utf8')
 const tagView = readFileSync(resolve(__dirname, 'tag/index.vue'), 'utf8')
+const tagOverviewView = readFileSync(resolve(__dirname, 'tag/list.vue'), 'utf8')
 const archiveView = readFileSync(resolve(__dirname, 'archive/index.vue'), 'utf8')
 const aboutView = readFileSync(resolve(__dirname, 'about.vue'), 'utf8')
 const articleCard = readFileSync(resolve(__dirname, '../../components/ArticleCard.vue'), 'utf8')
@@ -26,7 +28,9 @@ const publicBlogSurfaces = [
   forgotPasswordView,
   registerView,
   categoryView,
+  categoryOverviewView,
   tagView,
+  tagOverviewView,
   archiveView,
   aboutView
 ]
@@ -38,7 +42,9 @@ describe('blog design layout guards', () => {
       articleDetailView,
       blogLayout,
       categoryView,
+      categoryOverviewView,
       tagView,
+      tagOverviewView,
       archiveView,
       aboutView,
       articleCard,
@@ -112,13 +118,16 @@ describe('blog design layout guards', () => {
 
   it('分类和标签页主布局不应横向溢出', () => {
     expect(categoryView).toContain('min-width: 0;')
+    expect(categoryView).not.toContain('grid-template-columns: minmax(0, 1fr) 300px;')
+    expect(categoryView).toContain('.category-article__link')
+    expect(categoryOverviewView).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));')
+    expect(categoryOverviewView).toContain('min-width: 0;')
+
     expect(tagView).toContain('min-width: 0;')
-    expect(categoryView).toContain('grid-template-columns: minmax(0, 1fr) 300px;')
-    expect(tagView).toContain('grid-template-columns: minmax(0, 1fr) 300px;')
-    expect(categoryView).not.toContain('minmax(380px, 1fr)')
-    expect(tagView).not.toContain('minmax(380px, 1fr)')
-    expect(categoryView).toContain('minmax(min(100%, 380px), 1fr)')
-    expect(tagView).toContain('minmax(min(100%, 380px), 1fr)')
+    expect(tagView).not.toContain('grid-template-columns: minmax(0, 1fr) 300px;')
+    expect(tagView).toContain('.tag-article__link')
+    expect(tagOverviewView).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));')
+    expect(tagOverviewView).toContain('min-width: 0;')
   })
 
   it('找回密码页应复用当前博客认证主题布局', () => {
@@ -211,11 +220,14 @@ describe('blog design layout guards', () => {
     const themeHardcodes = /#4f46e5|#3730a3|#4338ca|#1c1917|#292524|#fafaf9|#eef2ff|#e7e5e4/i
 
     expect(categoryView).not.toMatch(themeHardcodes)
+    expect(categoryOverviewView).not.toMatch(themeHardcodes)
     expect(tagView).not.toMatch(themeHardcodes)
-    expect(categoryView).toContain('var(--mo-p600)')
+    expect(tagOverviewView).not.toMatch(themeHardcodes)
+    expect(categoryView).toContain('var(--mo-p700)')
     expect(categoryView).toContain('var(--mo-n50)')
-    expect(tagView).toContain('var(--mo-p600)')
+    expect(categoryOverviewView).toContain('var(--mo-p600)')
     expect(tagView).toContain('var(--mo-n50)')
+    expect(tagOverviewView).toContain('var(--mo-p600)')
   })
 
   it('归档页应复用全局 mo 主题 token', () => {

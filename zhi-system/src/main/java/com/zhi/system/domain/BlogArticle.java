@@ -47,6 +47,9 @@ public class BlogArticle extends BaseEntity
     @Excel(name = "分类ID")
     private Long categoryId;
 
+    /** 分类ID集合（前台父栏目聚合子栏目时使用，不落库） */
+    private java.util.List<Long> categoryIds;
+
     /** 分类名称（非数据库字段，用于显示） */
     private String categoryName;
 
@@ -192,6 +195,16 @@ public class BlogArticle extends BaseEntity
     public Long getCategoryId()
     {
         return categoryId;
+    }
+
+    public java.util.List<Long> getCategoryIds()
+    {
+        return categoryIds;
+    }
+
+    public void setCategoryIds(java.util.List<Long> categoryIds)
+    {
+        this.categoryIds = categoryIds;
     }
 
     public void setCategoryName(String categoryName)

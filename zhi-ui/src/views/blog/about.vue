@@ -3,6 +3,7 @@
     <BlogPageShell class="about-page mo-about-page" width="standard">
       <div class="about-shell">
         <BlogPageHeader
+          class="about-header"
           variant="panel"
           :title="blogSettings.blog_author || 'Nevell'"
           :description="blogSettings.author_title || '全栈开发工程师'"
@@ -33,14 +34,14 @@
           </div>
         </div>
 
-        <section class="about-panel about-content-panel">
+        <BlogContentCard tag="section" class="about-panel about-content-panel">
           <div class="section-head">
             <h2>关于我</h2>
           </div>
           <div class="about-content" v-html="aboutContentHtml"></div>
-        </section>
+        </BlogContentCard>
 
-        <section class="about-panel contact-section">
+        <BlogContentCard tag="section" class="about-panel contact-section">
           <div class="section-head">
             <h2>联系我</h2>
           </div>
@@ -68,7 +69,7 @@
             </div>
           </div>
           <p v-else class="contact-empty">暂无公开联系方式</p>
-        </section>
+        </BlogContentCard>
       </div>
     </BlogPageShell>
   </BlogLayout>
@@ -79,6 +80,7 @@ import { ref, computed, onMounted, type Component } from 'vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageShell from '@/components/BlogPageShell.vue'
 import BlogPageHeader from '@/components/BlogPageHeader.vue'
+import BlogContentCard from '@/components/BlogContentCard.vue'
 import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { getPublishedPageBySlug } from '@/api/blog/page'
 import { getPublicStatisticsOverview } from '@/api/statistics'
@@ -259,15 +261,12 @@ onMounted(() => {
 }
 
 .about-panel {
-  border: 1px solid var(--mo-n200);
-  border-radius: var(--mo-r-lg);
-  background: var(--mo-n0);
-  box-shadow: var(--mo-shadow-sm);
+  min-width: 0;
 }
 
 .about-avatar-wrap {
-  width: 128px;
-  height: 128px;
+  width: 96px;
+  height: 96px;
 }
 
 .about-avatar-wrap img {
@@ -306,7 +305,9 @@ onMounted(() => {
 
 .stat-num {
   color: var(--mo-p700);
+  font-family: var(--mo-font-ui);
   font-size: var(--mo-fs-xl);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1;
 }
@@ -374,43 +375,32 @@ onMounted(() => {
 .contact-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mo-sp-3);
+  column-gap: var(--mo-sp-7);
 }
 
 .contact-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--mo-sp-3);
   min-width: 0;
-  padding: var(--mo-sp-4);
-  border: 1px solid var(--mo-n200);
-  border-radius: var(--mo-r-md);
-  background: var(--mo-n50);
-  transition:
-    border-color 0.2s,
-    background 0.2s;
+  padding: var(--mo-sp-4) 0;
+  border-bottom: 1px solid var(--mo-n200);
+  background: transparent;
 }
 
 .contact-card:hover {
-  border-color: var(--mo-p200);
-  background: var(--mo-p50);
+  border-color: var(--mo-p300);
 }
 
 .contact-icon {
-  width: 36px;
-  height: 36px;
   flex: 0 0 auto;
-  border-radius: var(--mo-r-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
+  padding-top: calc(var(--mo-sp-1) / 2);
   color: var(--mo-p600);
-  box-shadow: var(--mo-shadow-sm);
+  font-size: var(--mo-fs-md);
 }
 
 .contact-icon .el-icon {
-  font-size: var(--mo-fs-lg);
+  font-size: var(--mo-fs-md);
 }
 
 .contact-info {
@@ -454,11 +444,6 @@ html.dark .mo-about-page {
   color: var(--mo-n100);
 }
 
-html.dark .about-panel {
-  border-color: var(--mo-n700);
-  background: var(--mo-n800);
-}
-
 html.dark .about-avatar-wrap img {
   border-color: var(--mo-p700);
   background: var(--mo-n700);
@@ -497,8 +482,7 @@ html.dark .about-stat-strip {
   background: var(--mo-n700);
 }
 
-html.dark .stat-item,
-html.dark .contact-card {
+html.dark .stat-item {
   background: var(--mo-n900);
 }
 
@@ -510,16 +494,15 @@ html.dark .contact-empty {
 
 html.dark .contact-card {
   border-color: var(--mo-n700);
+  background: transparent;
 }
 
 html.dark .contact-card:hover {
   border-color: var(--mo-p700);
-  background: rgba(99, 102, 241, 0.1);
 }
 
 html.dark .contact-icon {
-  background: var(--mo-n800);
-  color: var(--mo-p300);
+  color: var(--mo-n400);
 }
 
 html.dark .contact-value {
@@ -529,8 +512,8 @@ html.dark .contact-value {
 @media (max-width: 768px) {
   .about-avatar-wrap {
     margin: 0 auto;
-    width: 104px;
-    height: 104px;
+    width: 80px;
+    height: 80px;
   }
 
   .about-desc {

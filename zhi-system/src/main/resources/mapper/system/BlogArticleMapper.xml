@@ -53,7 +53,13 @@
             <if test="summary != null  and summary != ''"> and ba.summary = #{summary}</if>
             <if test="content != null  and content != ''"> and ba.content = #{content}</if>
             <if test="coverUrl != null  and coverUrl != ''"> and ba.cover_url = #{coverUrl}</if>
-            <if test="categoryId != null "> and ba.category_id = #{categoryId}</if>
+            <if test="categoryIds != null and categoryIds.size() > 0">
+                and ba.category_id in
+                <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <if test="(categoryIds == null or categoryIds.size() == 0) and categoryId != null "> and ba.category_id = #{categoryId}</if>
             <if test="authorId != null "> and ba.author_id = #{authorId}</if>
             <if test="isTop != null "> and ba.is_top = #{isTop}</if>
             <if test="isRecommend != null "> and ba.is_recommend = #{isRecommend}</if>

@@ -1,332 +1,164 @@
 <template>
-  <div class="tag-container">
-    <!-- 博客导航 -->
-    <BlogLayout>
-      <!-- 标签头部 -->
+  <BlogLayout>
+    <div class="tag-detail-page">
       <BlogPageHeader
+        variant="band"
+        width="wide"
         :title="tagName || '文章标签'"
-        :description="tagDescription || `浏览标签“${tagName}”下的所有文章`"
+        :description="tagDescription || '浏览标签“' + tagName + '”下的所有文章'"
       >
         <template #icon>
           <el-icon><PriceTag /></el-icon>
         </template>
         <template #meta>
-          <span class="stat-item">
+          <span class="tag-stat">
             <el-icon><DocumentCopy /></el-icon>
             {{ total }} 篇文章
           </span>
+          <span v-if="tagCreateTime" class="tag-stat">
+            <el-icon><Calendar /></el-icon>
+            创建于 {{ formatDate(tagCreateTime) }}
+          </span>
         </template>
         <template #actions>
-          <router-link to="/" class="back-link">
-            <el-button type="default" plain>
-              <el-icon><ArrowLeft /></el-icon>
-              返回首页
-            </el-button>
+          <router-link to="/blog/tag" class="tag-back-link">
+            <el-button plain>全部标签</el-button>
           </router-link>
         </template>
       </BlogPageHeader>
 
-      <!-- 主要内容区域 -->
-      <div class="tag-main">
-        <div class="main-content">
-          <!-- 加载状态 -->
-          <ArticleListSkeleton v-if="loading" />
-
-          <!-- 空状态 -->
-          <ArticleEmptyState
-            v-else-if="articleList.length === 0"
-            :icon="PriceTag"
-            description="该标签下还没有文章，敬请期待..."
-          />
-
-          <!-- 文章列表 -->
-          <div v-else class="article-list">
-            <ArticleCard
-              v-for="(article, index) in articleList"
-              :key="article.id"
-              :article="article"
-              :index="index"
-            />
-          </div>
-
-          <!-- 加载更多 -->
-          <div v-if="articleList.length < total && !loading" class="load-more-container">
-            <el-button type="primary" :loading="loadingMore" round @click="loadMoreArticles">
-              {{ loadingMore ? '加载中...' : '加载更多' }}
-            </el-button>
-          </div>
-
-          <!-- 分页 -->
-          <BlogPager
-            :total="total"
-            :page-size="queryParams.pageSize"
-            :page-num="queryParams.pageNum"
-            @page-change="handlePageChange"
-          />
+      <main class="tag-detail-main">
+        <div class="tag-article-head">
+          <h2>该标签下的文章</h2>
+          <span>{{ total }} 篇</span>
         </div>
 
-        <!-- 侧边栏 -->
-        <div v-if="isSidebarEnabled" class="sidebar">
-          <!-- 关于这个标签 -->
-          <div class="sidebar-widget" :style="{ animationDelay: '0.1s' }">
-            <h3 class="widget-title">
-              <el-icon><PriceTag /></el-icon>
-              关于这个标签
-            </h3>
-            <div class="tag-about">
-              <div class="tag-icon">
-                <el-icon><PriceTag /></el-icon>
-              </div>
-              <h4 class="tag-name">
-                {{ tagName || '未命名标签' }}
-              </h4>
-              <p class="tag-desc">
-                {{ tagDescription || '暂无描述' }}
-              </p>
-              <div class="tag-meta">
-                <span class="tag-meta-item">
-                  <el-icon><DocumentCopy /></el-icon>
-                  {{ total }} 篇文章
+        <ArticleListSkeleton v-if="loading" />
+
+        <ArticleEmptyState
+          v-else-if="articleList.length === 0"
+          :icon="PriceTag"
+          description="该标签下还没有文章，敬请期待..."
+        />
+
+        <div v-else class="tag-article-list">
+          <article v-for="article in articleList" :key="article.id" class="tag-article">
+            <router-link :to="'/blog/article/' + article.id" class="tag-article__link">
+              <span class="tag-article__date" aria-hidden="true">
+                <span class="tag-article__year">{{ articleYear(article.createTime) }}</span>
+                <strong>{{ articleMonthDay(article.createTime) }}</strong>
+              </span>
+
+              <span class="tag-article__body">
+                <span class="tag-article__title">{{ article.title }}</span>
+                <span v-if="article.summary" class="tag-article__summary">
+                  {{ article.summary }}
                 </span>
-                <span class="tag-meta-item">
-                  <el-icon><Calendar /></el-icon>
-                  创建时间 {{ formatDate(tagCreateTime) }}
+                <span class="tag-article__meta">
+                  <span v-if="article.authorName">{{ article.authorName }}</span>
+                  <span v-if="viewCountEnabled">· {{ article.viewCount || 0 }} 阅读</span>
+                  <span v-if="article.commentCount">· {{ article.commentCount }} 评论</span>
                 </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 相关标签 -->
-          <div class="sidebar-widget" :style="{ animationDelay: '0.2s' }">
-            <h3 class="widget-title">
-              <el-icon><Share /></el-icon>
-              相关标签
-            </h3>
-            <div class="related-tags">
-              <router-link
-                v-for="(tag, index) in relatedTags.slice(0, 12)"
-                :key="tag.id"
-                :to="`/blog/tag/${tag.id}`"
-                class="related-tag-item"
-                :class="{ active: tag.id === currentTagId }"
-                :style="{
-                  animationDelay: `${0.3 + index * 0.05}s`,
-                  fontSize: getTagFontSize(tag.article_count) + 'px',
-                  transform: `scale(${getTagScale(tag.article_count)})`
-                }"
-              >
-                {{ tag.name }}
-                <span class="tag-count">({{ tag.article_count }})</span>
-              </router-link>
-            </div>
-          </div>
-
-          <!-- 热门标签 -->
-          <div class="sidebar-widget" :style="{ animationDelay: '0.3s' }">
-            <h3 class="widget-title">
-              <el-icon><StarFilled /></el-icon>
-              热门标签
-            </h3>
-            <div class="popular-tags">
-              <div
-                v-for="(tag, index) in popularTags.slice(0, 10)"
-                :key="tag.id"
-                class="popular-tag-item"
-                :style="{ animationDelay: `${0.4 + index * 0.05}s` }"
-              >
-                <div class="tag-rank">#{{ popularTags.indexOf(tag) + 1 }}</div>
-                <router-link :to="`/blog/tag/${tag.id}`" class="tag-link">
-                  {{ tag.name }}
-                </router-link>
-                <div class="tag-article-count">{{ tag.article_count }}篇</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 最新文章 -->
-          <div class="sidebar-widget" :style="{ animationDelay: '0.4s' }">
-            <h3 class="widget-title">
-              <el-icon><StarFilled /></el-icon>
-              最新文章
-            </h3>
-            <ul class="recent-articles">
-              <li
-                v-for="(article, index) in recentArticles.slice(0, 8)"
-                :key="article.id"
-                class="recent-item"
-                :style="{ animationDelay: `${0.5 + index * 0.05}s` }"
-              >
-                <router-link
-                  :to="`/blog/article/${article.id}`"
-                  class="recent-link"
-                  :title="article.title"
-                >
-                  <span class="recent-date">{{ formatDate(article.createTime, 'MM-dd') }}</span>
-                  <span class="recent-title">{{ article.title }}</span>
-                </router-link>
-              </li>
-            </ul>
-          </div>
+              </span>
+            </router-link>
+          </article>
         </div>
-      </div>
 
-      <!-- 博客底部 -->
-    </BlogLayout>
-  </div>
+        <BlogPager
+          v-if="!loading && total > 0"
+          :total="total"
+          :page-size="queryParams.pageSize"
+          :page-num="queryParams.pageNum"
+          @page-change="handlePageChange"
+        />
+      </main>
+    </div>
+  </BlogLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
-
-import { ElMessage } from '@/plugins/element-plus-service'
-
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-
+import { ElMessage } from '@/plugins/element-plus-service'
+import { Calendar, DocumentCopy, PriceTag } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
 import BlogPageHeader from '@/components/BlogPageHeader.vue'
-import ArticleCard from '@/components/ArticleCard.vue'
 import ArticleEmptyState from '@/components/ArticleEmptyState.vue'
 import ArticleListSkeleton from '@/components/ArticleListSkeleton.vue'
 import BlogPager from '@/components/BlogPager.vue'
-
 import { getArticlesByTag, getTagDetail } from '@/api/blog/tag'
-
-import { getTagCloud } from '@/api/blog/tag'
-
-import { getArticleList } from '@/api/blog/article'
-
-import { getBlogSettingsAnonymous } from '@/api/blog/setting'
-
 import { useBlogSettingsStore } from '@/stores/blogSettings'
 import { logger } from '@/utils/logger'
-import {
-  ArrowLeft,
-  Calendar,
-  DocumentCopy,
-  PriceTag,
-  Share,
-  StarFilled
-} from '@element-plus/icons-vue'
 
 const route = useRoute()
-
 const blogSettingsStore = useBlogSettingsStore()
 
-// 响应式数据
-
-const articleList = ref([])
-
 const tagName = ref('')
-
 const tagDescription = ref('')
-
 const tagCreateTime = ref('')
-
 const total = ref(0)
-
 const loading = ref(false)
+const articleList = ref<any[]>([])
 
-const loadingMore = ref(false)
-
-const currentTagId = ref(null)
-
-const relatedTags = ref([])
-
-const popularTags = ref([])
-
-const recentArticles = ref([])
-
-const blogSettings = computed(() => blogSettingsStore.blogSettings)
-
-// 前台功能开关统一走 store 判定（sidebar_enabled 默认开启）
-const isSidebarEnabled = computed(() => blogSettingsStore.isFeatureEnabled('sidebar_enabled'))
-
-// 查询参数
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
-  tagId: null,
-  status: 1 // 只显示已发布的文章
+  tagId: null as number | null
 })
 
-// 获取标签文章列表
-const loadTagArticles = async (append = false, page?: number) => {
-  // 加载更多时页码只有在成功后提交，失败重试不会跳页
-  const requestedPage = page ?? queryParams.pageNum
+const viewCountEnabled = computed(() => blogSettingsStore.isFeatureEnabled('view_count_enabled'))
+
+const loadTagArticles = async (page = queryParams.pageNum) => {
+  if (!queryParams.tagId) {
+    articleList.value = []
+    return
+  }
+
+  loading.value = true
   try {
-    loading.value = !append
-    if (append) loadingMore.value = true
+    const response = await getArticlesByTag(queryParams.tagId, {
+      ...queryParams,
+      pageNum: page
+    })
 
-    let response
-
-    // 如果有 tagId，调用 getArticlesByTag，否则调用普通的 getArticleList
-    if (queryParams.tagId) {
-      response = await getArticlesByTag(queryParams.tagId, {
-        ...queryParams,
-        pageNum: requestedPage
-      })
-    } else {
-      response = await getArticleList({ ...queryParams, pageNum: requestedPage })
-    }
-
-    // 处理不同的响应格式
-    let newArticles = []
+    let rows: any[] = []
     let totalCount = 0
 
-    if (response && response.rows && Array.isArray(response.rows)) {
-      // 标准的 TableDataInfo 格式
-      newArticles = response.rows
+    if (response && Array.isArray(response.rows)) {
+      rows = response.rows
       totalCount = response.total || 0
     } else if (response && Array.isArray(response)) {
-      // 直接返回数组格式
-      newArticles = response
+      rows = response
       totalCount = response.length
-    } else if (response && response.data && Array.isArray(response.data)) {
-      // 包装在 data 字段中的格式
-      newArticles = response.data
+    } else if (response && Array.isArray(response.data)) {
+      rows = response.data
       totalCount = response.total || response.data.length
-    } else {
-      logger.warn('未知的响应格式:', response)
-      newArticles = []
-      totalCount = 0
-    }
-    // 只有成功才提交页码：失败后加载更多不会跳过一页
-
-    if (append) queryParams.pageNum = requestedPage
-
-    if (append) {
-      articleList.value = [...articleList.value, ...newArticles]
-    } else {
-      articleList.value = newArticles
     }
 
-    // 如果是首次加载，更新总数（避免分页时覆盖标签详情中的总数）
-    if (!append && totalCount > 0) {
-      total.value = totalCount
-    }
+    queryParams.pageNum = page
+    articleList.value = rows
+    total.value = totalCount
   } catch (error) {
     logger.error('获取标签文章失败:', error)
     ElMessage.error('获取文章列表失败')
   } finally {
     loading.value = false
-    loadingMore.value = false
   }
 }
 
-// 获取标签详情
-const loadTagDetail = async () => {
+const loadTagDetail = async (tagId: number) => {
   try {
-    const response = await getTagDetail(queryParams.tagId)
-
+    const response = await getTagDetail(tagId)
     const tag = response.data || response
 
     tagName.value = tag.name || ''
-    tagDescription.value = tag.description || ''
-    tagCreateTime.value = tag.createTime || new Date().toISOString()
+    const description = tag.description || ''
+    // 后台快速创建留下的占位描述对读者没有信息量，按无描述处理。
+    tagDescription.value = description.startsWith('自动创建的标签：') ? '' : description
+    tagCreateTime.value = tag.createTime || ''
 
-    // 更新页面显示的文章数量
     if (tag.articleCount !== undefined && tag.articleCount !== null) {
-      total.value = tag.articleCount
+      total.value = Number(tag.articleCount) || 0
     }
   } catch (error) {
     logger.error('获取标签详情失败:', error)
@@ -334,61 +166,14 @@ const loadTagDetail = async () => {
   }
 }
 
-// 获取相关标签
-const loadRelatedTags = async () => {
-  try {
-    const response = await getTagCloud()
-    const tags = response.data || []
-    relatedTags.value = tags.filter(tag => tag.id !== currentTagId.value).slice(0, 12)
-  } catch (error) {
-    logger.error('获取相关标签失败:', error)
-  }
+const handlePageChange = (page: number) => {
+  loadTagArticles(page)
 }
 
-// 获取热门标签
-const loadPopularTags = async () => {
-  try {
-    const response = await getTagCloud()
-    popularTags.value = (response.data || []).slice(0, 10)
-  } catch (error) {
-    logger.error('获取热门标签失败:', error)
-  }
-}
-
-// 获取最新文章
-const loadRecentArticles = async () => {
-  try {
-    const response = await getArticleList({ pageNum: 1, pageSize: 8, status: 1 })
-    recentArticles.value = response.rows || []
-  } catch (error) {
-    logger.error('获取最新文章失败:', error)
-  }
-}
-
-// 加载更多文章
-const loadMoreArticles = () => {
-  if (loadingMore.value || articleList.value.length >= total.value) return
-  loadTagArticles(true, queryParams.pageNum + 1)
-}
-
-// 分页处理
-const handlePageChange = page => {
-  queryParams.pageNum = page
-  loadTagArticles()
-}
-
-// 日期格式化
-const formatDate = (dateString, format = 'full') => {
+const formatDate = (dateString: string) => {
   if (!dateString) return ''
   const date = new Date(dateString)
-
-  if (format === 'MM-dd') {
-    return date.toLocaleDateString('zh-CN', {
-      month: '2-digit',
-      day: '2-digit'
-    })
-  }
-
+  if (Number.isNaN(date.getTime())) return dateString
   return date.toLocaleDateString('zh-CN', {
     year: 'numeric',
     month: '2-digit',
@@ -396,596 +181,228 @@ const formatDate = (dateString, format = 'full') => {
   })
 }
 
-// 根据文章数量计算标签字体大小
-const getTagFontSize = count => {
-  if (count >= 10) return 16
-  if (count >= 5) return 14
-  if (count >= 2) return 12
-  return 11
+const articleYear = (dateString: string) => {
+  const date = new Date(dateString)
+  return Number.isNaN(date.getTime()) ? '' : String(date.getFullYear())
 }
 
-// 根据标签数量计算缩放比例
-const getTagScale = count => {
-  if (count >= 10) return 1.1
-  if (count >= 5) return 1.05
-  if (count >= 2) return 1.0
-  return 0.95
+const articleMonthDay = (dateString: string) => {
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return ''
+  return (
+    String(date.getMonth() + 1).padStart(2, '0') + '.' + String(date.getDate()).padStart(2, '0')
+  )
 }
 
-// 加载博客设置
-const loadBlogSettings = async () => {
-  try {
-    const response = await getBlogSettingsAnonymous()
-    const settings = response || {}
-    // 更新 blogSettingsStore
-    blogSettingsStore.updateBlogSettings(settings)
-  } catch (error) {
-    logger.error('加载博客设置失败:', error)
-    // 使用默认值
-  }
-}
-
-// 监听路由变化，Vue 3 会自动清理
 watch(
   () => route.params.id,
   newId => {
-    if (newId) {
-      // 有标签ID，加载特定标签的文章
-      const tagId = Array.isArray(newId) ? newId[0] : newId
-      currentTagId.value = parseInt(tagId)
-      queryParams.tagId = parseInt(tagId)
-      queryParams.pageNum = 1
-      loadTagDetail()
-      loadTagArticles()
-      loadRelatedTags()
-    } else {
-      // 没有标签ID，显示所有标签列表
-      currentTagId.value = null
-      queryParams.tagId = null
-      queryParams.pageNum = 1
+    const rawId = Array.isArray(newId) ? newId[0] : newId
+    const tagId = Number(rawId)
+    if (!Number.isFinite(tagId) || tagId <= 0) {
       tagName.value = '所有标签'
       tagDescription.value = '浏览所有标签下的文章'
-      loadTagArticles()
-      loadRelatedTags()
+      queryParams.tagId = null
+      articleList.value = []
+      total.value = 0
+      return
     }
+
+    queryParams.tagId = tagId
+    queryParams.pageNum = 1
+    tagName.value = ''
+    tagDescription.value = ''
+    tagCreateTime.value = ''
+    articleList.value = []
+    total.value = 0
+    loadTagDetail(tagId)
+    loadTagArticles(1)
   },
   { immediate: true }
 )
-
-// 组件挂载时加载数据
-onMounted(() => {
-  loadBlogSettings()
-  loadPopularTags()
-  loadRecentArticles()
-})
 </script>
 
 <style scoped>
-.tag-container {
-  padding-top: var(--mo-sp-10);
+.tag-detail-page {
   min-height: 100vh;
   background: var(--mo-n50);
 }
 
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: var(--mo-sp-2);
-  font-size: var(--mo-fs-md);
-  color: var(--mo-n500);
+.tag-detail-page :deep(.mo-page-header__title) {
+  font-family: var(--mo-font-reading);
 }
 
-.stat-item .el-icon {
-  font-size: var(--mo-fs-lg);
-}
-
-.back-link {
+.tag-back-link {
   text-decoration: none;
 }
 
-.tag-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  max-width: var(--mo-page-width-wide);
-  margin: 0 auto;
-  padding: var(--mo-sp-8) var(--mo-sp-5);
-  gap: var(--mo-sp-8);
-}
-
-.main-content {
-  min-width: 0;
-}
-
-.article-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: var(--mo-sp-7);
-  margin-bottom: var(--mo-sp-5);
-}
-
-.recent-item {
-  background: var(--mo-n0);
-  border-radius: var(--mo-r-md);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid var(--mo-n100);
-  display: flex;
-  flex-direction: column;
-}
-
-.recent-item:hover {
-  box-shadow: var(--mo-shadow-md);
-  border-color: color-mix(in srgb, var(--mo-p600) 10%, transparent);
-}
-
-.tag-meta-item {
-  display: flex;
+.tag-stat {
+  display: inline-flex;
   align-items: center;
   gap: var(--mo-sp-2);
-  background: var(--mo-n100);
-  padding: var(--mo-sp-1) var(--mo-sp-2);
-  border-radius: var(--mo-r-sm);
-  transition: background-color 0.3s ease;
-}
-
-.tag-meta-item:hover {
-  background: color-mix(in srgb, var(--mo-p600) 10%, transparent);
-  color: var(--mo-p600);
-}
-
-.tag-meta-item .el-icon {
-  font-size: var(--mo-fs-md);
-  opacity: 0.8;
-}
-
-.recent-title {
-  margin: 0 0 var(--mo-sp-4) 0;
-  font-size: var(--mo-fs-2xl);
-  line-height: 1.4;
-  font-weight: 600;
-}
-
-.load-more-container {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--mo-sp-8);
-  padding-bottom: var(--mo-sp-5);
-}
-
-.sidebar {
-  min-width: 0;
-}
-
-.sidebar-widget {
-  background: var(--mo-n0);
-  border-radius: var(--mo-r-md);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  padding: var(--mo-sp-5);
-  margin-bottom: var(--mo-sp-5);
-}
-
-.widget-title {
-  font-size: var(--mo-fs-xl);
-  margin: 0 0 var(--mo-sp-4) 0;
-  padding-bottom: var(--mo-sp-2);
-  border-bottom: 2px solid var(--mo-p600);
-  color: var(--mo-n800);
-}
-
-.tag-about {
-  text-align: center;
-}
-
-.tag-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--mo-p100);
-  color: var(--mo-p600);
-  font-size: var(--mo-fs-2xl);
-  margin-bottom: var(--mo-sp-4);
-  margin: 0 auto var(--mo-sp-4);
-}
-
-.tag-about .tag-name {
-  font-size: var(--mo-fs-xl);
-  font-weight: 600;
-  margin: var(--mo-sp-2) 0 var(--mo-sp-2) 0;
-  color: var(--mo-n800);
-}
-
-.tag-about .tag-desc {
   color: var(--mo-n500);
+  font-family: var(--mo-font-ui);
   font-size: var(--mo-fs-sm);
-  margin-bottom: var(--mo-sp-4);
-  line-height: 1.5;
 }
 
-.tag-meta {
+.tag-detail-main {
+  width: min(var(--mo-page-width-standard), 100%);
+  margin: 0 auto;
+  padding: var(--mo-sp-8) var(--mo-sp-5) var(--mo-sp-10);
+}
+
+.tag-article-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mo-sp-4);
+  padding-bottom: var(--mo-sp-4);
+  border-bottom: 1px solid var(--mo-n200);
+}
+
+.tag-article-head h2 {
+  margin: 0;
+  color: var(--mo-n900);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-2xl);
+  font-weight: 600;
+}
+
+.tag-article-head span {
+  color: var(--mo-n500);
+  font-family: var(--mo-font-ui);
+  font-size: var(--mo-fs-sm);
+}
+
+.tag-article {
+  border-bottom: 1px solid var(--mo-n200);
+}
+
+.tag-article__link {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mo-sp-5);
+  padding: var(--mo-sp-6) 0;
+  color: var(--mo-n800);
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+
+.tag-article__link:hover {
+  background: var(--mo-n100);
+}
+
+.tag-article__date {
   display: flex;
   flex-direction: column;
-  gap: var(--mo-sp-2);
+  gap: var(--mo-sp-1);
+  color: var(--mo-n500);
+  font-family: var(--mo-font-ui);
+  text-align: right;
 }
 
-.tag-meta .tag-meta-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--mo-sp-2);
-  font-size: var(--mo-fs-sm);
+.tag-article__year {
+  font-size: var(--mo-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-article__date strong {
+  color: var(--mo-n700);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.tag-article__body {
+  display: block;
+  min-width: 0;
+}
+
+.tag-article__title {
+  display: block;
+  overflow: hidden;
+  color: var(--mo-n900);
+  font-family: var(--mo-font-reading);
+  font-size: var(--mo-fs-2xl);
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-article__summary {
+  display: -webkit-box;
+  margin-top: var(--mo-sp-2);
+  overflow: hidden;
   color: var(--mo-n600);
-  background: var(--mo-n100);
-  padding: var(--mo-sp-2) var(--mo-sp-3);
-  border-radius: var(--mo-r-sm);
+  font-family: var(--mo-font-ui);
+  font-size: var(--mo-fs-sm);
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.related-tags {
+.tag-article__meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mo-sp-2);
-  padding: var(--mo-sp-4) 0;
-}
-
-.related-tag-item {
-  border: 1px solid var(--mo-p100);
-  background: var(--mo-p50);
-  color: var(--mo-p700);
-  text-decoration: none;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-  padding: var(--mo-sp-2) var(--mo-sp-3);
-  border-radius: var(--mo-r-md);
-  font-size: var(--mo-fs-sm);
-  font-weight: 500;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 50px;
-}
-
-.related-tag-item:hover,
-.related-tag-item.active {
-  border-color: color-mix(in srgb, var(--mo-p600) 30%, transparent);
-  background: var(--mo-p100);
-}
-
-.tag-count {
-  font-size: var(--mo-fs-xs);
-  opacity: 0.8;
-}
-
-.popular-tags {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mo-sp-2);
-}
-
-.popular-tag-item {
-  display: flex;
-  align-items: center;
-  gap: var(--mo-sp-2);
-  padding: var(--mo-sp-2) 0;
-  border-bottom: 1px solid var(--mo-n100);
-}
-
-.popular-tag-item:last-child {
-  border-bottom: none;
-}
-
-.tag-rank {
-  font-weight: bold;
-  color: var(--mo-p600);
-  min-width: 24px;
-  text-align: center;
-}
-
-.tag-link {
-  flex: 1;
-  color: var(--mo-p600);
-  text-decoration: none;
-  font-weight: 500;
-  transition: opacity 0.3s ease;
-}
-
-.tag-link:hover {
-  opacity: 0.8;
-}
-
-.tag-article-count {
-  font-size: var(--mo-fs-xs);
+  margin-top: var(--mo-sp-3);
   color: var(--mo-n500);
-}
-
-.recent-articles {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.recent-articles .recent-item {
-  margin-bottom: var(--mo-sp-2);
-  padding-bottom: var(--mo-sp-2);
-  border-bottom: 1px solid var(--mo-n100);
-}
-
-.recent-articles .recent-item:last-child {
-  margin-bottom: 0;
-  border-bottom: none;
-}
-
-.recent-link {
-  display: flex;
-  align-items: center;
-  gap: var(--mo-sp-2);
-  color: var(--mo-n800);
-  text-decoration: none;
-  font-size: var(--mo-fs-sm);
-  line-height: 1.4;
-  transition: color 0.3s ease;
-}
-
-.recent-link:hover {
-  color: var(--mo-p600);
-}
-
-.recent-date {
+  font-family: var(--mo-font-ui);
   font-size: var(--mo-fs-xs);
-  color: var(--mo-n500);
-  min-width: 40px;
 }
 
-.recent-link .recent-title {
-  flex: 1;
-  margin: 0;
-  font-size: var(--mo-fs-sm);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+html.dark .tag-detail-page {
+  background: var(--mo-n900);
 }
 
-@media (max-width: 1200px) {
-  .tag-main {
-    max-width: 100%;
-    padding: var(--mo-sp-7) var(--mo-sp-5);
-    gap: var(--mo-sp-7);
-  }
-
-  .sidebar {
-    width: auto;
-  }
+html.dark .tag-article-head,
+html.dark .tag-article {
+  border-color: var(--mo-n700);
 }
 
-@media (max-width: 1024px) {
-  .tag-main {
-    gap: var(--mo-sp-6);
-  }
+html.dark .tag-article-head h2,
+html.dark .tag-article__title,
+html.dark .tag-article__date strong {
+  color: var(--mo-n100);
+}
 
-  .sidebar {
-    width: auto;
-  }
+html.dark .tag-stat,
+html.dark .tag-article-head span,
+html.dark .tag-article__date,
+html.dark .tag-article__meta {
+  color: var(--mo-n400);
+}
+
+html.dark .tag-article__summary {
+  color: var(--mo-n300);
+}
+
+html.dark .tag-article__link:hover {
+  background: var(--mo-n800);
 }
 
 @media (max-width: 768px) {
-  .tag-main {
-    grid-template-columns: 1fr;
-    padding: var(--mo-sp-5) var(--mo-sp-4);
-    gap: var(--mo-sp-6);
+  .tag-detail-main {
+    padding: var(--mo-sp-6) var(--mo-sp-4) var(--mo-sp-9);
   }
 
-  .main-content {
-    order: 1;
-  }
-
-  .sidebar {
-    order: 2;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--mo-sp-4);
-  }
-
-  .sidebar-widget {
-    margin-bottom: 0;
-    min-height: 200px;
-  }
-
-  .recent-item {
-    margin-bottom: var(--mo-sp-5);
-  }
-
-  .recent-title {
-    font-size: var(--mo-fs-2xl);
-  }
-
-  .related-tags {
-    gap: var(--mo-sp-2);
-  }
-
-  .related-tag-item {
-    padding: var(--mo-sp-2) var(--mo-sp-2);
-    font-size: var(--mo-fs-xs);
-    min-height: 45px;
-  }
-
-  .popular-tag-item {
-    padding: var(--mo-sp-2) 0;
-  }
-}
-
-@media (max-width: 480px) {
-  .tag-main {
-    padding: var(--mo-sp-4) var(--mo-sp-2);
-  }
-
-  .recent-item {
-    border-radius: var(--mo-r-sm);
-    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
-  }
-
-  .recent-title {
-    font-size: var(--mo-fs-xl);
-    margin-bottom: var(--mo-sp-3);
-  }
-
-  .sidebar {
-    grid-template-columns: 1fr;
+  .tag-article__link {
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--mo-sp-3);
+    padding: var(--mo-sp-5) 0;
   }
 
-  .sidebar-widget {
-    padding: var(--mo-sp-4);
-    border-radius: var(--mo-r-sm);
+  .tag-article__date {
+    display: none;
   }
 
-  .widget-title {
-    font-size: var(--mo-fs-md);
-    margin-bottom: var(--mo-sp-3);
-  }
-
-  .tag-about {
-    padding: 0 var(--mo-sp-2);
-  }
-
-  .tag-icon {
-    width: 50px;
-    height: 50px;
+  .tag-article__title {
     font-size: var(--mo-fs-xl);
+    white-space: normal;
   }
-
-  .tag-about .tag-name {
-    font-size: var(--mo-fs-md);
-  }
-
-  .tag-about .tag-desc {
-    font-size: var(--mo-fs-sm);
-  }
-}
-
-/* 深色主题适配 */
-html.dark .tag-container {
-  background-color: var(--mo-n900);
-}
-
-html.dark .stat-item {
-  color: var(--mo-n400);
-}
-
-html.dark .recent-item {
-  background: var(--mo-n800);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  border-color: var(--mo-n800);
-}
-
-html.dark .recent-item:hover {
-  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
-  border-color: color-mix(in srgb, var(--mo-p600) 20%, transparent);
-}
-
-html.dark .tag-meta-item {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--mo-n400);
-}
-
-html.dark .tag-meta-item:hover {
-  background: color-mix(in srgb, var(--mo-p600) 15%, transparent);
-  color: var(--mo-p300);
-}
-
-html.dark .sidebar-widget {
-  background: var(--mo-n800);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-html.dark .widget-title {
-  color: var(--mo-n200);
-  border-bottom-color: var(--mo-p600);
-}
-
-html.dark .tag-about .tag-name {
-  color: var(--mo-n200);
-}
-
-html.dark .tag-about .tag-desc {
-  color: var(--mo-n400);
-}
-
-html.dark .tag-meta .tag-meta-item {
-  color: var(--mo-n400);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-html.dark .related-tag-item {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-html.dark .related-tag-item:hover,
-html.dark .related-tag-item.active {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-html.dark .popular-tag-item {
-  border-bottom-color: var(--mo-n800);
-}
-
-html.dark .tag-rank {
-  color: var(--mo-p300);
-}
-
-html.dark .tag-link {
-  color: var(--mo-n200);
-}
-
-html.dark .tag-article-count {
-  color: var(--mo-n500);
-}
-
-html.dark .recent-articles .recent-item {
-  border-bottom-color: var(--mo-n800);
-}
-
-html.dark .recent-link {
-  color: var(--mo-n400);
-}
-
-html.dark .recent-link:hover {
-  color: var(--mo-p300);
-}
-
-html.dark .recent-date {
-  color: var(--mo-n500);
-}
-
-/* p600/p700 不参与深色重映射，深色下强调色文字统一改用 p300 */
-html.dark .related-tag-item,
-html.dark .tag-icon,
-html.dark .tag-link {
-  color: var(--mo-p300);
-}
-
-/* 动画效果 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.recent-item,
-.sidebar-widget,
-.related-tag-item,
-.popular-tag-item,
-.recent-articles .recent-item {
-  opacity: 0;
-  animation: fadeInUp 0.6s ease forwards;
 }
 </style>

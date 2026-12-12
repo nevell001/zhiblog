@@ -22,6 +22,21 @@ export function getArticleList(query?: ArticleParams): Promise<QueryResult<Artic
 }
 
 /**
+ * 获取分类文章（父栏目可聚合全部子栏目）
+ */
+export function getArticlesByCategory(
+  categoryId: number,
+  query?: ArticleParams & { includeChildren?: boolean }
+): Promise<QueryResult<Article>> {
+  return request({
+    url: '/blog/api/article/category/' + categoryId,
+    method: 'get',
+    params: query,
+    headers: { isToken: false }
+  })
+}
+
+/**
  * 获取热门文章（支持分页）
  */
 export function getHotArticles(query?: ArticleParams): Promise<QueryResult<Article>> {

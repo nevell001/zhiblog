@@ -121,6 +121,23 @@ describe('Blog Article API 测试', () => {
     })
   })
 
+  describe('getArticlesByCategory', () => {
+    it('应该请求分类文章接口并支持 includeChildren', () => {
+      articleApi.getArticlesByCategory(1, {
+        pageNum: 1,
+        pageSize: 10,
+        includeChildren: true
+      })
+
+      expect(request).toHaveBeenCalledWith({
+        url: '/blog/api/article/category/1',
+        method: 'get',
+        params: { pageNum: 1, pageSize: 10, includeChildren: true },
+        headers: { isToken: false }
+      })
+    })
+  })
+
   describe('searchArticles', () => {
     it('应该导出 searchArticles 函数', () => {
       expect(articleApi.searchArticles).toBeDefined()

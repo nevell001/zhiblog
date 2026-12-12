@@ -1,38 +1,49 @@
 <template>
   <BlogLayout>
-    <BlogPageShell class="tag-page" width="wide">
+    <div class="tag-index-page">
       <BlogPageHeader
-        variant="inline"
+        variant="band"
+        width="wide"
         title="文章标签"
-        :description="`共 ${tags.length} 个标签 · 字号越大表示该标签下的文章越多`"
+        :description="`共 ${activeTags.length} 个标签 · 按文章数排序`"
       >
         <template #icon>
           <el-icon><PriceTag /></el-icon>
         </template>
       </BlogPageHeader>
 
-      <div v-loading="loading" class="tag-cloud-wrap">
-        <div v-if="tags.length > 0" class="tag-cloud">
-          <router-link
-            v-for="tag in tags"
-            :key="tag.id ?? tag.name"
-            :to="tag.id ? `/blog/tag/${tag.id}` : '/blog/tag'"
-            class="tag-chip"
-            :class="[`is-level-${levelOf(tag)}`, { 'is-empty': !tag.articleCount }]"
-            :style="{ '--tag-accent': tag.color || undefined }"
-            :title="`${tag.name}：${tag.articleCount} 篇文章`"
-          >
-            <span class="tag-dot" aria-hidden="true"></span>
-            <span class="tag-name">{{ tag.name }}</span>
-            <span v-if="tag.articleCount" class="tag-count">{{ tag.articleCount }}</span>
-          </router-link>
+      <main v-loading="loading" class="tag-index-main">
+        <div v-if="!loading && activeTags.length === 0" class="tag-index-empty">
+          <el-empty description="暂无标签">
+            <router-link to="/blog">
+              <el-button type="primary" plain>返回首页</el-button>
+            </router-link>
+          </el-empty>
         </div>
 
-        <el-empty v-else-if="!loading" description="暂无标签">
-          <el-button type="primary" @click="$router.push('/blog')">返回首页</el-button>
-        </el-empty>
-      </div>
-    </BlogPageShell>
+        <div v-else class="tag-index-grid">
+          <router-link
+            v-for="tag in activeTags"
+            :key="tag.id ?? tag.name"
+            :to="tag.id ? `/blog/tag/${tag.id}` : '/blog/tag'"
+            class="tag-row"
+            :style="tagAccentStyle(tag)"
+            :title="`${tag.name}：${tag.articleCount} 篇文章`"
+          >
+            <span class="tag-row__marker" aria-hidden="true"></span>
+            <span class="tag-row__body">
+              <span class="tag-row__head">
+                <span class="tag-row__name">{{ tag.name }}</span>
+                <span class="tag-row__count">{{ tag.articleCount }} 篇</span>
+              </span>
+              <span v-if="tag.latestTitle" class="tag-row__latest">
+                最近：{{ tag.latestTitle }}
+              </span>
+            </span>
+          </router-link>
+        </div>
+      </main>
+    </div>
   </BlogLayout>
 </template>
 
@@ -40,22 +51,22 @@
 import { computed, onMounted, ref } from 'vue'
 import { PriceTag } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
-import BlogPageShell from '@/components/BlogPageShell.vue'
 import BlogPageHeader from '@/components/BlogPageHeader.vue'
 import { getTagCloud } from '@/api/blog/tag'
 
 interface TagCloudItem {
   id?: number
   name: string
+  description?: string
   color?: string
   articleCount: number
+  latestTitle?: string
+  latestId?: number
 }
 
 const loading = ref(false)
 const tags = ref<TagCloudItem[]>([])
 
-// 接口返回的是 article_count（snake_case map），此前页面按 articleCount 读取，
-// 计数永远取不到值、尺寸只能退化成「按索引取模」。这里统一归一化后按热度排序。
 const normalize = (list: unknown): TagCloudItem[] =>
   (Array.isArray(list) ? list : [])
     .filter(
@@ -65,25 +76,20 @@ const normalize = (list: unknown): TagCloudItem[] =>
     .map(item => ({
       id: typeof item.id === 'number' ? item.id : undefined,
       name: String(item.name),
+      description: typeof item.description === 'string' ? item.description : undefined,
       color: typeof item.color === 'string' && item.color ? item.color : undefined,
-      articleCount: Number(item.article_count) || 0
+      articleCount: Number(item.article_count) || 0,
+      latestTitle:
+        typeof item.latest_article_title === 'string' ? item.latest_article_title : undefined,
+      latestId: typeof item.latest_article_id === 'number' ? item.latest_article_id : undefined
     }))
     .sort((a, b) => b.articleCount - a.articleCount || a.name.localeCompare(b.name))
 
-const maxArticles = computed(() =>
-  tags.value.reduce((max, tag) => Math.max(max, tag.articleCount), 0)
-)
+// 空标签不进入读者目录；保留后台标签，等有文章后再出现。
+const activeTags = computed(() => tags.value.filter(tag => tag.articleCount > 0))
 
-// 相对热度分 5 级：字号由真实文章数决定，全站还没有文章时不做分级。
-const levelOf = (tag: TagCloudItem): number => {
-  if (maxArticles.value === 0) return 1
-  if (tag.articleCount === 0) return 0
-  const ratio = tag.articleCount / maxArticles.value
-  if (ratio >= 0.8) return 4
-  if (ratio >= 0.6) return 3
-  if (ratio >= 0.4) return 2
-  return 1
-}
+const tagAccentStyle = (tag: TagCloudItem) =>
+  tag.color ? { '--tag-accent': tag.color } : undefined
 
 const loadTags = async () => {
   loading.value = true
@@ -106,132 +112,136 @@ onMounted(loadTags)
 </script>
 
 <style scoped>
-.tag-cloud-wrap {
-  min-height: var(--mo-sp-12);
+.tag-index-page {
+  min-height: 100vh;
+  background: var(--mo-n50);
 }
 
-.tag-cloud {
-  display: flex;
-  flex-wrap: wrap;
+.tag-index-main {
+  width: min(var(--mo-page-width-wide), 100%);
+  margin: 0 auto;
+  padding: var(--mo-sp-8) var(--mo-sp-5) var(--mo-sp-10);
+}
+
+.tag-index-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--mo-sp-8);
+  border-top: 1px solid var(--mo-n200);
+}
+
+.tag-row {
+  display: grid;
+  grid-template-columns: 3px minmax(0, 1fr);
   align-items: center;
+  gap: var(--mo-sp-4);
+  min-height: 84px;
+  padding: var(--mo-sp-4) 0 var(--mo-sp-4) var(--mo-sp-4);
+  border-bottom: 1px solid var(--mo-n200);
+  color: var(--mo-n800);
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+
+.tag-row:hover {
+  background: var(--mo-n100);
+}
+
+.tag-row__marker {
+  width: 3px;
+  height: 30px;
+  border-radius: var(--mo-r-full);
+  background: var(--tag-accent, var(--mo-p600));
+}
+
+.tag-row__body {
+  min-width: 0;
+}
+
+.tag-row__head {
+  display: flex;
+  align-items: baseline;
   gap: var(--mo-sp-3);
 }
 
-/* 每个标签的强调色来自标签自身配置（--tag-accent 由内联变量给出），
-   未配置或深色模式下回退到主题色。文字仍走中性/主题令牌，保证对比度。 */
-.tag-chip {
-  --tag-accent: var(--mo-p600);
-  --tag-tint: var(--mo-n0);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mo-sp-2);
-  padding: var(--mo-sp-2) var(--mo-sp-4);
-  border: 1px solid var(--mo-n200);
-  border-radius: var(--mo-r-full);
-  background: var(--tag-tint);
-  color: var(--mo-n800);
-  font-weight: 500;
-  text-decoration: none;
-  box-shadow: var(--mo-shadow-sm);
-  transition:
-    color 0.18s ease,
-    border-color 0.18s ease,
-    background-color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.tag-chip:hover {
-  color: var(--mo-p700);
-  border-color: color-mix(in srgb, var(--tag-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--tag-accent) 10%, var(--tag-tint));
-}
-
-.tag-dot {
-  flex: none;
-  width: var(--mo-sp-2);
-  height: var(--mo-sp-2);
-  border-radius: var(--mo-r-full);
-  background: var(--tag-accent);
-}
-
-.tag-name {
-  font-size: var(--mo-fs-md);
-  line-height: 1.2;
-}
-
-.tag-count {
-  min-width: var(--mo-sp-4);
-  padding: 0 var(--mo-sp-1);
-  font-size: var(--mo-fs-xs);
-  font-weight: 600;
-  text-align: center;
-  color: var(--mo-n600);
-  background: var(--mo-n100);
-  border-radius: var(--mo-r-full);
-}
-
-/* 热度分级：越高频的标签字号越大、配色越浓 */
-.tag-chip.is-level-2 .tag-name {
-  font-size: var(--mo-fs-lg);
-}
-
-.tag-chip.is-level-3 .tag-name {
+.tag-row__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mo-n900);
+  font-family: var(--mo-font-reading);
   font-size: var(--mo-fs-xl);
   font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.tag-chip.is-level-4 .tag-name {
-  font-size: var(--mo-fs-2xl);
-  font-weight: 700;
-}
-
-.tag-chip.is-level-3,
-.tag-chip.is-level-4 {
-  background: color-mix(in srgb, var(--tag-accent) 12%, var(--tag-tint));
-  border-color: color-mix(in srgb, var(--tag-accent) 35%, var(--tag-tint));
-}
-
-/* 该标签下没有已发布文章：降级为次要文字色，但保持 AA 对比度（不用 opacity，
-   半透明叠白后 16px 正文会掉到 4.3:1 以下）。 */
-.tag-chip.is-empty {
+.tag-row__count {
+  flex: none;
   color: var(--mo-n500);
+  font-family: var(--mo-font-ui);
+  font-size: var(--mo-fs-xs);
+  font-variant-numeric: tabular-nums;
 }
 
-.tag-chip.is-empty .tag-dot {
-  background: var(--mo-n300);
+.tag-row__latest {
+  display: block;
+  margin-top: var(--mo-sp-1);
+  overflow: hidden;
+  color: var(--mo-n600);
+  font-family: var(--mo-font-ui);
+  font-size: var(--mo-fs-sm);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-html.dark .tag-chip {
-  --tag-accent: var(--mo-p300);
-  --tag-tint: var(--mo-n800);
+.tag-index-empty {
+  padding: var(--mo-sp-10) 0;
+}
+
+html.dark .tag-index-page {
+  background: var(--mo-n900);
+}
+
+html.dark .tag-index-grid {
+  border-color: var(--mo-n700);
+}
+
+html.dark .tag-row {
   border-color: var(--mo-n700);
   color: var(--mo-n200);
 }
 
-html.dark .tag-chip:hover {
-  color: var(--mo-p300);
+html.dark .tag-row:hover {
+  background: var(--mo-n800);
 }
 
-html.dark .tag-chip.is-empty {
+html.dark .tag-row__name {
+  color: var(--mo-n100);
+}
+
+html.dark .tag-row__count,
+html.dark .tag-row__latest {
   color: var(--mo-n400);
 }
 
-html.dark .tag-count {
-  color: var(--mo-n200);
-  background: var(--mo-n700);
+@media (max-width: 900px) {
+  .tag-index-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 768px) {
-  .tag-cloud {
-    gap: var(--mo-sp-2);
+  .tag-index-main {
+    padding: var(--mo-sp-6) var(--mo-sp-4) var(--mo-sp-9);
   }
 
-  .tag-chip.is-level-4 .tag-name {
-    font-size: var(--mo-fs-xl);
+  .tag-row {
+    min-height: 76px;
   }
 
-  .tag-chip.is-level-3 .tag-name {
+  .tag-row__name {
     font-size: var(--mo-fs-lg);
   }
 }
