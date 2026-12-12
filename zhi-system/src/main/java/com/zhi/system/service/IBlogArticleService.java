@@ -46,6 +46,13 @@ public interface IBlogArticleService
     public int restoreArticleRevision(Long revisionId);
 
     /**
+     * 标签关联更新后，回填最新版本快照的标签，避免快照记录旧标签
+     *
+     * @param articleId 文章ID
+     */
+    public void refreshLatestRevisionTags(Long articleId);
+
+    /**
      * 查询博客文章列表
      * 
      * @param blogArticle 博客文章

@@ -60,6 +60,7 @@ jobs:
           cp zhi-ui/nginx-https.conf deploy-assets/
           cp .env.example deploy-assets/
           cp docs/DEPLOYMENT_RELEASE.md deploy-assets/
+          cp Dockerfile-release docker-compose.release.yml deploy-assets/
           cp -r prometheus deploy-assets/
           cp -r grafana deploy-assets/
           cd deploy-assets && zip -qr ../deploy-assets.zip .

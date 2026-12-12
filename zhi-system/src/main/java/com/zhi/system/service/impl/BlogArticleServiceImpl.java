@@ -14,6 +14,8 @@ import com.zhi.common.utils.SecurityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DuplicateKeyException;
 import com.zhi.common.cache.annotation.BlogCacheable;
 import com.zhi.common.cache.annotation.BlogCacheEvict;
 import org.springframework.stereotype.Service;
@@ -48,6 +50,10 @@ public class BlogArticleServiceImpl implements IBlogArticleService
 
     /** 回收站保留天数：超过后由定时任务彻底删除 */
     private static final int RECYCLE_BIN_RETENTION_DAYS = 30;
+
+    /** 每篇文章保留的历史版本数 */
+    @Value("${blog.article.revision-keep:50}")
+    private int revisionKeep;
 
     @Autowired
     private BlogArticleMapper blogArticleMapper;
@@ -418,7 +424,67 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         article.setCoverUrl(revision.getCoverUrl());
         article.setCategoryId(revision.getCategoryId());
         article.setFormat(revision.getFormat());
-        return updateBlogArticle(article, "restore");
+        int result = updateBlogArticle(article, "restore");
+        if (result > 0 && revision.getTagIds() != null)
+        {
+            updateArticleTagRelations(article.getId(), parseTagIds(revision.getTagIds()));
+            refreshLatestRevisionTags(article.getId());
+        }
+        return result;
+    }
+
+    @Override
+    public void refreshLatestRevisionTags(Long articleId)
+    {
+        if (articleId == null)
+        {
+            return;
+        }
+        blogArticleRevisionMapper.updateLatestRevisionTagIds(articleId, loadTagIdsForRevision(articleId));
+    }
+
+    private String loadTagIdsForRevision(Long articleId)
+    {
+        List<Long> tagIds = blogArticleTagMapper.selectTagIdsByArticleId(articleId);
+        if (tagIds == null || tagIds.isEmpty())
+        {
+            return "";
+        }
+        StringBuilder value = new StringBuilder();
+        for (Long tagId : tagIds)
+        {
+            if (tagId == null)
+            {
+                continue;
+            }
+            if (value.length() > 0)
+            {
+                value.append(',');
+            }
+            value.append(tagId);
+        }
+        return value.toString();
+    }
+
+    private List<Long> parseTagIds(String value)
+    {
+        List<Long> tagIds = new ArrayList<>();
+        if (value == null || value.isBlank())
+        {
+            return tagIds;
+        }
+        for (String item : value.split(","))
+        {
+            try
+            {
+                tagIds.add(Long.parseLong(item.trim()));
+            }
+            catch (NumberFormatException ignored)
+            {
+                // 跳过损坏的历史快照值
+            }
+        }
+        return tagIds;
     }
 
     /**
@@ -429,10 +495,9 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         if (article == null || article.getId() == null) {
             return;
         }
-        Integer maxVersion = blogArticleRevisionMapper.selectMaxVersionNo(article.getId());
+        int keep = revisionKeep < 1 ? 50 : revisionKeep;
         BlogArticleRevision revision = new BlogArticleRevision();
         revision.setArticleId(article.getId());
-        revision.setVersionNo(maxVersion == null ? 1 : maxVersion + 1);
         revision.setTitle(article.getTitle());
         revision.setSummary(article.getSummary());
         revision.setContent(article.getContent());
@@ -441,10 +506,35 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         revision.setCategoryId(article.getCategoryId());
         revision.setFormat(article.getFormat());
         revision.setStatus(article.getStatus());
+        revision.setTagIds(loadTagIdsForRevision(article.getId()));
         revision.setChangeType(changeType);
         revision.setCreateBy(currentOperator());
         revision.setCreateTime(DateUtils.getNowDate());
-        blogArticleRevisionMapper.insertRevision(revision);
+
+        // 并发编辑时两个请求可能拿到同一个 max+1，依赖唯一索引兜底后重试
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            Integer maxVersion = blogArticleRevisionMapper.selectMaxVersionNo(article.getId());
+            revision.setId(null);
+            revision.setVersionNo(maxVersion == null ? 1 : maxVersion + 1);
+            try
+            {
+                blogArticleRevisionMapper.insertRevision(revision);
+                if (revision.getVersionNo() > keep)
+                {
+                    blogArticleRevisionMapper.deleteRevisionsUpToVersion(article.getId(),
+                        revision.getVersionNo() - keep);
+                }
+                return;
+            }
+            catch (DuplicateKeyException e)
+            {
+                if (attempt == 2)
+                {
+                    throw e;
+                }
+            }
+        }
     }
 
     /**

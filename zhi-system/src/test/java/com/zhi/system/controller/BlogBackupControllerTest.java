@@ -24,6 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.zhi.system.domain.BlogBackupFile;
+import com.zhi.system.domain.BlogBackupTask;
 import com.zhi.system.service.IBlogBackupService;
 
 @WebMvcTest(controllers = BlogBackupController.class)
@@ -50,22 +51,40 @@ class BlogBackupControllerTest
     @Test
     void createBackup() throws Exception
     {
-        when(blogBackupService.createBackup()).thenReturn(new BlogBackupFile("a.zip", 12L, 1L));
+        BlogBackupTask task = new BlogBackupTask("t1", BlogBackupTask.PENDING, 0, "等待执行");
+        when(blogBackupService.createBackupAsync()).thenReturn(task);
 
         mockMvc.perform(post("/system/backup/create"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.name").value("a.zip"));
+            .andExpect(jsonPath("$.data.id").value("t1"))
+            .andExpect(jsonPath("$.data.status").value("PENDING"));
+    }
+
+    @Test
+    void queryBackupTask() throws Exception
+    {
+        BlogBackupTask task = new BlogBackupTask("t1", BlogBackupTask.RUNNING, 45, "正在打包上传文件");
+        when(blogBackupService.getBackupTask("t1")).thenReturn(task);
+
+        mockMvc.perform(get("/system/backup/tasks/t1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.progress").value(45))
+            .andExpect(jsonPath("$.data.status").value("RUNNING"));
     }
 
     @Test
     void restoreBackup() throws Exception
     {
+        BlogBackupTask task = new BlogBackupTask("r1", BlogBackupTask.PENDING, 0, "等待执行");
+        when(blogBackupService.restoreBackupAsync("a.zip", "RESTORE")).thenReturn(task);
+
         mockMvc.perform(post("/system/backup/restore")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"fileName\":\"a.zip\",\"confirm\":\"RESTORE\"}"))
-            .andExpect(status().isOk());
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.id").value("r1"));
 
-        verify(blogBackupService).restoreBackup("a.zip", "RESTORE");
+        verify(blogBackupService).restoreBackupAsync("a.zip", "RESTORE");
     }
 
     @Test

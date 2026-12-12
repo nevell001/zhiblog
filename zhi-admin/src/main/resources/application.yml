@@ -353,7 +353,19 @@ info:
 
 # 全站备份（数据库 + uploadPath）
 blog:
+  article:
+    # 每篇文章保留最近多少个历史版本
+    revision-keep: 50
   backup:
+    # 是否启用每日自动备份；启用前请确认容器内已安装 mysqldump/mysql
+    enabled: false
+    cron: 0 30 3 * * ?
+    cleanup-cron: 0 0 4 * * ?
+    auto-keep: 7
+    # 手动备份保留数量；0 表示不自动清理
+    manual-keep: 0
+    # 非空时使用 AES-256-GCM 加密备份；丢失该密钥将无法恢复已有加密备份
+    encryption-key: ""
     dir: ./backup
     mysqldump: mysqldump
     mysql: mysql

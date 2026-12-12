@@ -614,6 +614,7 @@ CREATE TABLE IF NOT EXISTS `blog_article_revision` (
   `category_id` bigint DEFAULT NULL COMMENT '分类ID快照',
   `format` varchar(10) DEFAULT 'html' COMMENT '内容格式 html|markdown',
   `status` tinyint DEFAULT '0' COMMENT '文章状态快照',
+  `tag_ids` varchar(1000) DEFAULT NULL COMMENT '标签ID快照，逗号分隔',
   `change_type` varchar(20) DEFAULT 'update' COMMENT '变更类型：create/update/restore',
   `create_by` varchar(64) DEFAULT '' COMMENT '操作人',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '快照时间',
@@ -1557,7 +1558,11 @@ INSERT IGNORE INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, com
 (20050, '设置查询', 2005, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:setting:query', '#', 'admin', NOW(), '', NULL, ''),
 (20051, '设置修改', 2005, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:setting:edit', '#', 'admin', NOW(), '', NULL, ''),
 (20052, '设置新增', 2005, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:setting:add', '#', 'admin', NOW(), '', NULL, ''),
-(20053, '设置删除', 2005, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:setting:remove', '#', 'admin', NOW(), '', NULL, '');
+(20053, '设置删除', 2005, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:setting:remove', '#', 'admin', NOW(), '', NULL, ''),
+(20054, '备份查询', 2005, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:backup:list', '#', 'admin', NOW(), '', NULL, ''),
+(20055, '备份创建', 2005, 6, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:backup:create', '#', 'admin', NOW(), '', NULL, ''),
+(20056, '备份恢复', 2005, 7, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:backup:restore', '#', 'admin', NOW(), '', NULL, ''),
+(20057, '备份删除', 2005, 8, '', '', '', '', 1, 0, 'F', '0', '0', 'blog:backup:remove', '#', 'admin', NOW(), '', NULL, '');
 
 -- 为管理员角色分配所有博客管理按钮权限
 INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
@@ -1568,6 +1573,7 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
 (1, 20040), (1, 20041), (1, 20042), (1, 20043), (1, 20044), (1, 20045), (1, 20046),
 (1, 20060), (1, 20061), (1, 20062), (1, 20063), (1, 20064),
 (1, 20050), (1, 20051), (1, 20052), (1, 20053),
+(1, 20054), (1, 20055), (1, 20056), (1, 20057),
 (1, 2008), (1, 20090), (1, 20091), (1, 20092), (1, 20093), (1, 20094),
 (1, 2009), (1, 20100), (1, 20101), (1, 20102), (1, 20103), (1, 20104);
 
@@ -2541,6 +2547,15 @@ SET @add_article_content_md := IF(@has_article_content_md = 0,
 PREPARE add_article_content_md_stmt FROM @add_article_content_md;
 EXECUTE add_article_content_md_stmt;
 DEALLOCATE PREPARE add_article_content_md_stmt;
+
+SET @has_article_revision_tag_ids := (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_article_revision' AND COLUMN_NAME = 'tag_ids');
+SET @add_article_revision_tag_ids := IF(@has_article_revision_tag_ids = 0,
+    'ALTER TABLE `blog_article_revision` ADD COLUMN `tag_ids` varchar(1000) DEFAULT NULL COMMENT ''标签ID快照，逗号分隔''',
+    'SELECT 1');
+PREPARE add_article_revision_tag_ids_stmt FROM @add_article_revision_tag_ids;
+EXECUTE add_article_revision_tag_ids_stmt;
+DEALLOCATE PREPARE add_article_revision_tag_ids_stmt;
 
 -- 老库升级：补齐 blog_friend_link.email 列（幂等，友链申请功能）
 SET @has_friend_link_email := (SELECT COUNT(*) FROM information_schema.COLUMNS

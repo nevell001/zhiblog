@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.zhi.system.service.BlogMaintenanceState;
 import com.zhi.system.service.IBlogArticleService;
 
 /**
@@ -17,6 +18,9 @@ public class ScheduledArticlePublishTask
 {
     private static final Logger log = LoggerFactory.getLogger(ScheduledArticlePublishTask.class);
 
+    @Autowired(required = false)
+    private BlogMaintenanceState maintenanceState;
+
     @Autowired
     private IBlogArticleService blogArticleService;
 
@@ -26,6 +30,10 @@ public class ScheduledArticlePublishTask
     @Scheduled(cron = "0 * * * * ?")
     public void publishDueArticles()
     {
+        if (maintenanceState != null && maintenanceState.isRestoring())
+        {
+            return;
+        }
         try
         {
             int published = blogArticleService.publishScheduledArticles();

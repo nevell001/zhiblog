@@ -1,14 +1,17 @@
-# Docker Compose - 基于 Release 产物的部署编排（不重新构建源码）
+# Docker Compose - 基于 Release 产物的部署编排（不编译应用源码）
 #
 # 用法：
 #   1. 下载 release 附件 zhi-admin.jar / frontend-dist.zip / deploy-assets.zip
 #   2. 按 docs/DEPLOYMENT_RELEASE.md 整理到 ./deploy/ 并解压
 #   3. cp deploy/.env.example .env  并设置强密码 / R_TOKEN_SECRET
-#   4. docker compose -f docker-compose.release.yml up -d
+#   4. docker compose -f docker-compose.release.yml up -d --build
 
 services:
   zhi-admin:
-    image: eclipse-temurin:17-jre
+    build:
+      context: .
+      dockerfile: Dockerfile-release
+    image: zhiblog-release-admin:1.4.6
     container_name: zhi-admin
     command: ["java", "-jar", "/app/zhi-admin.jar"]
     ports:

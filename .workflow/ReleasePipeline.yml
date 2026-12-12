@@ -9,9 +9,9 @@ triggers:
     tags:
       include:
         - v*
-      # 排除 release@gitee 插件自动创建的 v1.4.5 tag，避免流水线被自身触发死循环
+      # 排除 release@gitee 插件自动创建的 v1.4.6 tag，避免流水线被自身触发死循环
       exclude:
-        - v1.4.5.*
+        - v1.4.6.*
 stages:
   - name: backend
     displayName: 后端编译与测试
@@ -33,7 +33,7 @@ stages:
           - cp zhi-admin/target/zhi-admin.jar zhi-admin.jar
           # 与 GitHub 保持一致：部署配套打包为 zip（sql / nginx / .env 示例 / 部署指南）
           - (command -v zip >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq zip; }) || true
-          - mkdir -p deploy-assets && cp sql/00_init_database.sql zhi-ui/nginx.conf zhi-ui/nginx-https.conf .env.example docs/DEPLOYMENT_RELEASE.md deploy-assets/ && cp -r prometheus grafana deploy-assets/ && cd deploy-assets && zip -qr ../deploy-assets.zip . && cd ..
+          - mkdir -p deploy-assets && cp sql/00_init_database.sql zhi-ui/nginx.conf zhi-ui/nginx-https.conf .env.example docs/DEPLOYMENT_RELEASE.md Dockerfile-release docker-compose.release.yml deploy-assets/ && cp -r prometheus grafana deploy-assets/ && cd deploy-assets && zip -qr ../deploy-assets.zip . && cd ..
         artifacts:
           - name: BACKEND_JAR
             path:
@@ -84,13 +84,13 @@ stages:
     strategy: naturally
     trigger: auto
     steps:
-      # Gitee Go Release 插件：自动创建仓库「发行版」，复用触发流水线的 v1.4.5 tag
+      # Gitee Go Release 插件：自动创建仓库「发行版」，复用触发流水线的 v1.4.6 tag
       - step: release@gitee
         name: release_gitee
         displayName: Gitee Release
-        releaseName: ZhiBlog v1.4.5
-        description: ZhiBlog v1.4.5 发布构建（Gitee Go 流水线自动生成）。
-        tagName: v1.4.5
+        releaseName: ZhiBlog v1.4.6
+        description: ZhiBlog v1.4.6 发布构建（Gitee Go 流水线自动生成）。
+        tagName: v1.4.6
         upstreamArtifact:
           - BACKEND_JAR
           - FRONTEND_DIST_PACKAGE

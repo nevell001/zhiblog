@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.zhi.system.service.BlogMaintenanceState;
 import com.zhi.system.service.IBlogArticleService;
 
 /**
@@ -18,6 +19,9 @@ public class RecycleBinCleanupTask
 {
     private static final Logger log = LoggerFactory.getLogger(RecycleBinCleanupTask.class);
 
+    @Autowired(required = false)
+    private BlogMaintenanceState maintenanceState;
+
     @Autowired
     private IBlogArticleService blogArticleService;
 
@@ -27,6 +31,10 @@ public class RecycleBinCleanupTask
     @Scheduled(cron = "0 20 1 * * ?")
     public void cleanRecycleBin()
     {
+        if (maintenanceState != null && maintenanceState.isRestoring())
+        {
+            return;
+        }
         try
         {
             int purged = blogArticleService.cleanRecycleBin(null);

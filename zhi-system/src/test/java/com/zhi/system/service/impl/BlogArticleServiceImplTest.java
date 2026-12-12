@@ -21,6 +21,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.zhi.common.utils.SecurityUtils;
@@ -1499,6 +1500,7 @@ class BlogArticleServiceImplTest {
         when(blogArticleMapper.selectBlogArticleById(1L)).thenReturn(before, after);
         when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
         when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(2);
+        when(blogArticleTagMapper.selectTagIdsByArticleId(1L)).thenReturn(List.of(5L, 6L));
 
         assertEquals(1, blogArticleService.updateBlogArticle(after));
 
@@ -1506,7 +1508,65 @@ class BlogArticleServiceImplTest {
         verify(blogArticleRevisionMapper).insertRevision(captor.capture());
         assertEquals(3, captor.getValue().getVersionNo());
         assertEquals("新内容", captor.getValue().getContent());
+        assertEquals("5,6", captor.getValue().getTagIds());
         assertEquals("update", captor.getValue().getChangeType());
+    }
+
+    @Test
+    void testUpdateArticle_PrunesRevisionsBeyondRetentionLimit()
+    {
+        BlogArticle before = new BlogArticle();
+        before.setId(1L);
+        before.setTitle("测试文章标题");
+        before.setContent("旧内容");
+        before.setStatus(1L);
+
+        BlogArticle after = new BlogArticle();
+        after.setId(1L);
+        after.setTitle("测试文章标题");
+        after.setContent("新内容");
+        after.setStatus(1L);
+
+        when(blogArticleMapper.selectBlogArticleByTitle("测试文章标题")).thenReturn(null);
+        when(blogArticleMapper.selectBlogArticleById(1L)).thenReturn(before, after);
+        when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+        when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(100);
+
+        blogArticleService.updateBlogArticle(after);
+
+        ArgumentCaptor<BlogArticleRevision> captor = ArgumentCaptor.forClass(BlogArticleRevision.class);
+        verify(blogArticleRevisionMapper).insertRevision(captor.capture());
+        assertEquals(101, captor.getValue().getVersionNo());
+        verify(blogArticleRevisionMapper).deleteRevisionsUpToVersion(1L, 51);
+    }
+
+    @Test
+    void testUpdateArticle_RetriesRevisionVersionOnConcurrentConflict()
+    {
+        BlogArticle before = new BlogArticle();
+        before.setId(1L);
+        before.setTitle("测试文章标题");
+        before.setContent("旧内容");
+        before.setStatus(1L);
+
+        BlogArticle after = new BlogArticle();
+        after.setId(1L);
+        after.setTitle("测试文章标题");
+        after.setContent("新内容");
+        after.setStatus(1L);
+
+        when(blogArticleMapper.selectBlogArticleByTitle("测试文章标题")).thenReturn(null);
+        when(blogArticleMapper.selectBlogArticleById(1L)).thenReturn(before, after);
+        when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+        when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(2, 3);
+        doThrow(new DuplicateKeyException("duplicate")).doReturn(1)
+            .when(blogArticleRevisionMapper).insertRevision(any(BlogArticleRevision.class));
+
+        blogArticleService.updateBlogArticle(after);
+
+        ArgumentCaptor<BlogArticleRevision> captor = ArgumentCaptor.forClass(BlogArticleRevision.class);
+        verify(blogArticleRevisionMapper, times(2)).insertRevision(captor.capture());
+        assertEquals(4, captor.getAllValues().get(1).getVersionNo());
     }
 
     @Test
@@ -1539,6 +1599,7 @@ class BlogArticleServiceImplTest {
         revision.setContentMd("# 历史正文");
         revision.setFormat("markdown");
         revision.setStatus(0L);
+        revision.setTagIds("2,3");
 
         BlogArticle current = new BlogArticle();
         current.setId(1L);
@@ -1560,6 +1621,8 @@ class BlogArticleServiceImplTest {
         when(blogArticleMapper.selectBlogArticleByTitle("历史标题")).thenReturn(null);
         when(blogArticleMapper.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
         when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(1);
+        when(blogArticleTagMapper.selectTagIdsByArticleId(1L)).thenReturn(List.of(2L, 3L));
+        when(blogArticleTagMapper.deleteByArticleId(1L)).thenReturn(1);
 
         assertEquals(1, blogArticleService.restoreArticleRevision(9L));
 
@@ -1570,5 +1633,7 @@ class BlogArticleServiceImplTest {
         ArgumentCaptor<BlogArticleRevision> captor = ArgumentCaptor.forClass(BlogArticleRevision.class);
         verify(blogArticleRevisionMapper).insertRevision(captor.capture());
         assertEquals("restore", captor.getValue().getChangeType());
+        verify(blogArticleTagMapper, times(2)).insertBlogArticleTag(any());
+        verify(blogArticleRevisionMapper).updateLatestRevisionTagIds(1L, "2,3");
     }
 }

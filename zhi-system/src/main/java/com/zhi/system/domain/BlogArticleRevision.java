@@ -44,6 +44,9 @@ public class BlogArticleRevision extends BaseEntity
     /** 文章状态快照 */
     private Long status;
 
+    /** 标签ID快照，逗号分隔；null 表示旧版本未记录标签 */
+    private String tagIds;
+
     /** 变更类型 create|update|restore */
     private String changeType;
 
@@ -155,6 +158,16 @@ public class BlogArticleRevision extends BaseEntity
     public void setStatus(Long status)
     {
         this.status = status;
+    }
+
+    public String getTagIds()
+    {
+        return tagIds;
+    }
+
+    public void setTagIds(String tagIds)
+    {
+        this.tagIds = tagIds;
     }
 
     public String getChangeType()

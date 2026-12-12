@@ -10,16 +10,22 @@
 
     <div class="backup-toolbar">
       <el-button
-        v-hasPermi="['blog:setting:edit']"
+        v-hasPermi="['blog:backup:create']"
         type="primary"
         icon="Plus"
         :loading="creating"
+        :disabled="restoring"
         @click="handleCreate"
       >
-        创建备份
+        {{ creating ? '备份中...' : '创建备份' }}
       </el-button>
       <el-button icon="Refresh" :loading="loading" @click="loadBackups">刷新</el-button>
       <span class="backup-hint">备份文件保存在服务器 backup 目录</span>
+    </div>
+
+    <div v-if="activeTask" class="backup-progress">
+      <el-progress :percentage="activeTask.progress" :status="taskProgressStatus" />
+      <span class="backup-progress-text">{{ activeTask.message }}</span>
     </div>
 
     <div v-loading="loading" class="backup-list">
@@ -33,8 +39,24 @@
         </div>
         <div class="backup-item-actions">
           <el-button link type="primary" size="small" @click="handleDownload(file)">下载</el-button>
-          <el-button link type="warning" size="small" @click="handleRestore(file)">恢复</el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(file)">删除</el-button>
+          <el-button
+            v-hasPermi="['blog:backup:restore']"
+            link
+            type="warning"
+            size="small"
+            @click="handleRestore(file)"
+          >
+            恢复
+          </el-button>
+          <el-button
+            v-hasPermi="['blog:backup:remove']"
+            link
+            type="danger"
+            size="small"
+            @click="handleDelete(file)"
+          >
+            删除
+          </el-button>
         </div>
       </div>
     </div>
@@ -42,19 +64,29 @@
 </template>
 
 <script setup lang="ts">
+import { saveAs } from 'file-saver'
 import { ElMessage, ElMessageBox } from '@/plugins/element-plus-service'
 import {
   listBackups,
   createBackup,
   deleteBackup,
+  downloadBackup,
+  getBackupTask,
   restoreBackup,
-  type BackupFile
+  type BackupFile,
+  type BackupTask
 } from '@/api/admin/blog/backup'
 
-const { proxy } = getCurrentInstance() as any
 const loading = ref(false)
 const creating = ref(false)
+const restoring = ref(false)
 const files = ref<BackupFile[]>([])
+const activeTask = ref<BackupTask | null>(null)
+const taskProgressStatus = computed(() => {
+  if (activeTask.value?.status === 'SUCCESS') return 'success'
+  if (activeTask.value?.status === 'FAILED') return 'exception'
+  return ''
+})
 
 async function loadBackups() {
   loading.value = true
@@ -70,10 +102,14 @@ async function loadBackups() {
 
 async function handleCreate() {
   creating.value = true
+  activeTask.value = null
   try {
-    await createBackup()
-    ElMessage.success('备份创建完成')
-    await loadBackups()
+    const response = await createBackup()
+    const taskId = response.data?.id
+    if (!taskId) {
+      throw new Error('后端未返回备份任务ID')
+    }
+    await waitForTask(taskId, '备份创建完成')
   } catch (error: any) {
     ElMessage.error('创建备份失败: ' + (error.message || '未知错误'))
   } finally {
@@ -81,8 +117,33 @@ async function handleCreate() {
   }
 }
 
-function handleDownload(row: BackupFile) {
-  proxy.download('/system/backup/download/' + encodeURIComponent(row.name), {}, row.name)
+async function waitForTask(taskId: string, successMessage: string) {
+  for (let i = 0; i < 600; i++) {
+    const response = await getBackupTask(taskId)
+    activeTask.value = response.data || null
+    if (!activeTask.value) {
+      throw new Error('备份任务不存在')
+    }
+    if (activeTask.value.status === 'SUCCESS') {
+      ElMessage.success(successMessage)
+      await loadBackups()
+      return
+    }
+    if (activeTask.value.status === 'FAILED') {
+      throw new Error(activeTask.value.message || '任务失败')
+    }
+    await new Promise(resolve => setTimeout(resolve, 1000))
+  }
+  throw new Error('任务超时，请刷新列表确认结果')
+}
+
+async function handleDownload(row: BackupFile) {
+  try {
+    const blob = await downloadBackup(row.name)
+    saveAs(new Blob([blob]), row.name)
+  } catch (error: any) {
+    ElMessage.error('下载备份失败: ' + (error.message || '未知错误'))
+  }
 }
 
 async function handleRestore(row: BackupFile) {
@@ -98,12 +159,20 @@ async function handleRestore(row: BackupFile) {
         inputValidator: (input: string) => input === 'RESTORE' || '请输入 RESTORE'
       }
     )
-    await restoreBackup(row.name, value)
-    ElMessage.success('恢复完成，建议重启后端服务，然后刷新页面或重新登录')
+    restoring.value = true
+    activeTask.value = null
+    const response = await restoreBackup(row.name, value)
+    const taskId = response.data?.id
+    if (!taskId) {
+      throw new Error('后端未返回恢复任务ID')
+    }
+    await waitForTask(taskId, '恢复完成，建议重启后端服务，然后刷新页面或重新登录')
   } catch (error: any) {
     if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('恢复备份失败: ' + (error.message || '未知错误'))
     }
+  } finally {
+    restoring.value = false
   }
 }
 
@@ -153,6 +222,15 @@ onMounted(loadBackups)
   flex-wrap: wrap;
 }
 .backup-hint {
+  color: var(--el-text-color-secondary);
+  font-size: var(--el-font-size-small);
+}
+.backup-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-sp-2);
+}
+.backup-progress-text {
   color: var(--el-text-color-secondary);
   font-size: var(--el-font-size-small);
 }

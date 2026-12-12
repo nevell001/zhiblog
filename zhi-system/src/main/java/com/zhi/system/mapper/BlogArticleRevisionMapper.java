@@ -1,6 +1,7 @@
 package com.zhi.system.mapper;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.zhi.system.domain.BlogArticleRevision;
 
 /**
@@ -49,4 +50,24 @@ public interface BlogArticleRevisionMapper
      * @return 结果
      */
     public int deleteRevisionsByArticleIds(Long[] articleIds);
+
+    /**
+     * 删除指定版本号及之前的旧版本（用于按篇保留最近 N 个版本）
+     *
+     * @param articleId 文章ID
+     * @param versionNo 版本号上限（包含）
+     * @return 结果
+     */
+    public int deleteRevisionsUpToVersion(@Param("articleId") Long articleId,
+        @Param("versionNo") Integer versionNo);
+
+    /**
+     * 回填文章最新版本的标签快照
+     *
+     * @param articleId 文章ID
+     * @param tagIds 逗号分隔的标签ID
+     * @return 结果
+     */
+    public int updateLatestRevisionTagIds(@Param("articleId") Long articleId,
+        @Param("tagIds") String tagIds);
 }

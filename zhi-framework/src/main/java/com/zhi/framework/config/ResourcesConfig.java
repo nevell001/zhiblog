@@ -13,6 +13,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import com.zhi.common.config.RuoYiConfig;
 import com.zhi.common.constant.Constants;
+import com.zhi.framework.interceptor.MaintenanceInterceptor;
 import com.zhi.framework.interceptor.RepeatSubmitInterceptor;
 
 /**
@@ -25,6 +26,9 @@ public class ResourcesConfig implements WebMvcConfigurer
 {
     @Autowired
     private RepeatSubmitInterceptor repeatSubmitInterceptor;
+
+    @Autowired
+    private MaintenanceInterceptor maintenanceInterceptor;
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry)
@@ -51,6 +55,10 @@ public class ResourcesConfig implements WebMvcConfigurer
     @Override
     public void addInterceptors(InterceptorRegistry registry)
     {
+        registry.addInterceptor(maintenanceInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/actuator/**")
+                .excludePathPatterns("/manage/actuator/**");
         registry.addInterceptor(repeatSubmitInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns("/actuator/**")

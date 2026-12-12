@@ -1,0 +1,10 @@
+# Release 运行镜像：只装 JRE 与 mysql 客户端，jar 由 volume 挂载，不构建源码
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends default-mysql-client \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/uploadPath /app/backup
+
+CMD ["java", "-jar", "/app/zhi-admin.jar"]

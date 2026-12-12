@@ -513,7 +513,7 @@
           </el-form>
         </el-tab-pane>
 
-        <el-tab-pane label="备份恢复" name="backup">
+        <el-tab-pane v-if="checkPermi(['blog:backup:list'])" label="备份恢复" name="backup">
           <BackupPanel v-if="activeTab === 'backup'" />
         </el-tab-pane>
       </el-tabs>
@@ -523,6 +523,7 @@
 
 <script setup lang="ts" name="BlogSetting">
 import { isSwitchOn } from '@/utils/featureSwitch'
+import { checkPermi } from '@/utils/permission'
 import BackupPanel from './BackupPanel.vue'
 import { ref, computed, onMounted, getCurrentInstance, watch } from 'vue'
 import { useSettingsStore, type ThemeMode } from '@/stores/settings'

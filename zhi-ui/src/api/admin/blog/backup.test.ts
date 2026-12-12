@@ -27,6 +27,24 @@ describe('Backup API 测试', () => {
     })
   })
 
+  it('查询备份任务进度', () => {
+    backupApi.getBackupTask('task-1')
+    expect(request).toHaveBeenCalledWith({
+      url: '/system/backup/tasks/task-1',
+      method: 'get'
+    })
+  })
+
+  it('下载备份使用 GET blob', () => {
+    backupApi.downloadBackup('a b.zip')
+    expect(request).toHaveBeenCalledWith({
+      url: '/system/backup/download/a%20b.zip',
+      method: 'get',
+      responseType: 'blob',
+      timeout: 600000
+    })
+  })
+
   it('删除备份时编码文件名', () => {
     backupApi.deleteBackup('a b.zip')
     expect(request).toHaveBeenCalledWith({
@@ -40,7 +58,8 @@ describe('Backup API 测试', () => {
     expect(request).toHaveBeenCalledWith({
       url: '/system/backup/restore',
       method: 'post',
-      data: { fileName: 'a.zip', confirm: 'RESTORE' }
+      data: { fileName: 'a.zip', confirm: 'RESTORE' },
+      timeout: 600000
     })
   })
 })

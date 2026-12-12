@@ -7,6 +7,16 @@ export interface BackupFile {
   lastModified: number
 }
 
+export interface BackupTask {
+  id: string
+  status: 'PENDING' | 'RUNNING' | 'SUCCESS' | 'FAILED'
+  progress: number
+  message: string
+  fileName?: string
+  createTime?: string
+  finishTime?: string
+}
+
 export function listBackups(): Promise<DataResult<BackupFile[]>> {
   return request({
     url: '/system/backup/list',
@@ -14,10 +24,26 @@ export function listBackups(): Promise<DataResult<BackupFile[]>> {
   })
 }
 
-export function createBackup(): Promise<DataResult<BackupFile>> {
+export function createBackup(): Promise<DataResult<BackupTask>> {
   return request({
     url: '/system/backup/create',
     method: 'post'
+  })
+}
+
+export function getBackupTask(taskId: string): Promise<DataResult<BackupTask>> {
+  return request({
+    url: '/system/backup/tasks/' + encodeURIComponent(taskId),
+    method: 'get'
+  })
+}
+
+export function downloadBackup(fileName: string): Promise<Blob> {
+  return request({
+    url: '/system/backup/download/' + encodeURIComponent(fileName),
+    method: 'get',
+    responseType: 'blob',
+    timeout: 10 * 60 * 1000
   })
 }
 
@@ -28,10 +54,11 @@ export function deleteBackup(fileName: string): Promise<any> {
   })
 }
 
-export function restoreBackup(fileName: string, confirm: string): Promise<any> {
+export function restoreBackup(fileName: string, confirm: string): Promise<DataResult<BackupTask>> {
   return request({
     url: '/system/backup/restore',
     method: 'post',
-    data: { fileName, confirm }
+    data: { fileName, confirm },
+    timeout: 10 * 60 * 1000
   })
 }

@@ -16,6 +16,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="categoryId" column="category_id" />
         <result property="format" column="format" />
         <result property="status" column="status" />
+        <result property="tagIds" column="tag_ids" />
         <result property="changeType" column="change_type" />
         <result property="createBy" column="create_by" />
         <result property="createTime" column="create_time" />
@@ -23,7 +24,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="revisionListColumns">
         id, article_id, version_no, title, summary, cover_url, category_id, format, status,
-        change_type, create_by, create_time
+        tag_ids, change_type, create_by, create_time
     </sql>
 
     <select id="selectRevisionsByArticleId" parameterType="Long" resultMap="BlogArticleRevisionResult">
@@ -35,7 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectRevisionById" parameterType="Long" resultMap="BlogArticleRevisionResult">
         select id, article_id, version_no, title, summary, content, content_md, cover_url,
-               category_id, format, status, change_type, create_by, create_time
+               category_id, format, status, tag_ids, change_type, create_by, create_time
         from blog_article_revision
         where id = #{id}
     </select>
@@ -47,10 +48,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertRevision" parameterType="BlogArticleRevision" useGeneratedKeys="true" keyProperty="id">
         insert into blog_article_revision
         (article_id, version_no, title, summary, content, content_md, cover_url, category_id,
-         format, status, change_type, create_by, create_time)
+         format, status, tag_ids, change_type, create_by, create_time)
         values
         (#{articleId}, #{versionNo}, #{title}, #{summary}, #{content}, #{contentMd}, #{coverUrl},
-         #{categoryId}, #{format}, #{status}, #{changeType}, #{createBy}, #{createTime})
+         #{categoryId}, #{format}, #{status}, #{tagIds}, #{changeType}, #{createBy}, #{createTime})
     </insert>
 
     <delete id="deleteRevisionsByArticleIds" parameterType="Long">
@@ -58,5 +59,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <foreach collection="array" item="articleId" open="(" separator="," close=")">
             #{articleId}
         </foreach>
+    </delete>
+
+    <update id="updateLatestRevisionTagIds">
+        update blog_article_revision
+        set tag_ids = #{tagIds}
+        where article_id = #{articleId}
+        order by version_no desc
+        limit 1
+    </update>
+
+    <delete id="deleteRevisionsUpToVersion">
+        delete from blog_article_revision
+        where article_id = #{articleId} and version_no &lt;= #{versionNo}
     </delete>
 </mapper>

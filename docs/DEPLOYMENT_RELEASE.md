@@ -11,7 +11,7 @@
 | --- | --- |
 | `zhi-admin.jar` | 后端可执行包（含 common/framework/system/quartz/generator 全部模块） |
 | `frontend-dist.zip` | 前端构建产物（解压后 `index.html` 在根目录） |
-| `deploy-assets.zip` | 部署配套：数据库脚本、nginx 配置、`.env` 示例、本指南 |
+| `deploy-assets.zip` | 部署配套：数据库脚本、nginx 配置、`.env` 示例、`Dockerfile-release`、compose 文件、本指南 |
 
 ## 2. 整理目录
 
@@ -23,6 +23,8 @@ unzip deploy-assets.zip -d deploy/tmp
 mv deploy/tmp/00_init_database.sql deploy/sql/
 mv deploy/tmp/nginx.conf deploy/nginx.conf
 mv deploy/tmp/nginx-https.conf deploy/nginx-https.conf
+mv deploy/tmp/Dockerfile-release .
+mv deploy/tmp/docker-compose.release.yml .
 mv deploy/tmp/prometheus/* prometheus/
 mv deploy/tmp/grafana/* grafana/
 cp deploy/tmp/.env.example .env
@@ -46,6 +48,7 @@ grafana/
 └── provisioning/           # 已自动配置 Prometheus 数据源
 uploadPath/                 # 图片上传目录（可预先创建，须可写）
 backup/                     # 全站备份目录（可预先创建，须可写）
+Dockerfile-release          # Release 运行镜像（含 mysql-client）
 docker-compose.release.yml
 .env
 ```
@@ -59,12 +62,12 @@ docker-compose.release.yml
 
 `DB_HOST`、`REDIS_HOST` 保持 `mysql` / `redis`（容器网络内服务名）。
 
-> 全站备份/恢复依赖容器内可执行 `mysqldump` / `mysql`。`docker-compose.release.yml` 默认使用的 JRE 镜像不含客户端；如需要该功能，请改用已安装 `mysql-client` 的自定义镜像，或在容器内自行安装。开发/生产 compose 使用的 `Dockerfile-admin` 已包含。
+> `docker-compose.release.yml` 会基于 `Dockerfile-release` 构建运行镜像，镜像内已安装 `default-mysql-client`，因此全站备份/恢复可直接使用。首次启动请使用 `--build` 构建镜像。
 
 ## 4. 启动
 
 ```bash
-docker compose -f docker-compose.release.yml up -d
+docker compose -f docker-compose.release.yml up -d --build
 ```
 
 首次启动时 MySQL 会自动执行 `deploy/sql/00_init_database.sql` 完成建库初始化。

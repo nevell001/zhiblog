@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.zhi.system.service.BlogMaintenanceState;
 import com.zhi.common.utils.ModernDateUtils;
 import com.zhi.system.service.IBlogDailyStatsService;
 import com.zhi.system.service.IBlogVisitLogService;
@@ -21,6 +22,9 @@ public class DailyStatsSyncTask
 {
     private static final Logger log = LoggerFactory.getLogger(DailyStatsSyncTask.class);
 
+    @Autowired(required = false)
+    private BlogMaintenanceState maintenanceState;
+
     @Autowired
     private IBlogDailyStatsService blogDailyStatsService;
 
@@ -33,6 +37,10 @@ public class DailyStatsSyncTask
     @Scheduled(cron = "0 20 * * * ?")
     public void syncToday()
     {
+        if (maintenanceState != null && maintenanceState.isRestoring())
+        {
+            return;
+        }
         String today = ModernDateUtils.formatNow("yyyyMMdd");
         try
         {
@@ -54,6 +62,10 @@ public class DailyStatsSyncTask
     @Scheduled(cron = "0 35 0 * * ?")
     public void finalizeYesterday()
     {
+        if (maintenanceState != null && maintenanceState.isRestoring())
+        {
+            return;
+        }
         Date yesterdayDate = ModernDateUtils.toDate(ModernDateUtils.getNowDateTime().minusDays(1));
         String yesterday = ModernDateUtils.format(yesterdayDate, "yyyyMMdd");
         try
@@ -77,6 +89,10 @@ public class DailyStatsSyncTask
     @Scheduled(cron = "0 10 1 * * ?")
     public void cleanVisitLogs()
     {
+        if (maintenanceState != null && maintenanceState.isRestoring())
+        {
+            return;
+        }
         try
         {
             int cleaned = blogVisitLogService.cleanVisitLogs(null);

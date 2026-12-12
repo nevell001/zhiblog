@@ -180,6 +180,7 @@ public class BlogArticleController extends BaseController
             if (tagIds != null && !tagIds.isEmpty()) {
                 blogArticleService.insertArticleTagRelations(blogArticle.getId(), tagIds);
             }
+            blogArticleService.refreshLatestRevisionTags(blogArticle.getId());
             return success("文章创建成功");
         } else {
             return error("文章创建失败");
@@ -206,6 +207,7 @@ public class BlogArticleController extends BaseController
             // 仅当显式传入 tagIds 时更新标签关联，避免漏传清空文章标签
             if (tagIds != null) {
                 blogArticleService.updateArticleTagRelations(blogArticle.getId(), tagIds);
+                blogArticleService.refreshLatestRevisionTags(blogArticle.getId());
             }
             return success("文章更新成功");
         } else {

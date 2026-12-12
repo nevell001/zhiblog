@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.zhi.system.service.BlogMaintenanceState;
 
 import java.util.Collection;
 import java.util.Map;
@@ -17,6 +18,9 @@ import java.util.Map;
 @Component("articleViewSyncTask")
 public class ArticleViewSyncTask {
     private static final Logger log = LoggerFactory.getLogger(ArticleViewSyncTask.class);
+
+    @Autowired(required = false)
+    private BlogMaintenanceState maintenanceState;
 
     @Autowired
     private RedisCache redisCache;
@@ -30,6 +34,10 @@ public class ArticleViewSyncTask {
      */
     @Scheduled(cron = "0 0/10 * * * ?")
     public void syncArticleViewCount() {
+        if (maintenanceState != null && maintenanceState.isRestoring())
+        {
+            return;
+        }
         log.info("开始同步博客文章浏览量...");
         Collection<String> keys = redisCache.scanKeys("blog:article:view:*");
         
