@@ -48,11 +48,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
             // 2. Actuator 监控端点（包含 /manage/actuator）
             // 3. 静态资源（包含 .）
             // 4. Profile 路径（包含 /profile）
-            // 5. Swagger 相关路径（包含 /swagger）
             if (resource == null &&
                 !resourcePath.contains("/api") &&
                 !resourcePath.contains("/manage/actuator") &&
-                !resourcePath.contains("/swagger") &&
                 !resourcePath.contains(".") &&
                 !resourcePath.startsWith("profile")) {
                 return super.getResource("index.html", location);

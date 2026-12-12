@@ -1,6 +1,6 @@
 # AGENTS.md
 
-ZhiBlog — a blog system on the RuoYi-Vue 3.9.1 platform. Spring Boot 3.3.0 backend (Java 17, `jakarta.*` namespace, Spring Security 6) + Vue 3 + TypeScript 5.9 frontend. Requires MySQL 8.4 (not 5.x) and Redis 6.2+. Current version: v1.4.7.
+ZhiBlog — a blog system on the RuoYi-Vue 3.9.1 platform. Spring Boot 3.3.0 backend (Java 17, `jakarta.*` namespace, Spring Security 6) + Vue 3 + TypeScript 5.9 frontend. Requires MySQL 8.4 (not 5.x) and Redis 6.2+. Current version: v1.5.0.
 
 ## Commands
 
@@ -45,7 +45,7 @@ Multi-module Maven. Standard pattern: Controller → Service → Mapper (MyBatis
 - **zhi-system** — business logic. Holds the 9 admin blog controllers (`Blog*Controller` under `com.zhi.system.controller`) and MyBatis mappers/XML. Mapper XML: `zhi-system/src/main/resources/mapper/system/`.
 - **zhi-framework** — Spring Security, JWT filter, interceptors, AOP aspects, Redis/Druid config.
 - **zhi-common** — utils, constants, base domain objects, XSS/filters.
-- **zhi-quartz / zhi-generator** — scheduled jobs / CRUD codegen.
+
 - **zhi-ui** — Vue 3 + TS frontend. `views/blog/` (public), `views/admin/`, `api/blog/`, `api/system/`, `components/`, `router/`, `stores/`, `utils/`, `types/`.
 
 Front-end public blog endpoints (`BlogFrontController`, `BlogArticleController`, etc.) live in `zhi-admin/src/main/java/com/zhi/web/controller/blog/` — distinct from the admin `Blog*Controller` classes in zhi-system.
@@ -71,7 +71,7 @@ Unified login via `UnifiedAuthController` (`zhi-admin/src/main/java/com/zhi/web/
 
 ## Version Management (single source of truth)
 
-Version is defined once in root `pom.xml` (`<version>` and `<app.version>`). When bumping, **must update** root `pom.xml` lines 9/24 AND the parent `<version>` in all 6 child poms (`zhi-common`, `zhi-system`, `zhi-framework`, `zhi-quartz`, `zhi-generator`, `zhi-admin`). Three further spots carry the number too and are easy to miss: the `${ruoyi.version:…}` fallback in `RuoYiConfig` (zhi-common), and `zhi-ui/package.json` + `zhi-ui/package-lock.json` (both the root `"version"` and the `packages[""].version` copy). Maven resource filtering replaces `@app.version@` in `application.yml`; `GET /system/version` serves it — and `.workflow/ReleasePipeline.yml` fails the tag build unless the pushed `vX.Y.Z` tag equals the root pom `<version>`, so bump the poms **before** tagging. See `docs/VERSION_MANAGEMENT.md`.
+Version is defined once in root `pom.xml` (`<version>` and `<app.version>`). When bumping, **must update** root `pom.xml` lines 9/24 AND the parent `<version>` in all 4 child poms (`zhi-common`, `zhi-system`, `zhi-framework`, `zhi-admin`). Three further spots carry the number too and are easy to miss: the `${ruoyi.version:…}` fallback in `RuoYiConfig` (zhi-common), and `zhi-ui/package.json` + `zhi-ui/package-lock.json` (both the root `"version"` and the `packages[""].version` copy). Maven resource filtering replaces `@app.version@` in `application.yml`; `GET /system/version` serves it — and `.workflow/ReleasePipeline.yml` fails the tag build unless the pushed `vX.Y.Z` tag equals the root pom `<version>`, so bump the poms **before** tagging. See `docs/VERSION_MANAGEMENT.md`.
 
 ## Config / Env Gotchas
 
@@ -102,7 +102,7 @@ Version is defined once in root `pom.xml` (`<version>` and `<app.version>`). Whe
 
 ## Testing
 
-- **Backend (JaCoCo)**: 60% line + 60% branch minimums enforced via `jacoco:check` in root `pom.xml` (BUNDLE rule). `zhi-admin` and `zhi-generator` set `jacoco.skip=true` (still run tests, no coverage gate). Report at `target/jacoco/index.html`.
+- **Backend (JaCoCo)**: 60% line + 60% branch minimums enforced via `jacoco:check` in root `pom.xml` (BUNDLE rule). `zhi-admin` sets `jacoco.skip=true` (still run tests, no coverage gate). Report at `target/jacoco/index.html`.
 - **Frontend (Vitest)**: `npm run test` runs `*.test.ts`/`*.spec.ts` files. Coverage thresholds enforced in `vitest.config.ts` (lines/statements ≥70, functions ≥75, branches ≥55), scoped to `src/stores|utils|api|components` `.ts` files. Tests live alongside source (e.g., `utils/validate.test.ts`).
 - Quality: `mvn checkstyle:check`, `npm run lint:check`, `npm run format:check`.
 - **Dependency gate**: CI (`ci.yml`) and release (`release.yml`) run `npm run audit` in `zhi-ui` right after `npm ci`, so only **production** dependencies can block a build/发布. The script is defined in `zhi-ui/package.json` as `npm audit --omit=dev --audit-level=high --registry=https://registry.npmjs.org` — **keep the registry pinned**, because this machine's default registry is npmmirror, which returns `404 [NOT_IMPLEMENTED]` for `/-/npm/v1/security/*`, so an unpinned `npm audit` errors instead of reporting. `.github/dependabot.yml` registers `maven` (root POM → whole reactor), `npm` (`/zhi-ui`) and `github-actions`, weekly, patch+minor grouped into one PR. Dependabot only runs on the GitHub remote — Gitee/`origin` gets no equivalent alert, and there is deliberately **no** OWASP dependency-check in CI (needs an NVD key, 30–60 min first sync); Maven CVE coverage is Dependabot's job. Keep root `<repositories>` free of authenticated repos, otherwise the maven ecosystem stops reporting silently.

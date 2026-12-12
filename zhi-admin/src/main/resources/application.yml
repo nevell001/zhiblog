@@ -220,34 +220,6 @@ pagehelper:
   supportMethodsArguments: true
   params: count=countSql
 
-# SpringDoc OpenAPI 配置（替代 Springfox，支持 Spring Boot 3.x）
-springdoc:
-  # 是否开启 API 文档
-  api-docs:
-    enabled: true
-    # API 文档路径
-    path: /v3/api-docs
-  # Swagger UI 配置
-  swagger-ui:
-    enabled: true
-    # Swagger UI 路径
-    path: /swagger-ui.html
-    # 默认展开所有接口
-    default-models-expand-depth: -1
-    # 默认展开所有标签
-    default-model-expand-depth: 1
-    # 启用深度链接
-    deep-linking: true
-    # 显示请求持续时间
-    display-request-duration: true
-    # 启用持久化授权
-    persist-authorization: true
-  # 分组配置
-  group-configs:
-    - group: default
-      paths-to-match: /**
-      packages-to-scan: com.zhi
-
 # 防止XSS攻击
 xss:
   # 过滤开关
@@ -255,7 +227,7 @@ xss:
   # 排除链接（多个用逗号分隔）
   excludes: /system/notice,/system/article,/manage/**
   # 匹配链接
-  urlPatterns: /system/*,/monitor/*,/tool/*
+  urlPatterns: /system/*,/monitor/*
 
 # 图片压缩配置
 image:

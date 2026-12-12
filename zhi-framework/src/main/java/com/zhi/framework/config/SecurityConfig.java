@@ -149,14 +149,9 @@ public class SecurityConfig
                         org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/prometheus")
                 ).permitAll();
 
-                // 开发环境允许访问Swagger和Actuator敏感端点
+                // 开发环境允许访问Actuator敏感端点
                 if (!"prod".equals(activeProfile)) {
                     requests.requestMatchers(
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/swagger-ui.html"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/swagger-ui/**"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/v3/api-docs/**"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/swagger-resources/**"),
-                            org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/webjars/**"),
                             org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/env"),
                             org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/env/**"),
                             org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher("/manage/actuator/configprops"),

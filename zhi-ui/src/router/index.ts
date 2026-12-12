@@ -92,34 +92,6 @@ const routes: ExtendedRouteRecordRaw[] = [
       }
     ]
   },
-  {
-    path: '/admin/monitor/job-log',
-    component: Layout,
-    hidden: true,
-    permissions: ['monitor:job:list'],
-    children: [
-      {
-        path: 'index/:jobId(\\d+)',
-        name: 'JobLog',
-        component: () => import('@/views/admin/monitor/job/log.vue'),
-        meta: { title: '调度日志', activeMenu: '/admin/monitor/job' }
-      }
-    ]
-  },
-  {
-    path: '/admin/tool/gen-edit',
-    component: Layout,
-    hidden: true,
-    permissions: ['tool:gen:edit'],
-    children: [
-      {
-        path: 'index/:tableId(\\d+)',
-        name: 'GenEdit',
-        component: () => import('@/views/admin/tool/gen/editTable.vue'),
-        meta: { title: '修改生成配置', activeMenu: '/admin/tool/gen' }
-      }
-    ]
-  },
   // 个人中心（所有登录用户可访问）
   {
     path: '/user',

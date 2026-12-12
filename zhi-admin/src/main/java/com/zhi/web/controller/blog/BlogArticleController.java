@@ -15,10 +15,6 @@ import com.zhi.common.core.page.TableDataInfo;
 import com.zhi.system.domain.BlogArticle;
 import com.zhi.system.service.IBlogArticleService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * 博客文章前台访问控制器
  * 提供前台博客文章匿名访问接口
@@ -26,7 +22,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * @author nevell
  * @date 2025-12-18
  */
-@Tag(name = "博客文章管理（前台）")
 @Anonymous
 @RestController("blogFrontArticleController")
 @RequestMapping("/common/blog/article")
@@ -38,11 +33,10 @@ public class BlogArticleController extends BaseController {
     /**
      * 获取置顶文章列表
      */
-    @Operation(summary = "获取置顶文章列表")
     @GetMapping("/top")
     public TableDataInfo getTopArticles(
-            @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "5") Integer pageSize) {
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "5") Integer pageSize) {
         try {
             startPage();
             
@@ -62,11 +56,10 @@ public class BlogArticleController extends BaseController {
     /**
      * 获取推荐文章列表
      */
-    @Operation(summary = "获取推荐文章列表")
     @GetMapping("/recommend")
     public TableDataInfo getRecommendArticles(
-            @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "5") Integer pageSize) {
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "5") Integer pageSize) {
         try {
             startPage();
             

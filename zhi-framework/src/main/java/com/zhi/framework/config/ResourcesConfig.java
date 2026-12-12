@@ -46,7 +46,6 @@ public class ResourcesConfig implements WebMvcConfigurer
                     }
                 });
 
-        // 注意：SpringDoc OpenAPI 会自动处理 Swagger UI 资源，无需手动配置
     }
 
     /**

@@ -8,11 +8,11 @@
 
 **后端版本号**：
 - **主配置文件**：`pom.xml` 中的 `<version>` 和 `<app.version>` 属性
-- **当前版本**：`1.4.7`
+- **当前版本**：`1.5.0`
 
 **前端版本号**：
 - **配置文件**：`zhi-ui/package.json` 中的 `version` 字段（`zhi-ui/package-lock.json` 的两处 `"version"` 一并同步）
-- **当前版本**：`1.4.7`（与后端同步）
+- **当前版本**：`1.5.0`（与后端同步）
 
 ### 版本号使用位置
 
@@ -56,8 +56,6 @@
    - `zhi-common/pom.xml`
    - `zhi-system/pom.xml`
    - `zhi-framework/pom.xml`
-   - `zhi-quartz/pom.xml`
-   - `zhi-generator/pom.xml`
    - `zhi-admin/pom.xml`
    ```xml
    <parent>
@@ -93,8 +91,6 @@
    - `zhi-common/pom.xml`
    - `zhi-system/pom.xml`
    - `zhi-framework/pom.xml`
-   - `zhi-quartz/pom.xml`
-   - `zhi-generator/pom.xml`
    - `zhi-admin/pom.xml`
    
    每个文件中的：
@@ -129,7 +125,7 @@ sed -i '' -e "s|<version>${OLD}</version>|<version>${NEW}</version>|" \
           -e "s|<app.version>${OLD}</app.version>|<app.version>${NEW}</app.version>|" pom.xml
 
 # 2. 所有子模块的 parent 版本（各自第 8 行）
-for m in zhi-common zhi-system zhi-framework zhi-quartz zhi-generator zhi-admin; do
+for m in zhi-common zhi-system zhi-framework zhi-admin; do
     sed -i '' "8s|<version>${OLD}</version>|<version>${NEW}</version>|" $m/pom.xml
 done
 
@@ -187,7 +183,7 @@ grep -rEn "${OLD}([^0-9]|$)" --include='*.xml' --include='*.java' --include='*.j
 
 2. **查看子模块 parent 版本**：
    ```bash
-   for module in zhi-common zhi-system zhi-framework zhi-quartz zhi-generator zhi-admin; do
+   for module in zhi-common zhi-system zhi-framework zhi-admin; do
        echo "=== $module ==="
        grep -A 5 "<parent>" $module/pom.xml | grep -E "(groupId|artifactId|version)"
    done
@@ -311,7 +307,7 @@ A: 这是 Maven 资源过滤的占位符，在构建时会自动替换为 `pom.x
 
 **Q: 为什么前端版本号和后端版本号不一样？**
 
-A: 不应该不一样。前端 `package.json`（及 `package-lock.json`）的版本号与后端保持一致（当前均为 1.4.7），仅作包元信息；界面要展示版本时读 `GET /system/version`。
+A: 不应该不一样。前端 `package.json`（及 `package-lock.json`）的版本号与后端保持一致（当前均为 1.5.0），仅作包元信息；界面要展示版本时读 `GET /system/version`。
 
 **Q: 如何确保所有地方的版本号一致？**
 

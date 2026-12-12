@@ -8,8 +8,6 @@ COPY pom.xml .
 COPY zhi-common/pom.xml zhi-common/
 COPY zhi-framework/pom.xml zhi-framework/
 COPY zhi-system/pom.xml zhi-system/
-COPY zhi-quartz/pom.xml zhi-quartz/
-COPY zhi-generator/pom.xml zhi-generator/
 COPY zhi-admin/pom.xml zhi-admin/
 
 # 下载依赖到本地仓库

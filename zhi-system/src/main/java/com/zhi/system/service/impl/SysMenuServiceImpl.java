@@ -198,8 +198,6 @@ public class SysMenuServiceImpl implements ISysMenuService
                     router.setRedirect("/admin/system/user");
                 } else if ("admin/monitor".equals(menu.getPath())) {
                     router.setRedirect("/admin/monitor/online");
-                } else if ("admin/tool".equals(menu.getPath())) {
-                    router.setRedirect("/admin/tool/gen");
                 } else if ("admin/blog".equals(menu.getPath())) {
                     router.setRedirect("/admin/blog/article");
                 } else if ("admin/statistics".equals(menu.getPath())) {

@@ -22,9 +22,6 @@ import com.zhi.system.domain.SysConfig;
 import com.zhi.system.service.ISysConfigService;
 import com.zhi.system.service.IBlogSettingService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * 博客前台设置控制器
  * 提供前台博客设置匿名访问接口
@@ -32,7 +29,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * @author nevell
  * @date 2025-12-18
  */
-@Tag(name = "博客前台设置管理")
 @RestController
 @RequestMapping("/common/blog/setting")
 public class BlogFrontSettingController extends BaseController {
@@ -77,7 +73,6 @@ public class BlogFrontSettingController extends BaseController {
      * 获取博客设置（前台匿名访问）
      */
     @Anonymous
-    @Operation(summary = "获取博客设置（前台用）")
     @GetMapping
     @SuppressWarnings("unchecked")
     public AjaxResult getBlogSettings() {
@@ -242,7 +237,6 @@ public class BlogFrontSettingController extends BaseController {
      * 根据键获取单个设置值
      */
     @Anonymous
-    @Operation(summary = "根据键获取设置值")
     @GetMapping("/value/{configKey}")
     public AjaxResult getSettingValueByKey(@PathVariable("configKey") String configKey) {
         if (!containsKey(BLOG_CONFIG_KEYS, configKey)) {
@@ -270,7 +264,6 @@ public class BlogFrontSettingController extends BaseController {
 
     @PreAuthorize("@ss.hasPermi('blog:setting:edit')")
     @GetMapping("/clear-blog-cache")
-    @Operation(summary = "清除博客设置缓存")
     public AjaxResult clearBlogCache() {
         try {
             // 清除博客设置主缓存

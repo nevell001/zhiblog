@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ZhiBlog (知博) is a full-stack blog system built on Spring Boot 3.3.0 + Vue 3 + Element Plus + TypeScript. The backend is a multi-module Maven project based on RuoYi-Vue 3.9.1, upgraded to Jakarta EE and Java 17.
 
-**Current Version**: v1.4.7 (defined in `pom.xml`)
+**Current Version**: v1.5.0 (defined in `pom.xml`)
 
 **Brand Identity**:
 - Brand name: "ZhiBlog - 知博"
@@ -30,7 +30,7 @@ mvn test jacoco:report                   # Coverage report
 mvn checkstyle:check                    # Code style check
 
 # Check parent version consistency across modules
-for m in zhi-common zhi-system zhi-framework zhi-quartz zhi-generator zhi-admin; do
+for m in zhi-common zhi-system zhi-framework zhi-admin; do
   grep -A 5 "<parent>" $m/pom.xml | grep -E "(groupId|artifactId|version)"
 done
 ```
@@ -81,8 +81,6 @@ mysql -u root -p zhiblog < sql/00_init_database.sql
 - **zhi-framework**: Core framework (Security config, JWT filter, MyBatis, Redis config, AOP aspects)
 - **zhi-system**: Business logic layer - includes both system admin and blog features
 - **zhi-common**: Shared utilities (file upload, image compression, XSS filter, cache, exceptions)
-- **zhi-quartz**: Scheduled task management
-- **zhi-generator**: Code generation for CRUD modules
 
 **Note**: Modules were renamed from `ruoyi-*` to `zhi-*` in v1.3.5, but the main class is still `com.zhi.RuoYiApplication` (legacy name kept for compatibility). The package structure is `com.zhi.*`.
 
@@ -138,8 +136,8 @@ The `comment_review` blog setting controls whether new comments default to statu
 
 Version defined in `pom.xml` (`<version>` and `<app.version>`). When updating:
 1. Update root `pom.xml` `<version>` and `<app.version>`
-2. Update all 6 sub-module parent `<version>` references
-3. Frontend version in `package.json` (and the two `"version"` fields in `package-lock.json`) is aligned with the backend (currently 1.4.7)
+2. Update all 4 sub-module parent `<version>` references
+3. Frontend version in `package.json` (and the two `"version"` fields in `package-lock.json`) is aligned with the backend (currently 1.5.0)
 
 See `docs/VERSION_MANAGEMENT.md` for detailed instructions.
 
@@ -157,7 +155,7 @@ See `docs/VERSION_MANAGEMENT.md` for detailed instructions.
 Located in `zhi-framework/config/SecurityConfig.java`:
 - Blog frontend (`/blog/**`, `/common/blog/**`) allows anonymous access
 - Admin backend requires JWT authentication
-- Swagger, Druid, Actuator open in non-prod environments
+- Actuator monitoring endpoints are open in non-prod environments
 
 ### Security Validation (v1.2.8+)
 

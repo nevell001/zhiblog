@@ -5,7 +5,7 @@
     <parent>
         <artifactId>zhiblog</artifactId>
         <groupId>top.nevell</groupId>
-        <version>1.4.7</version>
+        <version>1.5.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
@@ -32,12 +32,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- SpringDoc OpenAPI（替代 Springfox，支持 Spring Boot 3.x） -->
-        <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        </dependency>
-
          <!-- Mysql驱动包 -->
         <dependency>
             <groupId>com.mysql</groupId>
@@ -49,18 +43,6 @@
         <dependency>
             <groupId>top.nevell</groupId>
             <artifactId>zhi-framework</artifactId>
-        </dependency>
-
-        <!-- 定时任务-->
-        <dependency>
-            <groupId>top.nevell</groupId>
-            <artifactId>zhi-quartz</artifactId>
-        </dependency>
-
-        <!-- 代码生成-->
-        <dependency>
-            <groupId>top.nevell</groupId>
-            <artifactId>zhi-generator</artifactId>
         </dependency>
 
         <!-- 系统模块-->
@@ -150,7 +132,7 @@
                     <warName>${project.artifactId}</warName>
                 </configuration>
            </plugin>
-            <!-- admin 为薄 web 层（控制器装配），不参与 JaCoCo 覆盖率门槛（同 zhi-generator） -->
+            <!-- admin 为薄 web 层（控制器装配），不参与 JaCoCo 覆盖率门槛 -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>

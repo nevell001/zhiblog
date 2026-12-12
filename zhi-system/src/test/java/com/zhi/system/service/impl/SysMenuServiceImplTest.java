@@ -711,7 +711,6 @@ class SysMenuServiceImplTest {
         Map<String, String> expected = new LinkedHashMap<>();
         expected.put("admin/system", "/admin/system/user");
         expected.put("admin/monitor", "/admin/monitor/online");
-        expected.put("admin/tool", "/admin/tool/gen");
         expected.put("admin/blog", "/admin/blog/article");
         expected.put("admin/statistics", "/admin/statistics/overview");
 

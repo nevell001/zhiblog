@@ -6,7 +6,7 @@
 
     <groupId>top.nevell</groupId>
     <artifactId>zhiblog</artifactId>
-    <version>1.4.7</version>
+    <version>1.5.0</version>
 
     <name>zhiblog</name>
     <url>http://www.gitee.com/nevell/zhiblog</url>
@@ -21,7 +21,7 @@
             <java.version>17</java.version>
 
             <!-- 应用版本号（统一管理） -->
-            <app.version>1.4.7</app.version>
+            <app.version>1.5.0</app.version>
 
             <maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
 
@@ -35,8 +35,6 @@
 
             <yauaa.version>7.32.0</yauaa.version>
 
-            <swagger.version>3.0.0</swagger.version>
-
             <kaptcha.version>2.3.3</kaptcha.version>
 
             <pagehelper.boot.version>1.4.7</pagehelper.boot.version>
@@ -48,8 +46,6 @@
             <commons.io.version>2.22.0</commons.io.version>
 
             <poi.version>5.5.1</poi.version>
-
-            <velocity.version>2.4.1</velocity.version>
 
             <jwt.version>0.13.0</jwt.version>
 
@@ -67,7 +63,6 @@
 
             <jakarta.version>6.1.0</jakarta.version>
 
-            <springdoc.version>2.5.0</springdoc.version>
 
                         <micrometer.version>1.17.1</micrometer.version>
 
@@ -167,13 +162,6 @@
                 <version>${oshi.version}</version>
             </dependency>
 
-            <!-- SpringDoc OpenAPI（替代 Springfox，支持 Spring Boot 3.x） -->
-            <dependency>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                <version>${springdoc.version}</version>
-            </dependency>
-
             <!-- io常用工具类 -->
             <dependency>
                 <groupId>commons-io</groupId>
@@ -193,13 +181,6 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-compress</artifactId>
                 <version>1.28.0</version>
-            </dependency>
-
-            <!-- velocity代码生成使用模板 -->
-            <dependency>
-                <groupId>org.apache.velocity</groupId>
-                <artifactId>velocity-engine-core</artifactId>
-                <version>${velocity.version}</version>
             </dependency>
 
             <!-- 阿里JSON解析器 -->
@@ -240,20 +221,6 @@
                 <groupId>net.coobird</groupId>
                 <artifactId>thumbnailator</artifactId>
                 <version>${thumbnailator.version}</version>
-            </dependency>
-
-            <!-- 定时任务-->
-            <dependency>
-                <groupId>top.nevell</groupId>
-                <artifactId>zhi-quartz</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-
-            <!-- 代码生成-->
-            <dependency>
-                <groupId>top.nevell</groupId>
-                <artifactId>zhi-generator</artifactId>
-                <version>${project.version}</version>
             </dependency>
 
             <!-- 核心模块-->
@@ -359,8 +326,6 @@
         <module>zhi-admin</module>
         <module>zhi-framework</module>
         <module>zhi-system</module>
-        <module>zhi-quartz</module>
-        <module>zhi-generator</module>
         <module>zhi-common</module>
     </modules>
     <packaging>pom</packaging>

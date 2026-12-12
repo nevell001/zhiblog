@@ -12,21 +12,20 @@
 - **权限与开关**：Spring Security 细粒度权限；博客功能开关前台隐藏入口且接口拒绝
 - **一键部署**：Docker Compose 管理前后端、MySQL、Redis 与 Prometheus/Grafana
 
-## 📦 最近更新 (v1.4.7)
+## 📦 最近更新 (v1.5.0)
 
-本版是 v1.4.6 的备份恢复修复版。
+本版做后台功能精简，不影响博客核心业务。
 
-**备份恢复**
+**移除开发工具/平台冗余**
 
-- 备份默认排除 `v_index_usage`、`v_slow_queries` 视图，避免应用账号恢复时触发 MySQL `SYSTEM_USER` 权限错误
-- 恢复前安全备份改用独立 `zhiblog-safety-*` 前缀，不再与手动备份混淆
-- 新增 `blog.backup.restore-safety-backup` 开关，默认开启；关闭后恢复不再自动备份
-- 前后端增加并发保护，避免重复点击产生多个备份/恢复任务
+- 移除 `zhi-generator` 代码生成模块及 `/admin/tool/gen` 页面
+- 移除 `zhi-quartz` 定时任务模块及 `/admin/monitor/job` 页面；现有定时任务仍由 Spring `@Scheduled` 执行
+- 移除 Swagger 页面、SpringDoc 依赖及对应配置
+- 清理上述功能的菜单、角色授权和前端路由
 
-v1.4.6 的文章版本历史、全站备份恢复和 Release 镜像等特性仍然保留，详见
-[v1.4.6 发布说明](docs/releases/v1.4.6.md)。
+数据库中的 `sys_job`、`QRTZ_*`、`gen_*` 表暂时保留，重跑 `sql/00_init_database.sql` 会自动清理旧菜单与授权。
 
-详细变更见 [v1.4.7 发布说明](docs/releases/v1.4.7.md)。
+详细变更见 [v1.5.0 发布说明](docs/releases/v1.5.0.md)。
 
 ## 🌐 访问方式
 
@@ -34,7 +33,6 @@ v1.4.6 的文章版本历史、全站备份恢复和 Release 镜像等特性仍�
 | --- | --- |
 | 博客前台 | http://localhost:3000/blog |
 | 管理后台 | http://localhost:3000/admin |
-| API 文档 | http://localhost:8080/swagger-ui.html |
 | Prometheus / Grafana | http://localhost:9090 / http://localhost:3001 |
 
 默认账号 `admin`（首次登录请修改默认密码）。
@@ -125,8 +123,6 @@ ZhiBlog/
 ├── zhi-system/         # 业务逻辑（Blog 管理控制器、Mapper、媒体/统计等）
 ├── zhi-framework/      # 框架核心（Security/JWT/过滤器）
 ├── zhi-common/         # 通用工具（Markdown 渲染、图片压缩、XSS）
-├── zhi-quartz/         # Quartz 定时任务
-├── zhi-generator/      # 代码生成
 ├── zhi-ui/             # Vue3 + TS 前端（src/api、src/views/blog、src/views/admin）
 ├── sql/                # 数据库脚本（唯一初始化/迁移入口）
 ├── docs/               # 项目文档
@@ -151,7 +147,7 @@ ZhiBlog/
 - 全站备份/恢复（MySQL dump + uploadPath 打包，支持下载、删除与确认式恢复）
 - 留言管理（审核/回复/删除/导出）、页面管理、友链申请审核
 - 博客设置（站点信息 + 功能开关 + 邮件服务 + 防盗链域名 + SEO 优化）、媒体库、访问明细
-- 用户 / 角色权限 / 系统 / 日志 / 定时任务 / 代码生成
+- 用户 / 角色权限 / 系统 / 日志 / 监控
 
 ### 系统与统计
 
@@ -201,6 +197,10 @@ R_TOKEN_SECRET={your_secret_key}
 - 上传端点：`/common/upload[/compressed|avatar|thumbnail|article-cover|mobile|watermark]`、`/common/uploads`、用户头像 `/system/user/profile/avatar`、图片处理 `/system/image/*`
 
 ## 📦 版本历史
+
+### v1.5.0 (2026-12-12)
+
+- 后台功能精简：移除代码生成器、Quartz 定时任务和 Swagger；清理对应菜单、权限、路由与前端页面。数据库表暂时保留，重跑 `sql/00_init_database.sql` 自动清理旧菜单。详见 [发布说明](docs/releases/v1.5.0.md)
 
 ### v1.4.7 (2026-12-12)
 
@@ -273,7 +273,7 @@ R_TOKEN_SECRET={your_secret_key}
 
 ## 📊 项目信息
 
-- **项目名称**：ZhiBlog - 知博　**当前版本**：v1.4.7　**Maven GroupId**：top.nevell
+- **项目名称**：ZhiBlog - 知博　**当前版本**：v1.5.0　**Maven GroupId**：top.nevell
 - **项目地址**：https://gitee.com/nevell/zhiblog
 - **维护者**：nevell
 - **最后更新**：2026-10-04
