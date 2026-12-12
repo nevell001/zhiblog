@@ -12,29 +12,21 @@
 - **权限与开关**：Spring Security 细粒度权限；博客功能开关前台隐藏入口且接口拒绝
 - **一键部署**：Docker Compose 管理前后端、MySQL、Redis 与 Prometheus/Grafana
 
-## 📦 最近更新 (v1.4.6)
+## 📦 最近更新 (v1.4.7)
 
-覆盖文章版本历史、全站备份恢复与部署安全。
+本版是 v1.4.6 的备份恢复修复版。
 
-**文章版本历史**
+**备份恢复**
 
-- 文章新增版本快照：创建/编辑时自动记录标题、正文、封面、分类、状态与标签
-- 后台可查看历史版本并恢复；恢复只覆盖内容与元信息，不改变当前发布状态
-- 每篇文章默认保留最近 50 个版本，可通过 `blog.article.revision-keep` 调整
+- 备份默认排除 `v_index_usage`、`v_slow_queries` 视图，避免应用账号恢复时触发 MySQL `SYSTEM_USER` 权限错误
+- 恢复前安全备份改用独立 `zhiblog-safety-*` 前缀，不再与手动备份混淆
+- 新增 `blog.backup.restore-safety-backup` 开关，默认开启；关闭后恢复不再自动备份
+- 前后端增加并发保护，避免重复点击产生多个备份/恢复任务
 
-**全站备份与恢复**
+v1.4.6 的文章版本历史、全站备份恢复和 Release 镜像等特性仍然保留，详见
+[v1.4.6 发布说明](docs/releases/v1.4.6.md)。
 
-- 备份内容为 MySQL dump + `uploadPath` 上传文件，支持手动/每日自动备份
-- 备份异步执行并展示进度，恢复同样异步执行；恢复期间自动进入维护模式
-- 恢复前自动创建安全备份；支持 manifest SHA256 校验和 AES-256-GCM 加密
-- 备份使用独立 `blog:backup:*` 权限，自动/手动备份可分别设置保留数量
-
-**部署**
-
-- Release 部署改用 `Dockerfile-release` 构建运行镜像，内置 `mysql-client`
-- 开发/生产/Release compose 的 Prometheus、Grafana 版本已固定
-
-详细变更见 [v1.4.6 发布说明](docs/releases/v1.4.6.md)。
+详细变更见 [v1.4.7 发布说明](docs/releases/v1.4.7.md)。
 
 ## 🌐 访问方式
 
@@ -210,6 +202,16 @@ R_TOKEN_SECRET={your_secret_key}
 
 ## 📦 版本历史
 
+### v1.4.7 (2026-12-12)
+
+- 修复全站备份恢复时，应用账号因备份内视图的 `DEFINER=root` 触发 MySQL `SYSTEM_USER` 权限错误：新备份默认排除 `v_index_usage`、`v_slow_queries`，旧备份请重新创建后再恢复
+- 恢复前安全备份改为 `zhiblog-safety-*` 独立前缀；新增 `blog.backup.restore-safety-backup` 开关，默认开启
+- 备份/恢复按钮增加并发保护，避免重复点击生成多个任务；详见 [发布说明](docs/releases/v1.4.7.md)
+
+### v1.4.6 (2026-12-11)
+
+- 文章版本历史（快照、标签、恢复、默认保留 50 版）；全站异步备份恢复（加密、manifest 校验、安全备份、维护模式、独立权限）；Release 镜像内置 `mysql-client`。详见 [发布说明](docs/releases/v1.4.6.md)
+
 ### v1.4.5 (2026-10-11)
 
 - 文章删除改为移入回收站（保留 30 天，可恢复/彻底删除，到期定时自动清理），新增编辑器草稿自动保存、文章详情页代码高亮、媒体库删除前引用检查；注册流程新增用户协议与隐私政策（注册页勾选、前台全文页、后台可自定义）；关于页并入「页面管理」（由 `slug=about` 页面行驱动、导航入口随「导航显示」开关），原 `about_content` 设置退役——存量站点请跑 [`sql/99_fix_about_page_v1.4.5.sql`](sql/README.md) 迁移旧内容；新增页脚备案开关，留言板 / 友链申请 / 备案显示默认关闭；统计页 KPI 统一与空状态补齐、监控页深色适配；修复统计页饼图首屏不渲染、设置单键查询 `data` 恒空、本地裸跑 `.env` 读取失效。未改表结构，重跑 `sql/00_init_database.sql` 可补齐种子；详见 [发布说明](docs/releases/v1.4.5.md)
@@ -271,7 +273,7 @@ R_TOKEN_SECRET={your_secret_key}
 
 ## 📊 项目信息
 
-- **项目名称**：ZhiBlog - 知博　**当前版本**：v1.4.6　**Maven GroupId**：top.nevell
+- **项目名称**：ZhiBlog - 知博　**当前版本**：v1.4.7　**Maven GroupId**：top.nevell
 - **项目地址**：https://gitee.com/nevell/zhiblog
 - **维护者**：nevell
 - **最后更新**：2026-10-04

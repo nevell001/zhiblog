@@ -132,6 +132,18 @@ class BlogBackupServiceImplTest
     }
 
     @Test
+    void restoreCanSkipSafetyBackup() throws IOException
+    {
+        createZip("restore.zip", "CREATE TABLE demo (id int);\n", "restored.txt");
+        ReflectionTestUtils.setField(service, "restoreSafetyBackup", false);
+
+        service.restoreBackup("restore.zip", "RESTORE");
+
+        assertFalse(service.listBackups().stream()
+            .anyMatch(file -> file.getName().startsWith("zhiblog-safety-")));
+    }
+
+    @Test
     void restoreRejectsChecksumMismatch() throws IOException
     {
         Path zip = backupDir.resolve("bad-checksum.zip");
@@ -164,7 +176,7 @@ class BlogBackupServiceImplTest
         assertEquals("CREATE TABLE demo (id int);", Files.readString(mysqlLog, StandardCharsets.UTF_8).trim());
         assertEquals("restored", Files.readString(uploadDir.resolve("restored.txt"), StandardCharsets.UTF_8));
         assertTrue(service.listBackups().stream()
-            .anyMatch(file -> file.getName().startsWith("zhiblog-backup-")));
+            .anyMatch(file -> file.getName().startsWith("zhiblog-safety-")));
     }
 
     @Test

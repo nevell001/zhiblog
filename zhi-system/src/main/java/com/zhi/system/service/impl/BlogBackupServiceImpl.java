@@ -74,6 +74,7 @@ public class BlogBackupServiceImpl implements IBlogBackupService
     private static final String ENCRYPTED_BACKUP_SUFFIX = ".zip.enc";
     private static final String DEFAULT_BACKUP_PREFIX = "zhiblog-backup-";
     private static final String AUTO_BACKUP_PREFIX = "zhiblog-auto-";
+    private static final String SAFETY_BACKUP_PREFIX = "zhiblog-safety-";
     private static final String RESTORE_CONFIRM = "RESTORE";
     private static final byte[] ENCRYPT_MAGIC = {'Z', 'B', 'E', '1'};
     private static final int PBKDF2_ITERATIONS = 120_000;
@@ -95,6 +96,13 @@ public class BlogBackupServiceImpl implements IBlogBackupService
 
     @Value("${blog.backup.encryption-key:}")
     private String encryptionKey;
+
+    /** 不进入备份的视图，避免恢复时因 DEFINER 需要 SYSTEM_USER 权限 */
+    @Value("${blog.backup.exclude-tables:v_index_usage,v_slow_queries}")
+    private String excludeTables;
+
+    @Value("${blog.backup.restore-safety-backup:true}")
+    private boolean restoreSafetyBackup = true;
 
     private final Environment environment;
 
@@ -543,9 +551,17 @@ public class BlogBackupServiceImpl implements IBlogBackupService
                 maintenanceState.beginRestore();
             }
             // 恢复前先把当前站点完整备份一次，误恢复时还有回退点
-            createBackup();
-            logger.warn("恢复前安全备份完成: {}", fileName);
-            updateTask(task, BlogBackupTask.RUNNING, 30, "安全备份完成，正在解压");
+            if (restoreSafetyBackup)
+            {
+                createBackupInternal(null, SAFETY_BACKUP_PREFIX);
+                logger.warn("恢复前安全备份完成: {}", fileName);
+                updateTask(task, BlogBackupTask.RUNNING, 30, "安全备份完成，正在解压");
+            }
+            else
+            {
+                logger.warn("已跳过恢复前安全备份: {}", fileName);
+                updateTask(task, BlogBackupTask.RUNNING, 30, "已跳过安全备份，正在解压");
+            }
             tempDir = Files.createTempDirectory("zhiblog-restore-");
             Path archive = zipFile;
             if (isEncryptedBackup(zipFile))
@@ -627,6 +643,16 @@ public class BlogBackupServiceImpl implements IBlogBackupService
         command.add("--no-tablespaces");
         command.add("--set-gtid-purged=OFF");
         command.add("--default-character-set=utf8mb4");
+        if (excludeTables != null && !excludeTables.isBlank())
+        {
+            for (String table : excludeTables.split(","))
+            {
+                if (!table.isBlank())
+                {
+                    command.add("--ignore-table=" + db.database + "." + table.trim());
+                }
+            }
+        }
         command.add(db.database);
         runProcess(command, null, output, db);
     }

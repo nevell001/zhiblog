@@ -366,6 +366,10 @@ blog:
     manual-keep: 0
     # 非空时使用 AES-256-GCM 加密备份；丢失该密钥将无法恢复已有加密备份
     encryption-key: ""
+    # 不进入备份的视图（恢复时避免 DEFINER 需要 SYSTEM_USER 权限）
+    exclude-tables: v_index_usage,v_slow_queries
+    # 恢复前是否自动创建安全备份（文件名前缀 zhiblog-safety-）
+    restore-safety-backup: true
     dir: ./backup
     mysqldump: mysqldump
     mysql: mysql

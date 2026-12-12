@@ -30,7 +30,40 @@ blog:
     manual-keep: 0            # 手动备份保留数量；0 表示不自动清理
 ```
 
-自动备份文件名以 `zhiblog-auto-` 开头，手动备份以 `zhiblog-backup-` 开头。`manual-keep` 默认为 0，避免误删手动备份。
+自动备份文件名以 `zhiblog-auto-` 开头，手动备份以 `zhiblog-backup-` 开头，恢复前安全备份以 `zhiblog-safety-` 开头。`manual-keep` 默认为 0，避免误删手动备份。
+
+## 视图与 SYSTEM_USER 权限
+
+数据库里的 `v_index_usage`、`v_slow_queries` 是监控/诊断视图，通常由 root 初始化，DEFINER 为 root。应用账号 `zhiblog_app` 恢复这类视图时，MySQL 会要求 `SYSTEM_USER` 权限，导致：
+
+```text
+ERROR 1227 (42000): Access denied; you need (at least one of) the SYSTEM_USER privilege(s)
+```
+
+处理方式：
+
+- 新备份默认不包含这两个视图：`blog.backup.exclude-tables`
+- 已经包含视图的旧备份请重新创建备份后再恢复；旧备份不会自动改写
+- 如果站点还有其它视图，把它们加入 `exclude-tables`（逗号分隔，不带库名）
+- 视图需要时由数据库管理员按 `00_init_database.sql` 中的定义手动重建
+
+```yaml
+blog:
+  backup:
+    exclude-tables: v_index_usage,v_slow_queries
+```
+
+安全备份可以关闭：
+
+```yaml
+blog:
+  backup:
+    restore-safety-backup: false
+```
+
+关闭后恢复会直接覆盖当前数据，没有自动回退点，只建议在已手工备份时使用。
+
+安全备份不计入 `manual-keep` 轮转，不会被自动清理，需要时请手动删除。
 
 ## 备份加密
 
@@ -81,7 +114,7 @@ blog:
 
 恢复前必须在弹窗中输入 `RESTORE`，后端再次校验。恢复同样是异步任务，页面通过任务 ID 轮询进度，不会因 10 秒请求超时中断。
 
-1. 先对当前站点自动创建一份恢复前安全备份；安全备份失败则中止恢复
+1. 先对当前站点自动创建一份恢复前安全备份（`zhiblog-safety-*`，加密时为 `.zip.enc`）；安全备份失败则中止恢复
 2. 解压备份到临时目录并校验 `database.sql`
 3. 通过 `mysql` 执行 SQL——**会覆盖当前数据库的表结构与数据**
 4. 把备份中的 `uploads/` 覆盖复制到当前上传目录；备份里没有的现有文件不会被删除

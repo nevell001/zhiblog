@@ -14,7 +14,7 @@
         type="primary"
         icon="Plus"
         :loading="creating"
-        :disabled="restoring"
+        :disabled="busy"
         @click="handleCreate"
       >
         {{ creating ? '备份中...' : '创建备份' }}
@@ -44,6 +44,7 @@
             link
             type="warning"
             size="small"
+            :disabled="busy"
             @click="handleRestore(file)"
           >
             恢复
@@ -80,6 +81,8 @@ import {
 const loading = ref(false)
 const creating = ref(false)
 const restoring = ref(false)
+const restorePrompting = ref(false)
+const busy = computed(() => creating.value || restoring.value || restorePrompting.value)
 const files = ref<BackupFile[]>([])
 const activeTask = ref<BackupTask | null>(null)
 const taskProgressStatus = computed(() => {
@@ -101,6 +104,7 @@ async function loadBackups() {
 }
 
 async function handleCreate() {
+  if (busy.value) return
   creating.value = true
   activeTask.value = null
   try {
@@ -147,6 +151,8 @@ async function handleDownload(row: BackupFile) {
 }
 
 async function handleRestore(row: BackupFile) {
+  if (busy.value) return
+  restorePrompting.value = true
   try {
     const { value } = await ElMessageBox.prompt(
       `恢复「${row.name}」会覆盖当前数据库和上传文件。请输入 RESTORE 确认：`,
@@ -173,6 +179,7 @@ async function handleRestore(row: BackupFile) {
     }
   } finally {
     restoring.value = false
+    restorePrompting.value = false
   }
 }
 
