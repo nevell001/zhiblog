@@ -13,7 +13,10 @@ import com.zhi.common.config.ImageCompressConfig;
  *
  * @author ruoyi
  */
-@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class, RedisAutoConfiguration.class })
+// ErrorMvcAutoConfiguration 必须排除：本项目的 ErrorPageController 独占 /error 映射并回填真实状态码，
+// 保留它会导致 BasicErrorController 与 ErrorPageController 两个方法映射同一路径，启动即 Ambiguous mapping。
+@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class, RedisAutoConfiguration.class,
+        org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration.class })
 @ComponentScan(basePackages = {"com.zhi", "com.zhi.system.controller"})
 @EnableConfigurationProperties({ImageCompressConfig.class})
 @org.springframework.scheduling.annotation.EnableScheduling

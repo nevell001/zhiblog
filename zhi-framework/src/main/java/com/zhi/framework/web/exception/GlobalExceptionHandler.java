@@ -12,7 +12,10 @@ import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.zhi.common.constant.HttpStatus;
 import com.zhi.common.core.domain.AjaxResult;
 import com.zhi.common.core.text.Convert;
@@ -149,14 +152,23 @@ public class GlobalExceptionHandler
     }
 
     /**
-     * 404页面未找到异常
+     * 静态资源/未知路径未找到。
+     *
+     * <p>Spring 6 把「静态资源不存在」抛成 {@link NoResourceFoundException}，它继承 ServletException
+     * 而非运行时异常，原先会落到 {@code @ExceptionHandler(Exception.class)} 那条兜底分支，
+     * 被改写成 HTTP 200 + code 500。结果是 nginx 日志、监控告警与安全扫描都看不到 404。</p>
+     *
+     * <p>返回 {@link ResponseEntity} 把真实状态码写回响应行，body 仍是 {@code AjaxResult}，
+     * 前端 {@code utils/request.ts} 读 body.code 的逻辑不受影响。</p>
      */
-    @ExceptionHandler(NoHandlerFoundException.class)
-    public AjaxResult handleNoHandlerFoundException(NoHandlerFoundException e, HttpServletRequest request)
+    @ExceptionHandler({ NoHandlerFoundException.class, NoResourceFoundException.class })
+    public ResponseEntity<AjaxResult> handleNotFound(Exception e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}'未找到，发生404异常.", requestURI, e);
-        // 只回一句可读文案：请求地址已在日志里，不把 URI 和异常细节回显给前端
-        return AjaxResult.error(HttpStatus.NOT_FOUND, "请求的页面或资源不存在");
+        log.warn("请求地址'{}'未找到，返回 404。", requestURI);
+        // 只回一句可读文案：请求地址已在日志里，不把 URI 与异常细节回显给前端
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(AjaxResult.error(HttpStatus.NOT_FOUND, "请求的页面或资源不存在"));
     }
 }

@@ -12,7 +12,17 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.web.filter.CharacterEncodingFilter;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.zhi.common.constant.HttpStatus;
 import com.zhi.common.core.domain.AjaxResult;
@@ -176,20 +186,64 @@ class GlobalExceptionHandlerTest
                 .isEqualTo("演示模式，不允许操作");
     }
 
+
     @Test
-    void missingHandlerAnswers404WithoutEchoingUrlOrHostOrStackDetails()
+    void missingStaticResourceAnswersReal404()
+    {
+        NoResourceFoundException e = new NoResourceFoundException(
+                HttpMethod.GET, "/profile/definitely-missing.png");
+
+        ResponseEntity<AjaxResult> response = handler.handleNotFound(e, request);
+
+        // 回归锁：Spring 6 的 NoResourceFoundException 会落到 Exception 兜底分支，
+        // 被改写成 HTTP 200 + code 500，nginx 与监控因此看不到 404
+        assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(codeOf(response.getBody())).isEqualTo(HttpStatus.NOT_FOUND);
+        String msg = msgOf(response.getBody());
+        assertThat(msg).isEqualTo("请求的页面或资源不存在");
+        assertThat(msg).doesNotContain("definitely-missing");
+    }
+
+    /**
+     * 端到端：把处理器装进真实的 Spring MVC 上下文，发一个打到不存在静态资源的请求，
+     * 断言响应行是 404。直接调 handler 方法测不出「异常到底路由到哪个 @ExceptionHandler」，
+     * 而这正是 NoResourceFoundException 被 Exception 兜底吃掉的根因。
+     */
+    @Test
+    void missingStaticResourceRoutedThroughMvcAnswers404()
+    {
+        new WebApplicationContextRunner()
+                .withUserConfiguration(MvcProbeConfig.class)
+                .withPropertyValues("spring.mvc.throw-exception-if-no-handler-found=true")
+                // Actuator 的 DataSource 健康检查会绕过 exclude 去探测数据源，这里一并关掉
+                .withPropertyValues("management.health.db.enabled=false")
+                .run(context -> {
+                    MockMvc mockMvc = MockMvcBuilders
+                            .webAppContextSetup(context)
+                            .addFilter(new CharacterEncodingFilter("UTF-8", true))
+                            .build();
+
+                    mockMvc.perform(get("/profile/definitely-missing.png"))
+                            .andExpect(status().isNotFound());
+                });
+    }
+
+    @org.springframework.context.annotation.Configuration
+    @org.springframework.context.annotation.Import({
+            GlobalExceptionHandler.class,
+            org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupport.class })
+    static class MvcProbeConfig
+    {
+    }
+
+    @Test
+    void missingHandlerAlsoAnswersReal404()
     {
         NoHandlerFoundException e = new NoHandlerFoundException("GET", "/blog/not-exists", null);
 
-        AjaxResult result = handler.handleNoHandlerFoundException(e, request);
+        ResponseEntity<AjaxResult> response = handler.handleNotFound(e, request);
 
-        assertThat(codeOf(result)).isEqualTo(HttpStatus.NOT_FOUND);
-        String msg = msgOf(result);
-        assertThat(msg).isEqualTo("请求的页面或资源不存在");
-        // 回归锁：这段文案曾写死 http://localhost:8080/blog，真实域名下会误导用户
-        assertThat(msg).doesNotContain("localhost").doesNotContain("8080");
-        // 请求地址与异常细节只进日志，不回显给前端
-        assertThat(msg).doesNotContain("/blog/not-exists").doesNotContain("No handler found");
-        assertThat(result.get(AjaxResult.DATA_TAG)).isNull();
+        assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(codeOf(response.getBody())).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }
