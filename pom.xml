@@ -39,9 +39,9 @@
 
             <pagehelper.boot.version>1.4.7</pagehelper.boot.version>
 
-            <fastjson.version>2.0.65</fastjson.version>
+            <fastjson.version>2.0.66</fastjson.version>
 
-            <oshi.version>6.9.1</oshi.version>
+            <oshi.version>6.12.0</oshi.version>
 
             <commons.io.version>2.22.0</commons.io.version>
 
@@ -54,24 +54,24 @@
             <!-- override dependency version -->
 
             <!-- 交由 Spring Boot 3.5 BOM 管理（当前 10.1.55），不要手动降级 -->
-            <tomcat.version>10.1.55</tomcat.version>
+            <tomcat.version>10.1.63</tomcat.version>
 
 
 
-            <mybatis-spring-boot.version>3.0.3</mybatis-spring-boot.version>
+            <mybatis-spring-boot.version>3.0.5</mybatis-spring-boot.version>
 
             <jaxb-api.version>2.3.1</jaxb-api.version>
 
             <jakarta.version>6.1.0</jakarta.version>
 
 
-            <micrometer.version>1.15.12</micrometer.version>
+            <micrometer.version>1.18.0</micrometer.version>
 
             <!-- 测试框架版本 -->
-            <junit.version>5.11.4</junit.version>
-            <mockito.version>5.24.0</mockito.version>
-            <jacoco.version>0.8.15</jacoco.version>
-            <surefire.version>3.6.0</surefire.version>
+            <junit.version>5.14.5</junit.version>
+            <mockito.version>5.25.0</mockito.version>
+            <jacoco.version>0.8.16</jacoco.version>
+            <surefire.version>3.7.0</surefire.version>
             <argLine></argLine>
 
             </properties>
@@ -331,7 +331,7 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>versions-maven-plugin</artifactId>
-                    <version>2.22.0</version>
+                    <version>2.26.0</version>
                     <configuration>
                         <generateBackupPoms>false</generateBackupPoms>
                     </configuration>
@@ -361,7 +361,7 @@
                         <dependency>
                             <groupId>com.puppycrawl.tools</groupId>
                             <artifactId>checkstyle</artifactId>
-                            <version>10.12.5</version>
+                            <version>10.26.1</version>
                         </dependency>
                     </dependencies>
                 </plugin>
