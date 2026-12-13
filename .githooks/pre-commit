@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# 提交前闸门：只跑「快且能挡住常见错误」的检查，重活留给 CI。
+#
+# 启用（每人一次）：git config core.hooksPath .githooks
+# 跳过（确有需要）：git commit --no-verify
+#
+# 检查项与 CI 对齐，避免「本地绿 / CI 红」：
+#   1. 由 npm/package 脚本直接给出，命令与 .github/workflows/ci.yml 一致
+#   2. 文档与代码一致性（只把 P0/P1 当失败）
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+fail() {
+  echo "" >&2
+  echo "✗ $1" >&2
+  exit 1
+}
+
+# 只在改动涉及前端时跑前端检查，避免改文档也要等 npm
+changed="$(git diff --cached --name-only --diff-filter=ACMR)"
+if grep -qE '^zhi-ui/' <<<"$changed"; then
+  if [ -d zhi-ui/node_modules ]; then
+    echo "→ ESLint"
+    (cd zhi-ui && npm run lint:check --silent) || fail "ESLint 未通过：cd zhi-ui && npm run lint"
+    echo "→ Prettier"
+    (cd zhi-ui && npx prettier --check --silent src >/dev/null 2>&1) ||
+      (cd zhi-ui && npx prettier --write src >/dev/null 2>&1) ||
+      fail "Prettier 未通过：cd zhi-ui && npm run format"
+  else
+    echo "⚠ 未安装 zhi-ui/node_modules，跳过前端检查（npm ci 后生效）" >&2
+  fi
+fi
+
+if grep -qE '^(README|AGENTS|CLAUDE)\.md$|^docs/|^\.workflow/|^scripts/' <<<"$changed"; then
+  if command -v python3 >/dev/null 2>&1; then
+    echo "→ 文档与代码一致性"
+    bash scripts/check-doc-consistency.sh --strict >/tmp/doc-consistency.hook.log 2>&1 ||
+      { cat /tmp/doc-consistency.hook.log >&2; fail "文档与代码不一致：见上方 P0/P1"; }
+  else
+    echo "⚠ 缺少 python3，跳过文档一致性检查" >&2
+  fi
+fi
+
+echo "✓ pre-commit 通过"

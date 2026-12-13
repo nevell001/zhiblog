@@ -36,7 +36,8 @@
 
 注意：`allowUpdate: true` 会更新/追加附件，但**不会删除旧附件**；变更附件清单后，需要在发行版编辑页手动删除旧文件，或删除该发行版（保留 tag）后重跑流水线重建。
 
-后端构建前会校验触发 tag 与根 `pom.xml` 版本一致：按对象 id 用 `git for-each-ref --points-at HEAD` 找出 `v*` tag（不依赖 tag 名，能识别浅克隆下的附注 tag），找不到时再 `git fetch --tags` 后重试，最后才回落到 `GITEE_BRANCH`。检出 tag 即严格比对，不一致直接失败；确实没有 `v*` tag（手动运行的非 tag 构建）才跳过校验。
+后端构建前会校验触发 tag 与根 `pom.xml` 版本一致：按对象 id 用 `git for-each-ref --points-at HEAD` 找出 `v*` tag（不依赖 tag 名，能识别浅克隆下的附注 tag），找不到时再 `git fetch --tags` 后重试，最后才回落到 `GITEE_BRANCH`。检出 tag 即严格比对，不一致直接失败。
+若一个 `v*` tag 都检不到、`GITEE_BRANCH` 也为空（git 直推 tag 时该变量本就为空），说明容器没拿到 tag，此时**直接报错退出**（fail-closed），不再静默跳过。手动运行请触发 `MasterPipeline`，不要跑发布流水线。
 
 基于 release 产物的部署方式见 [docs/DEPLOYMENT_RELEASE.md](../docs/DEPLOYMENT_RELEASE.md) 和根目录 `docker-compose.release.yml`。
 

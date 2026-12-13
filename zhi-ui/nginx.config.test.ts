@@ -39,6 +39,20 @@ describe('Nginx 反向代理配置守卫', () => {
     expect(source).toContain('location ^~ /stage-api/ {')
   })
 
+  it.each(CONFIGS)('%s 不得反代开发环境的 /dev-api 前缀', name => {
+    const source = readConfig(name)
+
+    // /dev-api 是 Vite 开发服务器用的前缀（见 vite.config.ts）；生产构建走 /api。
+    // 在 nginx 里保留它以 ^~ 前缀优先级直通后端根路径，会把后端未加前缀的端点暴露给公网。
+    expect(source).not.toContain('location ^~ /dev-api/')
+  })
+
+  it.each(CONFIGS)('%s 必须反代生产构建的 /api 前缀', name => {
+    const source = readConfig(name)
+
+    expect(source).toContain('location ^~ /api/ {')
+  })
+
   it.each(CONFIGS)('%s 的块结构必须自洽（括号配平）', name => {
     const source = readConfig(name)
     let depth = 0

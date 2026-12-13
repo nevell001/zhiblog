@@ -1,120 +1,79 @@
 # AGENTS.md
 
-ZhiBlog — a blog system on the RuoYi-Vue 3.9.1 platform. Spring Boot 3.5.16 backend (Java 17, `jakarta.*` namespace, Spring Security 6) + Vue 3 + TypeScript 5.9 frontend. Requires MySQL 8.4 (not 5.x) and Redis 6.2+. Current version: v1.6.1.
+ZhiBlog：Spring Boot 3.5.16（Java 17，`jakarta.*`，Spring Security 6）+ Vue 3 + TypeScript 的 RuoYi-Vue 3.9.1 衍生博客系统。需要 MySQL 8.4+ 和 Redis 6.2+。版本号以根 `pom.xml` 为准。
 
-## Commands
+## 命令
 
-### Backend (root of repo)
+后端（仓库根）：`mvn clean install -DskipTests`、`mvn test -Dtest=ClassName`、`mvn test -pl zhi-system`、`mvn checkstyle:check`。启动：`cd zhi-admin && mvn spring-boot:run`。
+前端（`zhi-ui`）：`npm run dev`、`npm run test`、`npm run test:coverage`、`npm run lint:check`、`npm run format:check`、`npm run build:prod`。
+Docker：`docker compose -f docker-compose.dev.yml up -d`（无默认 compose，必须显式指定 dev/prod）。
+数据库：`mysql -u root -p zhiblog < sql/00_init_database.sql`。
 
-```bash
-mvn clean install -DskipTests      # compile all modules
-cd zhi-admin && mvn spring-boot:run
-mvn test -Dtest=ClassName          # single test
-mvn test -Dtest=ClassName#method   # single method
-mvn test -pl zhi-system            # one module
-mvn checkstyle:check               # style gate (runs on validate; checkstyle.xml)
-```
+`.env` 由 `application.yml` 的 `spring.config.import`（`optional:file:./.env[.properties]` + `../.env` 兜底）加载，改完要重启后端。
+**`./` 相对进程工作目录**：从仓库根启动读根 `.env`，从 `zhi-admin/` 启动靠 `../` 兜底；`[.properties]` 后缀提示不能删，否则无扩展名文件不被解析。行为由 `DotEnvImportTest` 钉住。
 
-`.env` 由 `application.yml` 的 `spring.config.import`（`optional:file:./.env[.properties]` + `../.env` 兜底）加载，从仓库根或 `zhi-admin/` 启动都能读到；`spring-dotenv` 依赖保留但不再是加载主路径。改 `.env` 后需重启后端生效。
+## 架构
 
-### Frontend (zhi-ui)
+Controller → Service → Mapper（MyBatis）。
 
-```bash
-npm install
-npm run dev              # port 3000
-npm run build:prod
-npm run test             # Vitest
-npm run test:coverage
-npm run lint:check       # ESLint
-npm run format:check     # Prettier
-```
+- `zhi-admin`：启动模块（`com.zhi.RuoYiApplication`，8080），另有前台公开接口 `com.zhi.web.controller.blog` / `com.zhi.web.controller.auth`。
+- `zhi-system`：业务逻辑，10 个后台 `Blog*Controller`（`com.zhi.system.controller`）与 Mapper XML（`zhi-system/src/main/resources/mapper/system/`）。
+- `zhi-framework`：Security/JWT、拦截器、AOP、Redis/Druid 配置。
+- `zhi-common`：工具、常量、基类、XSS 过滤器。
+- `zhi-ui`：`views/blog`（前台）、`views/admin`、`api`、`stores`。
 
-### Docker / DB
+## 认证与用户类型
 
-```bash
-docker compose -f docker-compose.dev.yml up -d
-docker compose -f docker-compose.prod.yml up -d
-mysql -u root -p zhiblog < sql/00_init_database.sql
-```
+- 唯一登录入口 `POST /auth/login`（`zhi-admin/.../controller/auth/`）；`GET /auth/user/info`；`BlogAuthController`（`/blog/auth/*`）只管注册、邮箱验证码、重置密码。登出走 Spring Security 的 `POST /logout`。
+- 注册开关是 `sys_config.sys.account.registerUser`，**默认关闭**，且只认字面量 `"true"`。不要改走 `BlogSwitchUtils`（那套默认开启、规则相反）。后台「用户注册」卡片是例外，读 `GET /system/setting/registration`、写 `updateByKey`（带 `sys_config` 镜像与缓存驱逐）。直接用 SQL 改会让 Redis 缓存变脏。
+- `sys_user.user_type`（`00` 系统用户 / `01` 博客用户）决定前端是否显示后台入口，由 `RegisterUserTypePolicyTest` 守。老库需跑 `sql/99_fix_blog_user_type_v1.4.3.sql`，跑完要重新登录。
 
-## Architecture
+## 功能开关
 
-Multi-module Maven. Standard pattern: Controller → Service → Mapper (MyBatis), RuoYi conventions (`BaseController`, `@PreAuthorize` with `blog:entity:action` strings, `AjaxResult`, `TableDataInfo`).
+开关口径由两个测试固定：后端 `SwitchRulePolicyTest`（禁止手写 `equals("true")`，只放行注册键）、前端 `featureSwitch.test.ts`。判定规则只有 `false`/`"false"`/`"0"`/`0` 是关闭，其余（含缺行）都是开启。服务端强制生效：`comment_enabled`、`search_enabled`、`view_count_enabled`、`comment_review`、`email_notify_enabled`、`referer_enabled`；仅前端消费：`share_enabled`、`sidebar_enabled`、`footer_enabled`、`copyright_enabled`。
 
-- **zhi-admin** — bootstrap. Entry: `com.zhi.RuoYiApplication` (port 8080). `@ComponentScan(basePackages = {"com.zhi", "com.zhi.system.controller"})`, excludes `DataSourceAutoConfiguration`/`RedisAutoConfiguration` (manually configured).
-- **zhi-system** — business logic. Holds the 10 admin blog controllers (`Blog*Controller` under `com.zhi.system.controller`) and MyBatis mappers/XML. Mapper XML: `zhi-system/src/main/resources/mapper/system/`.
-- **zhi-framework** — Spring Security, JWT filter, interceptors, AOP aspects, Redis/Druid config.
-- **zhi-common** — utils, constants, base domain objects, XSS/filters.
 
-- **zhi-ui** — Vue 3 + TS frontend. `views/blog/` (public), `views/admin/`, `api/blog/`, `api/system/`, `components/`, `router/`, `stores/`, `utils/`, `types/`.
+## 安全与运维约束
 
-Front-end public blog endpoints (`BlogFrontController`, `BlogArticleController`, etc.) live in `zhi-admin/src/main/java/com/zhi/web/controller/blog/` — distinct from the admin `Blog*Controller` classes in zhi-system.
+- `SecurityConfigValidator` 启动校验：prod 缺 `R_TOKEN_SECRET`（≥64 字符）、`DRUID_PASSWORD`、`REDIS_PASSWORD`、`DB_PASSWORD` 会**阻断启动**，dev 仅告警。仅 dev 可用 `SECURITY_VALIDATION_ENABLED=false` 绕过。
+- Druid 口令读取 `spring.datasource.druid.stat-view-servlet.login-password` 并回落到 `DRUID_PASSWORD`；Druid 控制台本身不配置，数据库监控走 Actuator。
+- `/error` 必须保持 `permitAll`：`RefererFilter` 的 `sendError()` 会触发 ERROR dispatch，若 `/error` 需要认证，RuoYi 的未认证处理器会把 `403` 改写成 `HTTP 200 + code 401`。
+- 客户端 IP 只在**直连对端是可信代理**（回环或私网）时才取 `X-Real-IP`/`X-Forwarded-For`，且用最右侧合法跳。nginx 必须**覆盖**而非追加（`proxy_set_header X-Forwarded-For $remote_addr`），Vite 代理需 `xfwd: true`；否则限流和 24h 阅读去重都建立在调用方可控的值上。
+- 防盗链比对 **host**：空 Referer 与同源始终放行，白名单条目精确匹配或作为 referer host 的父域（忽略端口/协议/路径/大小写）。不要退回 `referer.contains(domain)`。
+- 媒体库删除前先查引用（文章/页面正文、`blog_setting`、友链 logo、用户头像），被引用则抛 `ServiceException`；`BlogMediaController` 把被拒项聚合成 `warn`(601)。不要改成先删物理文件。
+- 回收站是软删除（`del_flag='1'`，`update_time` 即回收时间）。后台列表/导出的 mapper 必须保留 `<choose><otherwise>del_flag=0</otherwise></choose>` 默认分支；恢复时遇到同名存活文章要拒绝（`warn` 601）并保留 `blog_article_tag`；彻底删除只匹配 `del_flag='1'`。`RecycleBinCleanupTask` 每日 01:20 清理 30 天前的回收项。
+- PV/UV：`blog_visit_log` 每次浏览一行，当天首次由 Redis `blog:visit:day:<date>:<type>:<id>:<visitorKey>`（48h）标记 `is_unique='1'`。保留 90 天，`DailyStatsSyncTask` 每日 01:10 清理。口径差异是有意的：`blog_article.view_count` 按 24h 去重，日 PV 计每次访问、UV 计当日独立访客。
+- Actuator 是唯一内置监控：`health`/`info` 匿名供探活，根链接/metrics/env/configprops 需 `monitor:actuator:list`。入口由 `zhi-ui/src/utils/monitorUrl.ts` 解析：博客设置 `actuator_url` → 构建期 `VITE_ACTUATOR_URL` → 同源 `/manage/actuator`。不要在页面里硬编码 `localhost:8080`；SPA 读不到容器运行时变量。`import.meta.env.VUE_APP_ENV` 永远不存在，用 `PROD`/`MODE`。
+- 上传落盘 `./uploadPath/`。Vite 代理（仅开发）：`/dev-api/*`（去前缀）、`^/blog/api/` → `/blog`、`/profile/` → 上传目录、`/manage/*` → Actuator；`DOCKER=true` 时启用轮询监听。生产 nginx **不得**反代 `/dev-api/`（生产构建走 `/api`），`nginx.config.test.ts` 守着。
 
-## Auth
+## 版本管理
 
-Unified login via `UnifiedAuthController` (`zhi-admin/src/main/java/com/zhi/web/controller/auth/`):
-- `POST /auth/login` — the only login endpoint for both admin and blog users (legacy `/login` and `/blog/auth/login` are gone). Logout is Spring Security's `POST /logout`.
-- `GET /auth/user/info` — current user with roles.
-- `BlogAuthController` (`/blog/auth/*`) — registration + email code + password reset only.
-- JWT in `Authorization` header. Blog settings control features via `blog_setting` table: `comment_review`, `view_count_enabled`, `share_enabled`, `search_enabled`, `sidebar_enabled`, `footer_enabled`, `copyright_enabled`.
-- Dev: set `EMAIL_DEV_PRINT_CODE=true` to print verification codes to console instead of sending mail.
-- Registration is gated by `sys_config.sys.account.registerUser` (**not** `blog_setting`) and is **default-OFF**: `BlogAuthController` and `SysRegisterController` both accept only the literal `"true"`, so `"1"`/`"on"` mean closed. Do NOT route it through `BlogSwitchUtils.isOn` / `isFeatureEnabled` (those are default-ON with the opposite rule) — the 博客设置 「用户注册」 card is the exception, reads `GET /system/setting/registration` (which applies the strict rule) and writes via `updateByKey`, whose `sys_config` mirror + `sys_config:<key>` cache eviction is what makes the toggle take effect. Toggling via raw SQL leaves the Redis cache stale.
-- `sys_user.user_type` ('00' 系统用户 / '01' 博客用户) is the frontend's sole gate for admin surfaces: `Navbar.vue` / `BlogLayout.vue` show the 「管理后台」 entry and the personal center renders 写文章/文章管理 only when `userType === '00'`. Both public registration paths must set `'01'` (`BlogUserService`, legacy `SysRegisterService`) — and `SysUserMapper.insertUser` must persist the column: it silently dropped `user_type` until v1.4.3, so registered users landed on the DDL default `'00'` and the blog showed them admin UI (「管理后台」 + 写文章 → `/admin/blog/article` 404). Existing installs need `sql/99_fix_blog_user_type_v1.4.3.sql`; `SysUserMapperTest` (H2) locks the insert↔select round-trip.
-- Email codes: `verifyCode` is brute-force protected via Redis fail-counter per `email:codeType` (`max-verify-attempts`, default 5; locked for `verify-lock-minutes`). `BlogFrontController` POST `/comment` and `/article/view/*` are IP rate-limited via `@RateLimiter` (60s / 10 req / IP); `UnifiedAuthController` `POST /auth/login` is IP rate-limited (60s / 20 req / IP); every `/common/upload*` endpoint is IP rate-limited (60s / 20 req / IP).
-- Public stats: `GET /blog/stats/overview` (`@Anonymous`) exposes published article/category/tag/comment counts and total views for the public 关于 page. The full admin overview `GET /system-stats/overview` requires `statistics:overview:list` (`StatisticsController`) — never call it from public pages.
-- Custom pages (自定义页面): public `GET /blog/page/list` + `GET /blog/page/{slug}` (`@Anonymous`, published only; slug detail increments `view_count`). Admin CRUD in `BlogPageController` (`/system/page`, perms `blog:page:*`). `slug` is unique and restricted to `[A-Za-z0-9_-]{1,100}`; `show_in_nav='1'` pages appear in the blog navigation.
-- Article recycle bin (回收站): admin delete is a soft delete (`del_flag='1'`, `update_time=now()` doubles as the "recycled at" timestamp). The admin list/export mapper queries must keep the `<choose><otherwise>del_flag=0</otherwise></choose>` default or trashed rows leak into lists; restore refuses on a live title collision (`ServiceException` → controller `warn` 601) and keeps `blog_article_tag` rows so tags survive the round trip; permanent delete only matches `del_flag='1'` rows. `RecycleBinCleanupTask` (zhi-admin, daily 01:20) purges entries older than 30 days.
-- Media library reference check: `BlogUploadServiceImpl.deleteBlogUploadById` throws `ServiceException` when the file URL is still referenced by article/page content, `blog_setting` values, friend-link logo or user avatar (`BlogUploadRefMapper.countFileReferences`); `BlogMediaController` aggregates refusals into a `warn` (601) so partially-blocked batch deletes still report what got deleted. Do not reorder to delete the physical file first.
-- PV/UV detail: `blog_visit_log` stores one row per content view (`BlogVisitLogServiceImpl.recordVisit`, called from article view in `BlogFrontController` and page view in `BlogFrontPageController`) with `is_unique='1'` for a visitor's first view of that target that day (Redis `blog:visit:day:<date>:<type>:<id>:<visitorKey>`, 48h TTL). Admin API: `/statistics/visit/list|summary|export|clean|{ids}` (perms `statistics:visit:*`). Retention is 90 days, cleaned daily at 01:10 by `DailyStatsSyncTask`. Note the intentional 口径 difference: `blog_article.view_count` stays 24h-deduped while daily PV counts every visit and UV counts per-day unique visitors.
+版本相关校验由 `scripts/check-doc-consistency.sh` 与 CI `docs` job 执行，无需手动跑。
 
-## Version Management (single source of truth)
+## 前端约定
 
-Version is defined once in root `pom.xml` (`<version>` and `<app.version>`). When bumping, **must update** root `pom.xml` lines 9/24 AND the parent `<version>` in all 4 child poms (`zhi-common`, `zhi-system`, `zhi-framework`, `zhi-admin`). Three further spots carry the number too and are easy to miss: the `${ruoyi.version:…}` fallback in `RuoYiConfig` (zhi-common), and `zhi-ui/package.json` + `zhi-ui/package-lock.json` (both the root `"version"` and the `packages[""].version` copy). Maven resource filtering replaces `@app.version@` in `application.yml`; `GET /system/version` serves it — and `.workflow/ReleasePipeline.yml` fails the tag build unless the pushed `vX.Y.Z` tag equals the root pom `<version>`, so bump the poms **before** tagging. See `docs/VERSION_MANAGEMENT.md`.
+- 只写 TypeScript；`vite/plugins/*.js` 保持 JS，不要迁移。
+- 读 `import.meta.env` 用可选链：`import.meta.env?.VAR || 'default'`。
+- API 模块放 `zhi-ui/src/api/`，统一走 `request`，类型放 `src/types/api.d.ts`。
+- HMR 失效时用 `npm run dev -- --force`。Docker 内（`DOCKER=true`）绑定挂载收不到 inotify，必须用轮询，否则改动看不出效果。
+- **暗色令牌是「重映射」而非保留**：在 `.blog-layout` 内，`--mo-n0/n50/n800/n900` 变成背景色，`--mo-n100/n200/n600` 是主文字色，`--mo-n300/n400/n500` 次要文字，`--mo-p300/p500` 是强调色；`--mo-p600~p900` **不重映射**。所以把 n50/n0/n800/n900 或 p600~p900 用作 `color` 会不可见。admin 区域除自身 scoped 块外没有 remap，必须用 `--el-*`。浅色模式下 `--mo-n300/n400/p200/p300` 是淡色，用作文字只有 1.49~2.52:1。真实渲染要用无头浏览器验证，不能只读调色板。
+- 主色填充控件需要配对前景色 `--mo-on-primary`（`utils/theme.ts` 的 `readableOnPrimary` 按对比度选），否则白字只有 1.77~2.78:1。
 
-## Config / Env Gotchas
+## 测试
 
-- Env vars come from `.env` (copy `.env.example`). Security-critical: `R_TOKEN_SECRET` (JWT, ≥64 chars), `DRUID_PASSWORD`, `REDIS_PASSWORD`, `DB_PASSWORD`.
-- `SecurityConfigValidator` runs at startup: in prod it **blocks startup** if those are missing/weak; in dev it only warns. Set `SECURITY_VALIDATION_ENABLED=false` to bypass (dev only).
-- Spring Security 6: use `requestMatchers()` / `authorizeHttpRequests()` / `SecurityFilterChain` — NOT Spring Boot 2 APIs.
-- `spring.profiles.active` switches dev/prod; `captchaEnabled` controls captcha (disabled in dev). Env `CAPTCHA_ENABLED` overrides the DB switch.
-- Feature switches share ONE rule (every read goes through these helpers — no hand-rolled `equals("true")` checks): only `false` / `"false"` / `"0"` / `0` means OFF; anything else (including a missing row) means ON. Frontend: `useBlogSettingsStore().isFeatureEnabled(key)` — never hand-roll the check in a page. Backend: `BlogSwitchUtils.isOn/isOff` (zhi-common). Server-side enforcement matters: `comment_enabled` rejects `POST /blog/comment`, `search_enabled` short-circuits `/blog/article/search`, `view_count_enabled` skips counting + visit logging, `comment_review` decides the moderation status, `email_notify_enabled` gates comment notification mails, `referer_enabled` drives `RefererPolicy`. `BlogLayout.vue` loads the public settings by itself so footer/nav/copyright switches work on every page (pages that never fetch settings would otherwise fall back to store defaults).
-- Security config validation reads Druid credentials as `spring.datasource.druid.stat-view-servlet.login-password` **with an env fallback** (`DRUID_PASSWORD`). Reading the property only made dev warn spuriously and **blocked production startup** whenever only `.env`'s `DRUID_PASSWORD` was set. The Druid console itself is intentionally not configured (the misplaced `statViewServlet`/`filter` block under `druid.master` and the never-loaded `application-druid.yml` were removed in v1.4.0) — DB monitoring goes through Actuator.
-- `/error` must stay `permitAll` in `SecurityConfig`: filters that call `sendError()` (e.g. `RefererFilter` returning 403) trigger an ERROR dispatch, and if `/error` requires authentication RuoYi's unauthorized handler rewrites the response to `HTTP 200 + code 401`, masking the real status.
-- Blog settings cache: `GET /common/blog/setting` caches the aggregated map in Redis at `blog:settings:all` (`CacheConstants.BLOG_SETTINGS_ALL`, 600s TTL). **Every** path that writes `blog_setting` must evict it (`@BlogCacheEvict(value = CacheConstants.BLOG_SETTINGS_ALL)` on the controller method) — missing eviction makes admin toggles appear to have no effect on the frontend, which is why `BlogSettingController`'s 5 write methods all carry the annotation.
-- The only built-in monitor surface is Actuator. `health`/`info` stay anonymous for container probes; the root link list, `metrics`, `env` and `configprops` require `monitor:actuator:list` or the admin wildcard, and the admin page sends the JWT for same-origin requests. Its entry URL is resolved by `zhi-ui/src/utils/monitorUrl.ts` (+ `monitorConfig.ts`): **blog setting `actuator_url`** → **build-time `VITE_ACTUATOR_URL`** → **same-origin `/manage/actuator`** (Vite/Nginx proxy it in dev/prod). Never hardcode `localhost:8080` / `localhost:9090` in monitor pages; the SPA cannot read container runtime env, so `VITE_*` values are baked at build time. Prometheus/Grafana were removed in v1.6.0 — do not add compose services or admin pages back unless there is an actual alerting requirement. Note `import.meta.env.VUE_APP_ENV` is never defined (Vite only exposes `VITE_*`) — use `import.meta.env.PROD`/`MODE` instead.
-- Client IPs (`IpUtils.getIpAddr`) are only taken from `X-Real-IP`/`X-Forwarded-For` when the **direct peer is a trusted proxy** (loopback or private range); otherwise the peer address wins, and the right-most valid XFF hop is used (spoofed prefixes are ignored). nginx must **override** rather than append (`proxy_set_header X-Forwarded-For $remote_addr`), and Vite's dev proxies set `xfwd: true` — without that, rate limits and the 24h view dedup are all keyed on a value the caller controls. Hotlink protection (`RefererFilter.isAllowed`) compares **hosts**: empty Referer and same-origin requests are always allowed, and a whitelist entry matches exactly or as a parent domain of the referer host (ports/scheme/path/case ignored). Never go back to `referer.contains(domain)` — substring matching lets `evil-example.com` or `example.com.evil.io` pass a rule for `example.com` (`RefererFilterTest` covers exactly these spoofs).
-- Uploads go to `./uploadPath/` (project root, Docker mount point).
-- Vite dev proxies: `/dev-api/*` (strip prefix), `^/blog/api/` → `/blog`, `/profile/` → uploads, `/manage/*` → Actuator. Auto-detects Docker via `DOCKER=true` env var.
-
-## Frontend Conventions
-
-- **100% TypeScript.** All new code must be TS with types. Vite plugins in `vite/plugins/*.js` intentionally stay JavaScript — do NOT migrate them.
-- **Auto-import**: `ref`, `computed`, `watch`, `onMounted`, `useRoute`, `useRouter`, Pinia APIs, etc. are auto-imported. Do NOT manually import them. Types in `src/auto-imports.d.ts`.
-- Access Vite env vars with optional chaining: `import.meta.env?.VAR || 'default'` (can be undefined).
-- API modules in `zhi-ui/src/api/` use the `request` wrapper; each has corresponding types in `src/types/api.d.ts`.
-- HMR is enabled. If dev oddities persist, restart with `npm run dev -- --force`. Inside Docker (`DOCKER=true`) the dev server watches with `usePolling` because host-side edits on bind mounts (macOS/Windows) often deliver no inotify events — without it Vite keeps serving a stale module transform and edits look like they had no effect.
-- **SVG icons must be strict XML.** `vite-plugin-svg-icons@2.0.1` parses every file in `src/assets/icons/svg/` with `svgo` at build time, and the `overrides` entry in `zhi-ui/package.json` hoists that `svgo` to **4.x** (the plugin declares `^2.8.0`) — svgo 4 parses strictly, so a single malformed icon fails `npm run build:prod` with an error that blames `zhi-ui/index.html` (the plugin scans while loading each module) instead of the offending file. This actually shipped: `button.svg` carried a duplicated `</path>` since v1.3.5 and only broke once svgo jumped to 4.x. `src/assets/icons/svg-icons.test.ts` re-parses every icon with the same parser and asserts tag balance, so a bad icon now fails `npm test` with the file name; re-check that test if you bump or drop the `svgo` override.
-- **Dark-mode token contract (`--mo-*` scale is remapped, not preserved).** Inside `.blog-layout` (and any page subtree with its own dark block) dark mode re-maps the scale in `src/assets/styles/theme-dark.css` (+ per-page copies in `blog/index.vue`, `blog/article/detail.vue`): `--mo-n0/n50/n800/n900` become **backgrounds**, `--mo-n100/n200/n600` are the primary **text** colors, `--mo-n300/n400/n500` secondary text, `--mo-p300/p500` the theme accent — while `--mo-p600~p900` are **not** remapped and stay light-theme indigo. So a dark rule using `color: var(--mo-n50|n0|n800|n900)` (text painted in the background colour, ≈1.0:1) or `color: var(--mo-p600~p900)` (dark indigo on dark, ≈1.7:1) is invisible — this shipped on 关于/留言板/自定义页面/分类/标签/归档, and the Mo-Blog theme additionally mapped `--mo-n300/n400` to `#57534e/#78716c` (darker than the cards), which dropped the whole layout nav/footer/summary text to 1.99~3.65:1. The admin area has no `--mo-*` remap at all outside its own scoped blocks (e.g. the article editor), so admin dark rules must use `--el-*` tokens instead. `zhi-ui/src/views/blog/dark-mode-tokens.test.ts` guards the public-side contract; verify real rendering with a headless browser rather than by reading the palette, since the effective value depends on the remap.
-- **Primary-filled controls need a paired foreground.** The default theme's primary is bright (`#409eff` light / `#00d4ff` dark), so Element Plus's white button label only reaches 1.77~2.78:1. `--mo-on-primary` carries the readable foreground (chosen per contrast by `utils/theme.ts` `readableOnPrimary`, re-set by `handleThemeStyle`; `:root`/`html.dark` defaults in `variables.module.scss`, `html.theme-mo-blog` overrides it to white since the indigo primary is fine). `zhi.scss` wires it into primary buttons (pinning hover/active to the primary fill because the `light-3` variant is *darker* in dark mode), `.el-pager li.is-active`, radio/checkbox buttons; the blog's custom accent buttons reuse the same token.
-- **Light mode has its own contract (pale tokens are decorative only).** In light mode the raw palette applies untouched, so `--mo-n300/n400` (`#d6d3d1/#a8a29e`) and `--mo-p200/p300` are *tints*: using them for `color:` yields 1.49~2.52:1 on white (this shipped on home meta, category/tag counts, archive meta, article-body links/code, toc hover — 169 elements in the default theme, 311 in Mo-Blog). Text uses `n500`/`n600` (secondary) and `p700` (accent, with an `html.dark` override back to `p300`); `--mo-primary-text` (= `color-mix(primary 55%, #000)` in light, `var(--mo-p300)` in dark) is for primary-coloured text on light surfaces. Element Plus's own `#909399` (secondary/info) and `#f56c6c` (error) are too pale on white, so `html:not(.dark)` overrides `--el-text-color-secondary`/`--el-color-info`/`--el-color-error` (dark values live in `html.dark`). The Mo-Blog footer is a dark surface in **both** modes, so its text needs the light tokens in light mode too (`html:not(.dark).theme-mo-blog .blog-site-footer ...`). `zhi-ui/src/views/blog/dark-mode-tokens.test.ts` also guards the light half (pale-scale-as-text, decorative empty-state icons excepted).
-
-## Testing
-
-- **Backend (JaCoCo)**: 60% line + 60% branch minimums enforced via `jacoco:check` in root `pom.xml` (BUNDLE rule). `zhi-admin` sets `jacoco.skip=true` (still run tests, no coverage gate). Report at `target/jacoco/index.html`.
-- **SQL integration**: `scripts/verify-sql.sh` runs fresh install twice and, with `VERIFY_UPGRADE=1`, a v1.5.0 -> current upgrade; CI job `sql` executes it against MySQL 8.4. Keep it in sync when changing table/menu/setting cleanup.
-- **Frontend (Vitest)**: `npm run test` runs `*.test.ts`/`*.spec.ts` files. Coverage thresholds enforced in `vitest.config.ts` (lines/statements ≥70, functions ≥75, branches ≥55), scoped to `src/stores|utils|api|components` `.ts` files. Tests live alongside source (e.g., `utils/validate.test.ts`).
-- Quality: `mvn checkstyle:check`, `npm run lint:check`, `npm run format:check`.
-- **Dependency gate**: CI (`ci.yml`) and release (`release.yml`) run `npm run audit` in `zhi-ui` right after `npm ci`, so only **production** dependencies can block a build/发布. The script is defined in `zhi-ui/package.json` as `npm audit --omit=dev --audit-level=high --registry=https://registry.npmjs.org` — **keep the registry pinned**, because this machine's default registry is npmmirror, which returns `404 [NOT_IMPLEMENTED]` for `/-/npm/v1/security/*`, so an unpinned `npm audit` errors instead of reporting. `.github/dependabot.yml` registers `maven` (root POM → whole reactor), `npm` (`/zhi-ui`) and `github-actions`, weekly, patch+minor grouped into one PR. Dependabot only runs on the GitHub remote — Gitee/`origin` gets no equivalent alert, and there is deliberately **no** OWASP dependency-check in CI (needs an NVD key, 30–60 min first sync); Maven CVE coverage is Dependabot's job. Keep root `<repositories>` free of authenticated repos, otherwise the maven ecosystem stops reporting silently.
-- **Tests must assert behaviour, not source text.** Do NOT write `readFileSync('X.vue')` + `toContain('<BlogLayout>')` style assertions: they stay green when the template is refactored or a class renamed, and they catch no runtime problem. Mount the component instead (57+ files already do, with Element Plus stubs) or call the pure function and assert the observable result. A v1.4.1 audit found ~31 such files; `views/blog/{page,auth}` were converted — e.g. the custom-page test now asserts `<script>`/`onerror` never reach the DOM instead of grepping for the `sanitizeArticleContent` import. **Exception that stays source-level:** cross-artifact contract checks that compare two files by nature — `nginx.config.test.ts`, `settings-seeds.test.ts`, `ArticleListQueryShapeTest`, `MapperColumnSchemaContractTest`, `ControllerPermissionPolicyTest`, `svg-icons.test.ts`, `dark-mode-tokens.test.ts`, `design-layout.test.ts`, `mo-blog.test.ts` (say in a comment why behaviour can't cover it). `it.skip`/`describe.skip` and `expect(true)` are not allowed as placeholders (currently 0 in the repo): stub the missing environment API (e.g. `URL.createObjectURL` under jsdom) and assert, or delete the case.
-- **`MapperColumnSchemaContractTest` (zhi-system) is the schema↔mapper gate.** It parses `sql/00_init_database.sql` (CREATE TABLE bodies *and* the guarded `ALTER TABLE … ADD COLUMN` upgrade blocks) and checks that every column a single-table mapper references exists. This is what a real prod outage needed: `blog_message` was created without `create_by`/`update_by` while `BlogMessageMapper` selected them, so 后台「留言管理」list + 审核 + 回复 all threw `Unknown column 'create_by' in 'field list'`, while the public guestbook POST (which never writes those columns) stayed healthy — no test or page surfaced it. Adding a column to a mapper (or a table to a mapper) means the script must carry it: put it in the `CREATE TABLE` **and**, for existing installs, in an idempotent `SET @has_x … information_schema.COLUMNS … PREPARE/EXECUTE` block (the pattern around `blog_friend_link.email`). Keep the parser's alias filter (`as col`) and the "exactly one known table per mapper" rule when you touch it, or JOIN-heavy mappers turn it red for the wrong reason.
+- `scripts/verify-sql.sh` 跑「全新建库两次」，`VERIFY_UPGRADE=1` 再跑 v1.5.0 → 当前升级；CI 的 `sql` job 执行它。改表/菜单/设置清理时同步更新。
+- `npm run audit` 固定 registry（本机默认 npmmirror 不实现 security 端点）。Dependabot 覆盖 maven/npm/github-actions，**只在 GitHub 生效**；Gitee 侧没有等价告警。根 `<repositories>` 不能放认证仓库。
 
 ## Git
 
-Conventional commits: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:` — often with a scope (e.g., `fix(auth):`, `feat(blog):`).
+Conventional commits：`feat:`/`fix:`/`docs:`/`style:`/`refactor:`/`test:`/`chore:`，常带 scope。
 
-## Useful Docs
+提交前闸门在 `.githooks/pre-commit`，需每人执行一次 `git config core.hooksPath .githooks` 启用；它只跑 ESLint、Prettier 和文档一致性，`--no-verify` 可跳过。
 
-- `docs/VERSION_MANAGEMENT.md` — full version bump workflow
-- `docs/SECURITY_CONFIG.md` — security config validation details
-- `docs/SECURITY_HARDENING.md` — server/repo hardening checklist (branch & tag protection, least-privilege tokens, deploy user + sudo whitelist, SSH lockdown, backup & rotation)
-- `docs/图片压缩功能使用指南.md` — image compression feature guide (three upload endpoints: `/common/upload/compressed|avatar|thumbnail`)
+## 其他文档
+
+- 发版 / 改版本号 → `docs/VERSION_MANAGEMENT.md`
+- 改鉴权、安全配置、环境变量校验 → `docs/SECURITY_CONFIG.md`
+- 部署加固、密钥轮换、分支保护 → `docs/SECURITY_HARDENING.md`
+- 想知道某个设计为什么是这样（字体分层、分类计数口径、目录按需显示…）→ `docs/adr/`
+- 改了 README/AGENTS/CLAUDE 或代码里的端点、开关、版本 → 跑 `bash scripts/check-doc-consistency.sh`（CI 与 pre-commit 已接 `--strict`）

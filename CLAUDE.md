@@ -1,223 +1,24 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+ZhiBlog（知博）：Spring Boot 3.5.16 + Vue 3 + Element Plus + TypeScript 的 RuoYi-Vue 3.9.1 衍生博客系统（Jakarta EE / Java 17）。**项目约定、命令、安全约束以 `AGENTS.md` 为准，本文件只补充 Claude Code 侧的差异。**
 
-## Project Overview
+## 与 AGENTS.md 的差异
 
-ZhiBlog (知博) is a full-stack blog system built on Spring Boot 3.5.16 + Vue 3 + Element Plus + TypeScript. The backend is a multi-module Maven project based on RuoYi-Vue 3.9.1, upgraded to Jakarta EE and Java 17.
+- 前端脚本：`npm run lint`（自动修复）、`npm run format`（自动格式化），对应 AGENTS.md 里的 `lint:check` / `format:check`。
+- `mvn test jacoco:report` 生成覆盖率 HTML 报告；后端门槛与统计口径见 `AGENTS.md` 的「测试」一节。
 
-**Current Version**: v1.6.1 (defined in `pom.xml`)
+## 品牌
 
-**Brand Identity**:
-- Brand name: "ZhiBlog - 知博"
-- Theme name: "默 Blog" (mo-blog) - refers to the visual theme style only
-- Internal package structure uses `com.zhi.*` (framework naming convention)
-- Never display "若依" or "墨 Blog" (incorrect character) in user-facing code
+品牌名 "ZhiBlog - 知博"；主题名 "默 Blog"（mo-blog，仅指视觉主题）。包结构用 `com.zhi.*`。用户可见文案里不要出现「若依」或「墨 Blog」。
 
-## Common Commands
+## 代码结构补充
 
-### Backend (Java/Maven)
+- 后台管理页面 `views/admin` 按权限动态加载，路由来自后端菜单，不在前端硬编码。
+- 主类仍是 `com.zhi.RuoYiApplication`（v1.3.5 从 `ruoyi-*` 改名为 `zhi-*` 时保留的兼容名）。
+- 评论状态：`0` 待审核 / `1` 已发布 / `2` 已删除（驳回复用 `2`）。
+- 站内通知写 `blog_notification`：回复通知父评论作者，顶层评论通知文章作者，自我通知跳过。
+- 文章搜索主路径是 `MATCH(title, content) AGAINST(...)`（依赖 `ft_article_title_content`），`BlogArticleServiceImpl` 捕获 `UncategorizedSQLException` 后退化为 LIKE。
 
-```bash
-# From project root
-mvn clean install -DskipTests           # Build all modules
-cd zhi-admin && mvn spring-boot:run   # Run backend server (port 8080)
+## 参考
 
-# Testing
-mvn test -Dtest=TestClassName            # Run single test
-mvn test -pl zhi-system               # Test specific module
-mvn test jacoco:report                   # Coverage report
-mvn checkstyle:check                    # Code style check
-
-# Check parent version consistency across modules
-for m in zhi-common zhi-system zhi-framework zhi-admin; do
-  grep -A 5 "<parent>" $m/pom.xml | grep -E "(groupId|artifactId|version)"
-done
-```
-
-### Frontend (Vue 3/Vite + TypeScript)
-
-```bash
-cd zhi-ui
-npm run dev              # Dev server (port 3000)
-npm run build:prod      # Production build
-npm run test             # Run Vitest tests
-npm run test:coverage    # Coverage report
-npm run lint             # Fix ESLint issues
-npm run format           # Format with Prettier
-```
-
-**Important**: If HMR becomes stale, restart with `npm run dev -- --force`.
-
-### Docker Deployment
-
-```bash
-docker compose -f docker-compose.dev.yml up -d --build    # Development
-docker compose -f docker-compose.prod.yml up -d --build   # Production
-```
-
-No default `docker-compose.yml` exists - must specify dev or prod.
-
-### Database
-
-```bash
-mysql -u root -p
-CREATE DATABASE zhiblog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-mysql -u root -p zhiblog < sql/00_init_database.sql
-```
-
-**SQL Migration**: 仓库仅保留唯一幂等脚本 `sql/00_init_database.sql`（原 01/02 已合并其中）。
-已有数据库升级时直接重跑该脚本即可（补齐表/列/索引/菜单/权限并重算评论数）。
-幂等性已在 MySQL 8.4 实测（全新建库 + 已有库重跑，数据无重复）。注意：种子数据必须显式指定
-主键 `id`（或用带 `COUNT(*)` 判断的存储过程，如 `sp_insert_sample_articles`），否则
-`INSERT IGNORE` 不会忽略任何行、每次重跑都会追加重复数据——`blog_category` 与
-`blog_friend_link` 曾因此重复，脚本内已补显式 id 与历史重复行清理语句。
-
-## Architecture
-
-### Multi-Module Backend Structure
-
-- **zhi-admin**: Main entry point, contains controllers for web/admin endpoints
-- **zhi-framework**: Core framework (Security config, JWT filter, MyBatis, Redis config, AOP aspects)
-- **zhi-system**: Business logic layer - includes both system admin and blog features
-- **zhi-common**: Shared utilities (file upload, image compression, XSS filter, cache, exceptions)
-
-**Note**: Modules were renamed from `ruoyi-*` to `zhi-*` in v1.3.5, but the main class is still `com.zhi.RuoYiApplication` (legacy name kept for compatibility). The package structure is `com.zhi.*`.
-
-### Frontend Structure
-
-- `views/blog/`: Public-facing blog pages
-- `views/admin/`: Admin management (dynamically loaded by permissions)
-- `api/blog/` & `api/system/`: Typed API calls
-- `stores/`: Pinia state management (TypeScript)
-- 100% TypeScript migration completed (230+ files)
-
-### Key Architectural Patterns
-
-**Backend Request Flow**: Controller → Service → Mapper (MyBatis)
-
-**Blog Controllers** (in zhi-system):
-- `BlogArticleController` - Article CRUD, search, status
-- `BlogCategoryController`, `BlogTagController`, `BlogCommentController`
-- `BlogFriendLinkController`, `BlogSettingController`
-- `UnifiedAuthController` - Unified login for admin + blog users (JWT)
-
-**Blog Feature Toggles** (stored in `blog_setting` table):
-- `comment_review`, `view_count_enabled`, `share_enabled`
-- `search_enabled`, `sidebar_enabled`, `footer_enabled`, `copyright_enabled`
-
-**Public vs Admin API Pattern**:
-- `/blog/**` endpoints: Public-facing, use `@Anonymous` annotation for unauthenticated access
-- `/system/**` endpoints: Admin backend, require JWT + `@PreAuthorize("@ss.hasPermi(...)")`
-- Some entities have both: e.g., friend links use `/system/friendLink/*` (admin) and `/system/friendLink/front/list` (public)
-
-**Notification System** (`blog_notification` table):
-- Triggered by: comment submission, comment audit (approve/reject)
-- Recipient logic in `BlogCommentServiceImpl.sendCommentNotification()`:
-  - Reply (`parentId > 0`): notify parent comment's author
-  - Top-level: notify article's `authorId`
-  - Self-notifications skipped (commenter == recipient)
-- Audits use type=`audit` / `reject`, comments use type=`comment` / `reply`
-- Frontend bell in both `BlogLayout.vue` (blog) and `layout/components/Navbar.vue` (admin)
-
-**Article Search**:
-- Primary: FULLTEXT search using `MATCH(title, content) AGAINST(...)` requiring `ft_article_title_content` index
-- Fallback: `BlogArticleServiceImpl` catches `UncategorizedSQLException` and falls back to LIKE search, sets `fullTextDisabled` flag for the session
-- This means search works even if migrations aren't applied (with degraded performance)
-
-**Comment Status Values**:
-- `0` = 待审核 (pending review)
-- `1` = 已发布 (published, also used for approved)
-- `2` = 已删除 (deleted, also used for rejected)
-
-The `comment_review` blog setting controls whether new comments default to status `0` or `1`.
-
-### Version Management
-
-Version defined in `pom.xml` (`<version>` and `<app.version>`). When updating:
-1. Update root `pom.xml` `<version>` and `<app.version>`
-2. Update all 4 sub-module parent `<version>` references
-3. Frontend version in `package.json` (and the two `"version"` fields in `package-lock.json`) is aligned with the backend (currently 1.6.1)
-
-See `docs/VERSION_MANAGEMENT.md` for detailed instructions.
-
-## Important Configuration Details
-
-### Spring Boot 3.x Migration
-
-- **Java 17 required** (was Java 8)
-- **jakarta.* namespace** (not javax.*) - ensure dependencies support Jakarta EE
-- **Spring Security 6.x APIs**: `antMatchers()` → `requestMatchers()`, `authorizeRequests()` → `authorizeHttpRequests()`
-- No `WebSecurityConfigurerAdapter` - uses `SecurityFilterChain` bean
-
-### Security Configuration
-
-Located in `zhi-framework/config/SecurityConfig.java`:
-- Blog frontend (`/blog/**`, `/common/blog/**`) allows anonymous access
-- Admin backend requires JWT authentication
-- Actuator monitoring endpoints are open in non-prod environments
-
-### Security Validation (v1.2.8+)
-
-Automatic validation at startup via `SecurityConfigValidator`:
-
-**Required Configs** (use `openssl rand -base64 64` for secrets):
-- `R_TOKEN_SECRET`: Must be ≥64 characters
-- `DRUID_PASSWORD`: Must be non-empty
-- `REDIS_PASSWORD`: Must be non-empty
-- `DB_PASSWORD`: Must be set and not a weak password
-
-**Environment Behavior**:
-- **Dev**: Shows warnings for missing configs, allows startup
-- **Prod**: Blocks startup if any required security config is missing
-
-Disable validation in dev only: `export SECURITY_VALIDATION_ENABLED=false`
-
-### Environment Variables
-
-Configure via `.env` file (copy from `.env.example`). Loaded by `spring.config.import`
-in `application.yml` (`optional:file:./.env[.properties]` with `../.env` fallback), so it
-resolves whether the backend starts from the repo root or from `zhi-admin/`. Note that
-`cd zhi-admin && mvn spring-boot:run` forks the app with `zhi-admin/` as working directory —
-historically spring-dotenv could not find the root `.env` from there and every `${DB_*:default}`
-fell back (e.g. `root`), which is why bare local startup failed against a passworded MySQL.
-
-```bash
-# Database
-DB_HOST=localhost
-DB_USERNAME=zhiblog_app
-DB_PASSWORD={your_password}
-DB_NAME=zhiblog
-
-# Redis
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD={your_password}
-
-# JWT
-R_TOKEN_SECRET={your_secret_key_64_chars}
-
-# Email (for verification codes)
-MAIL_HOST
-MAIL_PORT
-MAIL_USERNAME
-MAIL_PASSWORD
-
-# Captcha
-CAPTCHA_ENABLED
-```
-
-### Image Compression
-
-Three upload endpoints with intelligent compression:
-- `/common/upload/compressed` - General compression
-- `/common/upload/avatar` - Avatar compression (200x200)
-- `/common/upload/thumbnail` - Thumbnail compression (400x400)
-
-Configurable in `application.yml` via `ImageCompressConfig`.
-
-## Key Files to Reference
-
-- `AGENTS.md` - Comprehensive development guide
-- `docs/VERSION_MANAGEMENT.md` - Version update procedures
-- `docs/SECURITY_CONFIG.md` - Security configuration details
+`AGENTS.md`、`docs/VERSION_MANAGEMENT.md`、`docs/SECURITY_CONFIG.md`、`docs/adr/`。

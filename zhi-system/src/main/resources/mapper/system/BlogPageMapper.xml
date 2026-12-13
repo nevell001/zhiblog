@@ -127,7 +127,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
-        where id = #{id}
+        where id = #{id} and del_flag = '0'
     </update>
 
     <update id="increaseViewCount" parameterType="Long">
@@ -135,11 +135,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </update>
 
     <delete id="deleteBlogPageById" parameterType="Long">
-        update blog_page set del_flag = '1' where id = #{id}
+        update blog_page set del_flag = '1' where id = #{id} and del_flag = '0'
     </delete>
 
     <delete id="deleteBlogPageByIds" parameterType="String">
-        update blog_page set del_flag = '1' where id in
+        update blog_page set del_flag = '1' where del_flag = '0' and id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

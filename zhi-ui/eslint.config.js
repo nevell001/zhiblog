@@ -3,6 +3,7 @@ import vue from 'eslint-plugin-vue'
 import globals from 'globals'
 import tseslint from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
+import autoImportGlobals from './.eslintrc-auto-import.json' with { type: 'json' }
 
 export default [
   // 忽略文件
@@ -289,7 +290,10 @@ export default [
       },
       globals: {
         ...globals.node,
-        ...globals.es2021
+        ...globals.es2021,
+        // unplugin-auto-import 生成的全局声明（与 vite/plugins/auto-import.js 同源），
+        // 让 .ts 里直接使用 ref/computed/useRoute 等自动导入 API 时不再误报 no-undef
+        ...autoImportGlobals.globals
       }
     },
     plugins: {

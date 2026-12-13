@@ -47,6 +47,12 @@ stages:
             if [ -z "$TAG_NAME" ] && [ -n "${GITEE_BRANCH:-}" ]; then
               case "$GITEE_BRANCH" in v*) TAG_NAME="$GITEE_BRANCH";; esac
             fi
+            # git 直接推送 tag 时 GITEE_BRANCH 为空；若一次 v* tag 都没检出，说明容器没拿到 tag，
+            # 静默跳过会让版本漂移漏网，因此显式报错。非 tag 的手动运行请触发 main 分支流水线。
+            if [ -z "$TAG_NAME" ] && [ -z "${GITEE_BRANCH:-}" ]; then
+              echo "本流水线只用于 v* tag：未检出任何 tag 且 GITEE_BRANCH 为空，拒绝继续（请用 tag 触发）"
+              exit 1
+            fi
             if [ -z "$TAG_NAME" ]; then
               echo "未检出 v* tag（非 tag 构建），跳过版本校验"
               printf 'TAG_NAME=%s\nPOM_VERSION=%s\n' "" "" > version.env

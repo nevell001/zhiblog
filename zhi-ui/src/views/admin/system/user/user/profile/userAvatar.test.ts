@@ -5,12 +5,19 @@ import ElementPlus from 'element-plus'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { useUserStore } from '@/stores/user'
+import { useBlogSettingsStore } from '@/stores/blogSettings'
 import UserAvatar from './userAvatar.vue'
 
 const uploadAvatarMock = vi.fn()
+const getInfoMock = vi.fn()
+const getBlogSettingsAnonymousMock = vi.fn()
 
 vi.mock('@/api/system/user', () => ({
   uploadAvatar: (...args: unknown[]) => uploadAvatarMock(...args)
+}))
+
+vi.mock('@/api/blog/setting', () => ({
+  getBlogSettingsAnonymous: (...args: unknown[]) => getBlogSettingsAnonymousMock(...args)
 }))
 
 const cropperStub = vi.hoisted(() => ({
@@ -57,6 +64,8 @@ const UploadStub = { render: () => null }
 function mountAvatar() {
   const pinia = createPinia()
   setActivePinia(pinia)
+  // 组件会调用 userStore.getInfo()；用 spy 拦住真实请求
+  useUserStore().getInfo = getInfoMock as any
   const $modal = { msgSuccess: vi.fn(), msgError: vi.fn() }
   const wrapper = mount(UserAvatar, {
     global: {
@@ -75,6 +84,9 @@ describe('修改头像对话框（行为）', () => {
     cropperStub.getCropBlob.mockImplementation((cb: (blob: Blob) => void) =>
       cb(new Blob(['fake'], { type: 'image/png' }))
     )
+    // 上传成功后要重新拉登录信息与公开设置，默认给出空实现，避免真实网络调用
+    getInfoMock.mockResolvedValue({ data: { user: { userName: 'admin', avatar: '' } } })
+    getBlogSettingsAnonymousMock.mockResolvedValue({ data: {} })
   })
 
   it('裁剪器配置为：中心选框 + 拖动图片（框不可拖出图片，导出不带图片外空白）', async () => {
@@ -112,6 +124,42 @@ describe('修改头像对话框（行为）', () => {
     expect(blob.name).toBe('avatar')
     expect(userStore.avatar.endsWith('/profile/avatar/2026/10/03/x.png')).toBe(true)
     expect($modal.msgSuccess).toHaveBeenCalled()
+
+    // 顶部导航栏读的是 userStore.avatar：必须重新拉一次登录信息，否则本会话之外的地方仍是旧图
+    expect(getInfoMock).toHaveBeenCalled()
+  })
+
+  it('上传成功后刷新公开设置，前台页脚与侧边栏立即拿到新头像', async () => {
+    uploadAvatarMock.mockResolvedValue({ imgUrl: '/profile/avatar/2026/10/03/new.png' })
+    getBlogSettingsAnonymousMock.mockResolvedValue({
+      data: { blog_avatar: '/profile/avatar/2026/10/03/new.png', blog_author: '博主' }
+    })
+
+    const { wrapper } = mountAvatar()
+    const blogSettingsStore = useBlogSettingsStore()
+    blogSettingsStore.updateBlogSettings({ blog_avatar: '/profile/avatar/2026/10/03/old.png' })
+    await flushPromises()
+
+    await wrapper.find('.el-button--primary').trigger('click')
+    await flushPromises()
+
+    expect(getBlogSettingsAnonymousMock).toHaveBeenCalled()
+    expect(blogSettingsStore.blogSettings.blog_avatar).toBe('/profile/avatar/2026/10/03/new.png')
+    expect(blogSettingsStore.getBlogAvatar).toContain('/profile/avatar/2026/10/03/new.png')
+  })
+
+  it('公开设置拉取失败时不影响「修改成功」提示', async () => {
+    uploadAvatarMock.mockResolvedValue({ imgUrl: '/profile/avatar/2026/10/03/y.png' })
+    getBlogSettingsAnonymousMock.mockRejectedValue(new Error('boom'))
+
+    const { wrapper, $modal } = mountAvatar()
+    await flushPromises()
+
+    await wrapper.find('.el-button--primary').trigger('click')
+    await flushPromises()
+
+    expect($modal.msgSuccess).toHaveBeenCalled()
+    expect($modal.msgError).not.toHaveBeenCalled()
   })
 
   it('旋转后补一次预览刷新（vue-cropper 16ms 节流会丢弃旋转末尾被钳制的选框位置帧）', async () => {

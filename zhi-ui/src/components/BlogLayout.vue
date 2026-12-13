@@ -157,7 +157,15 @@
       <div class="footer-inner">
         <div class="footer-brand">
           <div class="footer-logo">
-            {{ blogSettings.blog_name?.charAt(0) || '博' }}
+            <img
+              v-if="hasBlogAvatar"
+              class="footer-logo-img"
+              :src="blogSettingsStore.getBlogAvatar"
+              :alt="blogSettings.blog_name || '博主头像'"
+              loading="lazy"
+              @error="avatarLoadFailed = true"
+            />
+            <span v-else>{{ blogSettings.blog_name?.charAt(0) || '博' }}</span>
           </div>
           <div class="brand-text">
             <span class="brand-name">{{ blogSettings.blog_name || '我的博客' }}</span>
@@ -225,7 +233,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from '@/plugins/element-plus-service'
 import { useBlogThemeClass } from '@/composables/useBlogThemeClass'
@@ -263,6 +271,18 @@ const settingsStore = useSettingsStore()
 const blogSettingsStore = useBlogSettingsStore()
 
 const blogSettings = computed(() => blogSettingsStore.blogSettings)
+
+/** 博主头像加载失败时回落站点名首字，避免页脚出现裂图 */
+const avatarLoadFailed = ref(false)
+watch(
+  () => blogSettingsStore.blogSettings.blog_avatar,
+  () => {
+    avatarLoadFailed.value = false
+  }
+)
+const hasBlogAvatar = computed(
+  () => Boolean(blogSettingsStore.blogSettings.blog_avatar?.trim()) && !avatarLoadFailed.value
+)
 const isDark = computed(() => settingsStore.isDark)
 const themeMode = computed(() => settingsStore.themeMode)
 
@@ -535,11 +555,14 @@ function fetchFriendLinks() {
     })
 }
 
-/** 拉取公开博客设置（60 秒内已拉过则复用，避免与页面自身的加载重复请求） */
+/**
+ * 拉取公开博客设置。
+ *
+ * 曾经用「60 秒内已拉过就跳过」做去重，但 store 在 SPA 内跨路由常驻、只按 F5 才重置：
+ * 后台换完头像切回前台只是路由跳转，刷新页面时 lastUpdate 又刚好在 60 秒内，于是永远跳过拉取，
+ * 页脚与侧边栏一直显示旧头像。服务端已有 Redis 快照兜底、写入口也会驱逐缓存，这里不必再节流。
+ */
 function fetchBlogSettings() {
-  if (Date.now() - (blogSettingsStore.lastUpdate || 0) < 60000) {
-    return
-  }
   getBlogSettingsAnonymous()
     .then(response => {
       const settings = response?.data
@@ -744,6 +767,13 @@ function fetchPublishedPages() {
   font-weight: 700;
   font-size: var(--mo-fs-md);
   flex-shrink: 0;
+  overflow: hidden;
+}
+.footer-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .brand-text {
   display: flex;

@@ -188,7 +188,7 @@ R_TOKEN_SECRET={your_secret_key}
 - **Actuator 监控入口**默认走同源 `/manage/actuator`（dev 由 Vite 代理、prod 由 Nginx 代理），也可在
   后台 → 博客设置 → 站点信息 → **监控入口** 单独填写其它地址；换域名**无需重新构建前端**。
   项目不再内置 Prometheus / Grafana，如需历史指标请接入外部监控服务
-- 上传端点：`/common/upload[/compressed|avatar|thumbnail|article-cover|mobile|watermark]`、`/common/uploads`、用户头像 `/system/user/profile/avatar`、图片处理 `/system/image/*`
+- 上传端点：`/common/upload[/compressed|avatar|thumbnail|article-cover|mobile|watermark]`、`/common/uploads`、用户头像 `/system/user/profile/avatar`（图片处理接口已于 v1.5.0 随 `SysImageController` 下线，压缩能力内置于上述上传端点）
 
 ## 📦 版本历史
 

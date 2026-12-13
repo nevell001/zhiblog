@@ -95,3 +95,16 @@ jobs:
           path: zhi-ui/dist
           retention-days: 7
           if-no-files-found: error
+
+  docs:
+    name: 文档与代码一致性
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      # README/AGENTS/CLAUDE 声明的版本号、端点、开关、目录必须与代码实际值一致。
+      # --strict 只把 P0/P1 当失败（文档与代码直接矛盾），P2/P3 仅打印提示。
+      - name: 校验文档与代码一致性
+        run: bash scripts/check-doc-consistency.sh --strict

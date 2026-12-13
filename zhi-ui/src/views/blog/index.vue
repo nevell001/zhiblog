@@ -153,6 +153,26 @@
         </section>
 
         <aside v-if="isSidebarEnabled">
+          <div class="sidebar-widget author-card">
+            <div class="widget-title">关于博主</div>
+            <div class="author-body">
+              <div class="author-avatar">
+                <img
+                  v-if="hasBlogAvatar"
+                  :src="blogSettingsStore.getBlogAvatar"
+                  :alt="blogSettings.blog_author || '博主头像'"
+                  loading="lazy"
+                  @error="avatarLoadFailed = true"
+                />
+                <span v-else>{{ authorInitial }}</span>
+              </div>
+              <div class="author-meta">
+                <div class="author-name">{{ blogSettings.blog_author || '博主' }}</div>
+                <div class="author-bio">{{ blogSettings.blog_desc || '分享技术与生活的点滴' }}</div>
+              </div>
+            </div>
+          </div>
+
           <div class="sidebar-widget">
             <div class="widget-title">分类导航</div>
             <div class="cat-list">
@@ -230,7 +250,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
@@ -251,6 +271,19 @@ const popularArticles = ref([])
 const categories = ref([])
 const tags = ref([])
 const blogSettings = computed(() => blogSettingsStore.blogSettings)
+
+// 侧边栏作者卡：头像来自博客设置 blog_avatar，无头像或加载失败时回落昵称首字
+const avatarLoadFailed = ref(false)
+watch(
+  () => blogSettingsStore.blogSettings.blog_avatar,
+  () => {
+    avatarLoadFailed.value = false
+  }
+)
+const hasBlogAvatar = computed(
+  () => Boolean(blogSettingsStore.blogSettings.blog_avatar?.trim()) && !avatarLoadFailed.value
+)
+const authorInitial = computed(() => (blogSettings.value.blog_author || '博').charAt(0))
 const loading = ref(true)
 const currentPage = ref(1)
 const pageSize = ref(5)
@@ -681,6 +714,53 @@ onMounted(async () => {
   border: 1px solid var(--mo-n200);
   border-radius: var(--mo-r-lg);
   background: var(--mo-n0);
+}
+
+.mo-home-page .author-body {
+  display: flex;
+  align-items: center;
+  gap: var(--mo-sp-3);
+}
+
+.mo-home-page .author-avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mo-p100);
+  color: var(--mo-p600);
+  font-weight: 700;
+  font-size: var(--mo-fs-lg);
+}
+
+.mo-home-page .author-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mo-home-page .author-meta {
+  min-width: 0;
+}
+
+.mo-home-page .author-name {
+  font-weight: 600;
+  color: var(--mo-n800);
+}
+
+.mo-home-page .author-bio {
+  font-size: var(--mo-fs-sm);
+  color: var(--mo-n500);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .mo-home-page .widget-title {

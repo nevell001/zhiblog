@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.zhi.common.annotation.Log;
+import com.zhi.common.cache.annotation.BlogCacheEvict;
+import com.zhi.common.constant.CacheConstants;
 import com.zhi.common.config.RuoYiConfig;
 import com.zhi.common.core.controller.BaseController;
 import com.zhi.common.core.domain.AjaxResult;
@@ -138,6 +140,7 @@ public class SysProfileController extends BaseController
     /**
      * 头像上传
      */
+    @BlogCacheEvict(value = CacheConstants.BLOG_SETTINGS_ALL)
     @Log(title = "用户头像", businessType = BusinessType.UPDATE)
     @PostMapping("/avatar")
     public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception

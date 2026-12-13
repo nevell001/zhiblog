@@ -76,9 +76,12 @@
 import 'vue-cropper/dist/index.css'
 import { VueCropper } from 'vue-cropper'
 import { uploadAvatar } from '@/api/system/user'
+import { getBlogSettingsAnonymous } from '@/api/blog/setting'
+import { useBlogSettingsStore } from '@/stores/blogSettings'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
+const blogSettingsStore = useBlogSettingsStore()
 const { proxy } = getCurrentInstance()
 
 const open = ref(false)
@@ -160,10 +163,26 @@ function uploadImg() {
     const formData = new FormData()
     formData.append('avatarfile', data, options.filename)
     uploadAvatar(formData)
-      .then((response: any) => {
+      .then(async (response: any) => {
         open.value = false
         options.img = (import.meta.env?.VITE_APP_BASE_API || '/dev-api') + response.imgUrl
         userStore.avatar = options.img
+
+        // 顶部导航栏读的是 userStore.avatar；其它标签页/设备读的是 Redis 里的登录快照，
+        // 重新拉一次 /auth/user/info 让本会话的头像与后端一致，避免导航栏停留在旧图。
+        userStore.getInfo().catch(() => {})
+
+        // 前台页脚与侧边栏的作者头像来自博客设置，上传成功后同步刷新，切回前台立即生效
+        try {
+          const settingsRes = await getBlogSettingsAnonymous()
+          const settings = (settingsRes as any)?.data
+          if (settings && typeof settings === 'object') {
+            blogSettingsStore.updateBlogSettings(settings)
+          }
+        } catch {
+          // 拉取失败时沿用已有值，不阻断上传成功的提示
+        }
+
         ;(proxy as any).$modal.msgSuccess('修改成功')
         visible.value = false
       })

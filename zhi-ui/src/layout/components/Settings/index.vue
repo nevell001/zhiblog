@@ -221,7 +221,7 @@ function saveSetting() {
     appTheme: storeSettings.value.appTheme
   }
   localStorage.setItem('layout-setting', JSON.stringify(layoutSetting))
-  setTimeout(proxy.$modal.closeLoading(), 1000)
+  setTimeout(() => proxy.$modal.closeLoading(), 1000)
 }
 
 function resetSetting() {

@@ -133,6 +133,38 @@ public class IpUtilsTest {
     }
 
     @Test
+    public void shouldTrustIpv6LinkLocalAndUniqueLocalAsProxy() {
+        // link-local fe80::/10 与唯一本地 fc00::/7 在语义上确定是本地网络，可信任
+        assertTrue(IpUtils.isTrustedProxy("fe80::1"));
+        assertTrue(IpUtils.isTrustedProxy("FE80::ABCD"));
+        assertTrue(IpUtils.isTrustedProxy("fd00::1"));
+        assertTrue(IpUtils.isTrustedProxy("fc00::1"));
+        // 公网 IPv6 绝不采信
+        assertFalse(IpUtils.isTrustedProxy("2001:db8::1"));
+        assertFalse(IpUtils.isTrustedProxy("2408:8207::1"));
+        // 已废弃的 site-local fec0::/10 不信任
+        assertFalse(IpUtils.isTrustedProxy("fec0::1"));
+    }
+
+    @Test
+    public void shouldReadForwardedHeadersFromIpv6LocalProxy() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("fe80::1");
+        request.addHeader("X-Forwarded-For", "203.0.113.9");
+
+        assertEquals("203.0.113.9", IpUtils.getIpAddr(request));
+    }
+
+    @Test
+    public void shouldIgnoreForwardedHeadersFromPublicIpv6Peer() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("2001:db8::1");
+        request.addHeader("X-Forwarded-For", "203.0.113.9");
+
+        assertEquals("2001:db8::1", IpUtils.getIpAddr(request));
+    }
+
+    @Test
     public void shouldRecognizeTrustedProxyRanges() {
         assertTrue(IpUtils.isTrustedProxy("127.0.0.1"));
         assertTrue(IpUtils.isTrustedProxy("172.18.0.5"));

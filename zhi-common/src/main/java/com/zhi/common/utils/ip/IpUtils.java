@@ -99,7 +99,33 @@ public class IpUtils
         {
             return false;
         }
-        return "127.0.0.1".equals(normalized) || internalIp(normalized);
+        return "127.0.0.1".equals(normalized) || internalIp(normalized) || ipv6LocalAddress(normalized);
+    }
+
+    /**
+     * IPv6 本地地址判定：link-local（fe80::/10）与唯一本地地址（fc00::/7）。
+     *
+     * <p>回环 ::1 已在 {@link #normalizeIp} 归一成 127.0.0.1，不在这里处理。
+     * fec0::/10（deprecated site-local，RFC 3879 已废弃）刻意不采信。</p>
+     *
+     * @param ip 已归一化的地址
+     * @return 结果
+     */
+    private static boolean ipv6LocalAddress(String ip)
+    {
+        if (ip == null || ip.indexOf(':') < 0)
+        {
+            return false;
+        }
+        String value = ip.toLowerCase(java.util.Locale.ROOT);
+        // link-local: fe80::/10 -> fe8 _ / fe9 _ / fea _ / feb _
+        if (value.startsWith("fe8") || value.startsWith("fe9")
+                || value.startsWith("fea") || value.startsWith("feb"))
+        {
+            return true;
+        }
+        // unique local: fc00::/7 -> fc _ / fd _
+        return value.startsWith("fc") || value.startsWith("fd");
     }
 
     /** 统一 IPv6 回环与 IPv4 映射写法 */
