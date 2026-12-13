@@ -78,8 +78,8 @@ git ls-remote --tags origin | sed 's/^/  origin  /' | grep -v '\^{}' || true
 git ls-remote --tags github | sed 's/^/  github  /' | grep -v '\^{}' || true
 
 echo ""
-echo -e "${YELLOW}提示：标签不会自动变成 Release，需在 GitHub/Gitee 手动创建发行版${NC}"
-echo -e "${YELLOW}      （说明见 docs/VERSION_MANAGEMENT.md 的「发布流程」）${NC}"
+echo -e "${YELLOW}提示：推送的 v* 标签会由 CI 自动创建 Release / 发行版，无需手动在网页新建${NC}"
+echo -e "${YELLOW}      GitHub 看 .github/workflows/release.yml，Gitee 看 .workflow/ReleasePipeline.yml${NC}"
 
 echo ""
 echo -e "${GREEN}======================================${NC}"
@@ -87,4 +87,4 @@ echo -e "${GREEN}    ✓ 同步完成！${NC}"
 echo -e "${GREEN}======================================${NC}"
 echo ""
 echo -e "Gitee:  ${BLUE}https://gitee.com/nevell/zhiblog${NC}"
-echo -e "GitHub: ${BLUE}https://github.com/nevell/zhiblog${NC}"
+echo -e "GitHub: ${BLUE}https://github.com/nevell001/zhiblog${NC}"

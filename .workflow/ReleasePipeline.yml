@@ -9,9 +9,10 @@ triggers:
     tags:
       include:
         - v*
-      # 排除 release@gitee 插件自动创建的 v1.6.1 tag，避免流水线被自身触发死循环
+      # 排除 release@gitee 插件在 tag 不存在时自动创建的 tag，避免流水线被自身触发死循环。
+      # 用通配符匹配任意版本（如 v1.6.1.1），不再写死单个版本号。
       exclude:
-        - v1.6.1.*
+        - v*.*.*.*
 stages:
   - name: backend
     displayName: 后端编译与测试
@@ -26,8 +27,38 @@ stages:
         commands:
           # Gitee Go 镜像缺 libfreetype.so.6，水印测试需要；优先 yum，Ubuntu 镜像用 apt-get，都不行则忽略
           - (command -v yum >/dev/null 2>&1 && yum install -y freetype) || (command -v apt-get >/dev/null 2>&1 && timeout 90 apt-get update -qq && timeout 120 apt-get install -y -qq freetype) || true
-          # 校验 tag 与 pom 版本一致；Gitee Go 构建容器可能检不出 tag（如手动运行），此时仅告警不阻断
-          - TAG_VERSION=$(git tag --points-at HEAD 2>/dev/null | head -1 | sed 's/^v//'); if [ -n "$TAG_VERSION" ]; then POM_VERSION=$(grep -m1 '<version>' pom.xml | sed -E 's/.*<version>([^<]+)<\/version>.*/\1/'); echo "tag=$TAG_VERSION pom=$POM_VERSION"; [ "$TAG_VERSION" = "$POM_VERSION" ] || { echo "tag 与 pom 版本不一致"; exit 1; }; else echo "未检出 tag，跳过版本校验"; fi
+          # 校验触发 tag 与 pom 版本一致，结果同时写入 version.env 供发行版使用。
+          # 只用对象 id 判断 tag 是否存在（不依赖 tag 名），避免手动运行或 tag 未同步到本地时漏校验：
+          #   1) 优先级取本地指向 HEAD 的 v* tag
+          #   2) 其次查远端（GITEE_BRANCH / origin 上的 v*）
+          #   3) 都没有则跳过校验（非 tag 构建，不可能发布发行版）
+          - |
+            tag_of() {
+              for ref in $(git for-each-ref --format='%(refname)' --points-at "$1" refs/tags); do
+                case "$ref" in refs/tags/v*) printf '%s\n' "${ref#refs/tags/}"; return 0;; esac
+              done
+              return 1
+            }
+            TAG_NAME="$(tag_of HEAD || true)"
+            if [ -z "$TAG_NAME" ]; then
+              git fetch -q --tags origin 2>/dev/null || git fetch -q --tags 2>/dev/null || true
+              TAG_NAME="$(tag_of HEAD || true)"
+            fi
+            if [ -z "$TAG_NAME" ] && [ -n "${GITEE_BRANCH:-}" ]; then
+              case "$GITEE_BRANCH" in v*) TAG_NAME="$GITEE_BRANCH";; esac
+            fi
+            if [ -z "$TAG_NAME" ]; then
+              echo "未检出 v* tag（非 tag 构建），跳过版本校验"
+              printf 'TAG_NAME=%s\nPOM_VERSION=%s\n' "" "" > version.env
+            else
+              POM_VERSION=$(grep -m1 '<version>' pom.xml | sed -E 's/.*<version>([^<]+)<\/version>.*/\1/')
+              echo "tag=$TAG_NAME pom=$POM_VERSION"
+              [ "$TAG_NAME" = "v$POM_VERSION" ] || { echo "tag 与 pom 版本不一致：$TAG_NAME != v$POM_VERSION"; exit 1; }
+              printf 'TAG_NAME=%s\nPOM_VERSION=%s\n' "$TAG_NAME" "$POM_VERSION" > version.env
+            fi
+            cat version.env
+          # Gitee Go 流水线级变量：写入 GITEE_PARAMS 后，后续任务的 releaseName / tagName 即可引用 ${TAG_NAME}
+          - if [ -s version.env ]; then . ./version.env && [ -n "$TAG_NAME" ] && echo "TAG_NAME=$TAG_NAME" >> "$GITEE_PARAMS"; fi
           - mvn -B clean verify
           # 复制 jar 到仓库根目录，release@gitee 插件按该相对路径下载/挂载附件
           - cp zhi-admin/target/zhi-admin.jar zhi-admin.jar
@@ -41,6 +72,10 @@ stages:
           - name: DEPLOY_ASSETS
             path:
               - deploy-assets.zip
+          # 记录本次发布的 tag / pom 版本，publish 阶段据此生成发行版名称
+          - name: RELEASE_VERSION
+            path:
+              - version.env
       - step: publish@general_artifacts
         name: publish_backend
         displayName: 上传后端制品
@@ -84,13 +119,15 @@ stages:
     strategy: naturally
     trigger: auto
     steps:
-      # Gitee Go Release 插件：自动创建仓库「发行版」，复用触发流水线的 v1.6.1 tag
+      # Gitee Go Release 插件：自动创建仓库「发行版」。
+      # tagName / releaseName / description 由上一个任务解析触发 tag 得到（见 version.env），
+      # 不再写死版本号：新版本只需改 pom.xml，这里无需改动。
       - step: release@gitee
         name: release_gitee
         displayName: Gitee Release
-        releaseName: ZhiBlog v1.6.1
-        description: ZhiBlog v1.6.1 发布构建（Gitee Go 流水线自动生成）。
-        tagName: v1.6.1
+        releaseName: ZhiBlog ${TAG_NAME}
+        description: ZhiBlog ${TAG_NAME} 发布构建（Gitee Go 流水线自动生成）。
+        tagName: ${TAG_NAME}
         upstreamArtifact:
           - BACKEND_JAR
           - FRONTEND_DIST_PACKAGE

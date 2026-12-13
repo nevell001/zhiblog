@@ -247,8 +247,8 @@ grep -rEn "${OLD}([^0-9]|$)" --include='*.xml' --include='*.java' --include='*.j
 
 同时把 README 的「最近更新」「版本历史」「项目信息」三处，以及 `AGENTS.md` / `CLAUDE.md` 开头的 `Current version` 一起对齐。
 
-> **先改版本号再打 tag**：`.workflow/ReleasePipeline.yml` 在 backend 阶段比对「tag 去 `v` 后的版本」与根 `pom.xml` 的 `<version>`，不一致直接 `exit 1`。
-> 该流水线的 `release@gitee` 步骤里 `releaseName` / `description` / `tagName` 与 `triggers.push.tags.exclude` 也写死了版本号，发新版时一并改。
+> **先改版本号再打 tag**：`.workflow/ReleasePipeline.yml` 在 backend 阶段比对「触发 tag」与根 `pom.xml` 的 `<version>`（`v<version>` 形式），不一致直接 `exit 1`。
+> `release@gitee` 步骤的 `releaseName` / `description` / `tagName` 引用 `\${TAG_NAME}`，由 backend 阶段解析后写入 `GITEE_PARAMS`，**发新版不需要再改流水线文件**。
 
 ### 2. 推送代码（含标签）
 
@@ -273,7 +273,7 @@ git push github v1.4.3                            # GitHub
   （找不到该文件才回落到自动生成的说明文字），并附三个产物：`zhi-admin.jar`、`frontend-dist.zip`、`deploy-assets.zip`。
   同 tag 重复发布时它会先 `gh release delete --yes` 再重建，所以**不要在网页上手改**这个 Release——重跑流水线会覆盖。
 - **Gitee**：`.workflow/ReleasePipeline.yml` 的 `release@gitee` 步骤同理，
-  但它读的是文件里写死的 `releaseName` / `description` / `tagName`，**每次发版要手工改版本号**（见 `.workflow/README.md`）。
+  但 `releaseName` / `description` / `tagName` 取的是 backend 阶段解析出的 `\${TAG_NAME}`，**不需要手工改版本号**（见 `.workflow/README.md`）。
 
 校验（两边都应有该 tag 的 Release，且 workflow 已跑完）：
 

@@ -32,11 +32,11 @@
 - 发布：`publish@general_artifacts` 把后端 jar 和前端 dist 上传到制品库；`release@gitee` 插件自动创建仓库「发行版」（复用 `tagName` 指定的 tag，附件为后端 jar + `frontend-dist.zip` + `deploy-assets.zip`（内含 sql / nginx HTTP+HTTPS 配置 / .env 示例 / 部署指南），与 GitHub Release 保持一致）。
 - 部署：注释掉的骨架，配置方式见下。
 
-发行版 tag：`release@gitee` 的 `tagName` 当前为 `v1.6.1`（复用触发流水线的 tag）。**每次发新版本时，把 `tagName`、`releaseName`、`description` 以及 `triggers.push.tags.exclude` 里的版本号改成对应版本**。`allowUpdate: true` 允许同 tag 重复发布时覆盖。
+发行版 tag：`release@gitee` 的 `tagName` / `releaseName` / `description` 已改为引用 `${TAG_NAME}`，由后端任务解析触发 tag 后写入 `GITEE_PARAMS` 得到，**不再写死版本号**——发新版本只需改 `pom.xml`，这里无需改动。`allowUpdate: true` 允许同 tag 重复发布时覆盖。
 
 注意：`allowUpdate: true` 会更新/追加附件，但**不会删除旧附件**；变更附件清单后，需要在发行版编辑页手动删除旧文件，或删除该发行版（保留 tag）后重跑流水线重建。
 
-后端构建前会校验触发 tag 与根 `pom.xml` 版本一致（`git tag --points-at HEAD` 与 `<version>` 比对）；Gitee Go 构建容器检不出 tag 时（如手动运行）仅打印告警不阻断，GitHub 侧为严格校验。
+后端构建前会校验触发 tag 与根 `pom.xml` 版本一致：按对象 id 用 `git for-each-ref --points-at HEAD` 找出 `v*` tag（不依赖 tag 名，能识别浅克隆下的附注 tag），找不到时再 `git fetch --tags` 后重试，最后才回落到 `GITEE_BRANCH`。检出 tag 即严格比对，不一致直接失败；确实没有 `v*` tag（手动运行的非 tag 构建）才跳过校验。
 
 基于 release 产物的部署方式见 [docs/DEPLOYMENT_RELEASE.md](../docs/DEPLOYMENT_RELEASE.md) 和根目录 `docker-compose.release.yml`。
 
