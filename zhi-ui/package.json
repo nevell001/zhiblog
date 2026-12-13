@@ -20,9 +20,11 @@
     "format:check": "prettier --check .",
     "typecheck": "vue-tsc --noEmit",
     "audit": "npm audit --omit=dev --audit-level=high --registry=https://registry.npmjs.org",
-    "test": "vitest",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:changed": "vitest run --changed HEAD"
   },
   "repository": {
     "type": "git",

@@ -5,8 +5,11 @@
 # 跳过（确有需要）：git commit --no-verify
 #
 # 检查项与 CI 对齐，避免「本地绿 / CI 红」：
-#   1. 由 npm/package 脚本直接给出，命令与 .github/workflows/ci.yml 一致
-#   2. 文档与代码一致性（只把 P0/P1 当失败）
+#   1. 前端改动跑 ESLint、Prettier、受影响测试（与 CI 同一套 vitest 命令）
+#   2. 文档改动跑文档一致性（只把 P0/P1 当失败）
+#
+# 为什么加「受影响测试」：曾经本地只跑 `npx vitest run`，CI 跑 `vitest run --coverage`，
+# 两者对未处理的 Promise rejection 判定不同，导致一个测试在本地绿、在 CI 红。
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -27,6 +30,11 @@ if grep -qE '^zhi-ui/' <<<"$changed"; then
     (cd zhi-ui && npx prettier --check --silent src >/dev/null 2>&1) ||
       (cd zhi-ui && npx prettier --write src >/dev/null 2>&1) ||
       fail "Prettier 未通过：cd zhi-ui && npm run format"
+
+    echo "→ 受影响测试"
+    # --changed 以已暂存区为基准跑受影响的测试；未处理 rejection 会在这里暴露
+    (cd zhi-ui && npx vitest run --changed HEAD --reporter=dot >/tmp/pre-commit.vitest.log 2>&1) ||
+      { tail -40 /tmp/pre-commit.vitest.log >&2; fail "测试未通过：见上方输出，完整日志在 /tmp/pre-commit.vitest.log"; }
   else
     echo "⚠ 未安装 zhi-ui/node_modules，跳过前端检查（npm ci 后生效）" >&2
   fi
