@@ -23,6 +23,12 @@ vi.mock('@/api/admin/blog/category', () => ({
   delCategory: vi.fn()
 }))
 
+// 页面挂载时 useDict 会去拉字典；不 mock 的话 jsdom 会发出真实请求，
+// CI 上拿不到后端就变成未处理的 ERR_NETWORK，把整个 job 判红。
+vi.mock('@/api/system/dict/data', () => ({
+  getDicts: vi.fn().mockResolvedValue({ data: [] })
+}))
+
 const rows = [
   { id: 1, name: '前端工程', sort: 1, createTime: '2026-01-01 10:00:00' },
   { id: 2, name: '后端工程', sort: 2, createTime: '2026-01-02 10:00:00' }
