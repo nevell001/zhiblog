@@ -77,7 +77,7 @@ git push origin main --follow-tags && git push github main --follow-tags
 # 0) 先确认 pom.xml 里的 <version> 与要打的标签完全一致（流水线会校验）
 
 # 1) 打注释标签（消息用 docs/releases/<版本>.md 的发行说明）
-VER=v1.6.1
+VER=v1.6.2
 git tag -a "$VER" -F "docs/releases/$VER.md"
 
 # 2) 推送到两个远端
