@@ -11,6 +11,7 @@ Docker：`docker compose -f docker-compose.dev.yml up -d`（无默认 compose，
 
 `.env` 由 `application.yml` 的 `spring.config.import`（`optional:file:./.env[.properties]` + `../.env` 兜底）加载，改完要重启后端。
 **`./` 相对进程工作目录**：从仓库根启动读根 `.env`，从 `zhi-admin/` 启动靠 `../` 兜底；`[.properties]` 后缀提示不能删，否则无扩展名文件不被解析。行为由 `DotEnvImportTest` 钉住。
+**`.env` 按 properties 原样解析，不做宽松绑定**：`SPRING_PROFILES_ACTIVE` / `LOGGING_LEVEL_ROOT` / `SECURITY_VALIDATION_ENABLED` 这类大写名只有被 `source .env` 或 docker compose `env_file` 注入成真正的环境变量才生效；只靠 `spring.config.import` 读到的键名是大写的，`server.port`、`logging.level.root` 这类属性绑不上。
 
 ## 架构
 

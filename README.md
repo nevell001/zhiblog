@@ -72,7 +72,9 @@ mysql -u root -p zhiblog < sql/00_init_database.sql
 #    改过 zhi-system 后必须重新 install，否则 zhi-admin 用的是 ~/.m2 里的旧包）
 mvn clean install -DskipTests
 
-# 2) Spring Boot 不读 .env（.env 只给 docker compose 用），宿主机运行要先导入变量
+# 2) .env 会被 application.yml 的 spring.config.import 读到（./.env 或 ../.env）
+#    但 SPRING_PROFILES_ACTIVE / LOGGING_LEVEL_ROOT / SECURITY_VALIDATION_ENABLED 这类「大写环境变量名」
+#    只有在真正作为环境变量传入时才生效（properties 导入不做宽松绑定），所以宿主机运行仍先导入：
 set -a; source .env; set +a
 
 # 3) 启动

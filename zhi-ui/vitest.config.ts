@@ -48,7 +48,9 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
       // 测试失败时也生成报告
       reportOnFailure: true,
-      // 只统计可单测的逻辑模块 .ts 文件（页面模板由 E2E 覆盖），保证门槛真实可执行
+      // 只统计可单测的逻辑模块 .ts 文件。views/ 下的 .vue 页面**不在**覆盖率门槛内，
+      // 仓库目前也没有 E2E（无 playwright/cypress）——那些页面只靠源码级契约测试兜底。
+      // 不要在这里写「页面模板由 E2E 覆盖」，那是假的。
       include: [
         'src/stores/**/*.ts',
         'src/utils/**/*.ts',
