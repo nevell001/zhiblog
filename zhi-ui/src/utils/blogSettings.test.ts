@@ -25,7 +25,7 @@ describe('blogSettings 工具', () => {
     vi.mocked(getConfigKey).mockImplementation(async key => ({
       configKey: key,
       configName: key,
-      configValue: key === 'theme_color' ? '#4f46e5' : ''
+      configValue: key === 'theme_color' ? '#0f766e' : ''
     }))
 
     await initBlogSettings()
@@ -33,7 +33,7 @@ describe('blogSettings 工具', () => {
     const settingsStore = useSettingsStore()
     expect(getConfigKey).toHaveBeenCalledWith('theme_color', { silent: true })
     expect(getConfigKey).not.toHaveBeenCalledWith('blog.custom.themeColor', { silent: true })
-    expect(settingsStore.theme).toBe('#4f46e5')
-    expect(document.documentElement.style.getPropertyValue('--el-color-primary')).toBe('#4f46e5')
+    expect(settingsStore.theme).toBe('#0f766e')
+    expect(document.documentElement.style.getPropertyValue('--el-color-primary')).toBe('#0f766e')
   })
 })

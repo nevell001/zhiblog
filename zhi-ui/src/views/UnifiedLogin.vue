@@ -559,7 +559,7 @@ html.dark .mo-auth-page .captcha-img {
 
 html.dark .mo-auth-page .captcha-img:hover {
   border-color: var(--mo-p400) !important;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2) !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.2) !important;
 }
 
 html.dark .mo-auth-page .auth-head h2,

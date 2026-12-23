@@ -7,7 +7,7 @@ const stylesheet = readFileSync(resolve(__dirname, 'mo-blog.scss'), 'utf8')
 describe('mo-blog theme stylesheet', () => {
   it('应该在 root 上提供博客设计 token，避免默认主题下页面变量失效', () => {
     expect(stylesheet).toContain(':root {')
-    expect(stylesheet).toContain('--mo-p50: #eef2ff')
+    expect(stylesheet).toContain('--mo-p50: #f0fdfa')
     expect(stylesheet).toContain('--mo-n900: #1c1917')
   })
 

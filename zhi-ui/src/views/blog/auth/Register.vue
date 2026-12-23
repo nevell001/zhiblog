@@ -602,13 +602,13 @@ onUnmounted(() => {
 
 :global(html.dark.theme-mo-blog .auth-footer a),
 :global(html.dark .auth-footer a) {
-  color: var(--mo-p300, #a5b4fc) !important;
+  color: var(--mo-p300, #5eead4) !important;
 }
 
 /* 深色下 .remember 内的协议链接沿用浅色 p600 会太暗（色阶被重映射），与 auth-footer 链接同口径 */
 :global(html.dark.theme-mo-blog .remember a),
 :global(html.dark .remember a) {
-  color: var(--mo-p300, #a5b4fc);
+  color: var(--mo-p300, #5eead4);
 }
 
 /* 默认深色下标签用次要文字色；不写死 #78716c（深色底上只有 3.4:1）。 */

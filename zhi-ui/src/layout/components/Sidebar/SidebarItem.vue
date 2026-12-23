@@ -360,11 +360,11 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 
 .menu-item:hover {
   background-color: var(--menu-hover, rgba(0, 0, 0, 0.06)) !important;
-  color: var(--menu-active-text, #a5b4fc) !important;
+  color: var(--menu-active-text, #5eead4) !important;
 }
 
 .menu-item.is-active {
-  color: var(--menu-active-text, #a5b4fc);
+  color: var(--menu-active-text, #5eead4);
   background-color: var(--menu-hover, rgba(0, 0, 0, 0.06)) !important;
 }
 
@@ -375,7 +375,7 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
   top: 0;
   bottom: 0;
   width: 3px;
-  background-color: var(--menu-active-text, #a5b4fc);
+  background-color: var(--menu-active-text, #5eead4);
 }
 
 .menu-title {
@@ -413,12 +413,12 @@ function handleMenuClick(menuItem: SidebarRouteItem, event?: Event) {
 
 .el-sub-menu .el-menu-item:hover {
   background-color: var(--submenu-hover, rgba(0, 0, 0, 0.06)) !important;
-  color: var(--menu-active-text, #a5b4fc) !important;
+  color: var(--menu-active-text, #5eead4) !important;
 }
 
 .el-sub-menu .el-menu-item.is-active {
   background-color: var(--submenu-active, rgba(64, 158, 255, 0.1)) !important;
-  color: var(--menu-active-text, #a5b4fc) !important;
+  color: var(--menu-active-text, #5eead4) !important;
 }
 
 /* 确保子菜单标题可点击 */

@@ -237,7 +237,7 @@
                 <el-input
                   v-model="settingsMap.theme_color"
                   class="theme-color-input"
-                  placeholder="#4f46e5"
+                  placeholder="#0f766e"
                   maxlength="20"
                   @change="handleThemeColorChange"
                 />
@@ -560,7 +560,7 @@ const mailTesting = ref(false)
 
 const appThemeOptions: { label: string; value: AppTheme; description: string }[] = [
   { label: '默认主题', value: 'default', description: '保留管理后台的默认布局和交互习惯' },
-  { label: 'Mo-Blog', value: 'mo-blog', description: '与前台博客一致的低饱和靛蓝、石色背景风格' }
+  { label: 'Mo-Blog', value: 'mo-blog', description: '与前台博客一致的低饱和竹青、石色背景风格' }
 ]
 
 const themeModeOptions: { label: string; value: ThemeMode }[] = [
@@ -569,7 +569,7 @@ const themeModeOptions: { label: string; value: ThemeMode }[] = [
   { label: '深色', value: 'dark' }
 ]
 
-const themeColorOptions = ['#4f46e5', '#334155', '#0f766e', '#7c3aed', '#9a3412', '#409EFF']
+const themeColorOptions = ['#0f766e', '#334155', '#1d4ed8', '#7c3aed', '#9a3412', '#409EFF']
 
 const robotsOptions = ['index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow']
 
@@ -686,7 +686,7 @@ const defaultSettings: Record<string, any> = {
   seo_robots: 'index,follow',
   seo_favicon: '',
   // 主题
-  theme_color: '#4f46e5',
+  theme_color: '#0f766e',
   // 功能开关
   comment_enabled: true,
   comment_review: true,
@@ -781,7 +781,7 @@ function normalizeThemeColor(value: unknown): string {
   if (typeof value === 'string' && value.trim()) {
     return value.trim()
   }
-  return settingsStore.appTheme === 'mo-blog' ? '#4f46e5' : '#409EFF'
+  return settingsStore.appTheme === 'mo-blog' ? '#0f766e' : '#409EFF'
 }
 
 function handleThemeColorChange(value: unknown) {
@@ -801,7 +801,7 @@ function handleAppThemeChange(value: unknown) {
       settingsMap.value.theme_color === '#409EFF' ||
       settingsMap.value.theme_color === '#409eff')
   ) {
-    settingsMap.value.theme_color = '#4f46e5'
+    settingsMap.value.theme_color = '#0f766e'
   }
 
   handleThemeColorChange(settingsMap.value.theme_color)
@@ -1371,7 +1371,7 @@ html.dark .blog-setting-card {
 
 .theme-preview-content span:first-child {
   width: 64%;
-  background: var(--el-color-primary-light-7, #c7d2fe);
+  background: var(--el-color-primary-light-7, #99f6e4);
 }
 
 .theme-preview-card.mo-blog .theme-preview-surface {
@@ -1384,7 +1384,7 @@ html.dark .blog-setting-card {
 }
 
 .theme-preview-card.mo-blog .theme-preview-content span:first-child {
-  background: #c7d2fe;
+  background: #99f6e4;
 }
 
 /* 表单 */
@@ -1410,7 +1410,7 @@ html.dark .theme-preview-card {
 
 html.dark .theme-preview-card:hover,
 html.dark .theme-preview-card.active {
-  border-color: var(--el-color-primary, #4f46e5);
+  border-color: var(--el-color-primary, #0f766e);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
@@ -1439,7 +1439,7 @@ html.dark .theme-preview-content span {
 }
 
 html.dark .theme-preview-content span:first-child {
-  background: rgba(79, 70, 229, 0.3);
+  background: rgba(15, 118, 110, 0.3);
 }
 
 /* Mo-Blog 深色主题预览：用 --mo-n* 令牌（:root 作用域下解析为棕色色阶原值） */
@@ -1457,7 +1457,7 @@ html.dark .theme-preview-card.mo-blog .theme-preview-content span {
 }
 
 html.dark .theme-preview-card.mo-blog .theme-preview-content span:first-child {
-  background: rgba(99, 102, 241, 0.3);
+  background: rgba(13, 148, 136, 0.3);
 }
 
 html.dark .feature-card {
@@ -1466,7 +1466,7 @@ html.dark .feature-card {
 }
 
 html.dark .feature-group__icon {
-  background: rgba(79, 70, 229, 0.16);
+  background: rgba(15, 118, 110, 0.16);
 }
 
 @media (max-width: 768px) {

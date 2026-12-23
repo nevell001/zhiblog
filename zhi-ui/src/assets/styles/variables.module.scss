@@ -1,11 +1,11 @@
 /**
- * 后台壳层色板（编辑部工作台）：石墨侧边栏 + 靛蓝强调色。
+ * 后台壳层色板（编辑部工作台）：石墨侧边栏 + 竹青强调色。
  * 前台博客与后台主色由 --mo-* 令牌和 settings.theme 注入；
  * 组件样式不要直接引用 --tech-*，否则会绕开主题切换。
  */
-// 石墨 / 靛蓝变量（变量名保留 tech-* 以兼容旧样式）
-$--tech-primary: #4f46e5;
-$--tech-primary-dark: #4338ca;
+// 石墨 / 竹青变量（变量名保留 tech-* 以兼容旧样式）
+$--tech-primary: #0f766e;
+$--tech-primary-dark: #115e59;
 $--tech-bg: #1c1917;
 $--tech-bg-light: #292524;
 $--tech-text: #e7e5e4;
@@ -13,7 +13,7 @@ $--tech-text-dark: #a8a29e;
 
 // 恢复基础颜色变量（兼容旧组件）
 $blue: $--tech-primary;
-$light-blue: #818cf8;
+$light-blue: #2dd4bf;
 $red: #f56c6c;
 $pink: #e65d6e;
 $green: #67c23a;
@@ -22,8 +22,8 @@ $yellow: #e6a23c;
 $panGreen: #30b08f;
 
 // 兼容旧版本的变量名
-$base-menu-color-active: #a5b4fc;
-$menuActiveText: #a5b4fc;
+$base-menu-color-active: #5eead4;
+$menuActiveText: #5eead4;
 $base-sub-menu-background: $--tech-bg;
 $base-sub-menu-hover: $--tech-bg-light;
 
@@ -72,7 +72,7 @@ $--color-info: #909399;
   --tech-text: #{$--tech-text};
   --tech-text-dark: #{$--tech-text-dark};
 
-  /* 亮色模式映射到 后台石墨/靛蓝工作台风格 */
+  /* 亮色模式映射到 后台石墨/竹青工作台风格 */
   --sidebar-bg: #{$--tech-bg-light};
   --sidebar-text: #{$--tech-text};
   --menu-hover: #{$--tech-bg};
@@ -81,7 +81,7 @@ $--color-info: #909399;
   --navbar-text: #303133;
 
   /* 侧边栏激活项文字色。浅色模式下侧边栏底色仍是石墨色（--sidebar-bg: #292524），
-     直接给主色会糊成一片（靛蓝 #4f46e5 压在 #292524 上对比度不足），
+     直接给主色会糊成一片（竹青 #0f766e 压在 #292524 上对比度不足），
      所以与白混合提亮；白色侧边栏（sideTheme=theme-light）见 sidebar.scss 的覆盖。
      用 var(--el-color-primary) 而非写死，handleThemeStyle 换主色时自动跟随。 */
   --menu-active-text: color-mix(in srgb, var(--el-color-primary) 55%, #ffffff);
@@ -90,7 +90,7 @@ $--color-info: #909399;
   --admin-font-size-2xl: 24px;
 
   /* 主色填充控件的前景色。默认主题亮色用 Element Plus 主色 #409eff（白字仅 2.78:1），
-     深色使用靛蓝 #4f46e5（白字 6.3:1），因此深色取白色；
+     深色使用竹青 #0f766e（白字 5.47:1），因此深色取白色；
      Mo-Blog 主题同样使用白色。
      运行时可被 handleThemeStyle() 按实际主色算出的值覆盖。 */
   --mo-on-primary: #06272e;
@@ -114,35 +114,35 @@ html:not(.dark) {
 }
 
 // 后台深色模式变量
-/* 后台统一主色：石墨 + 靛蓝。覆盖 settings.theme 注入的 Element 默认蓝，
+/* 后台统一主色：石墨 + 竹青。覆盖 settings.theme 注入的 Element 默认蓝，
    让侧边栏、按钮、标签和图表保持同一套品牌色。只作用于后台布局。 */
 body.admin-theme {
-  --el-color-primary: #4f46e5;
-  --el-color-primary-light-3: #847eed;
-  --el-color-primary-light-5: #a7a2f2;
-  --el-color-primary-light-7: #cac7f7;
-  --el-color-primary-light-8: #dcdafa;
-  --el-color-primary-light-9: #edecfc;
-  --el-color-primary-dark-2: #3f38b7;
+  --el-color-primary: #0f766e;
+  --el-color-primary-light-3: #579f9a;
+  --el-color-primary-light-5: #87bab6;
+  --el-color-primary-light-7: #b7d6d3;
+  --el-color-primary-light-8: #cfe4e2;
+  --el-color-primary-light-9: #e7f1f0;
+  --el-color-primary-dark-2: #0c5e58;
   --mo-on-primary: #ffffff;
-  --mo-primary-text: #4338ca;
-  --menu-active-text: #a5b4fc;
+  --mo-primary-text: #115e59;
+  --menu-active-text: #5eead4;
 }
 
 html.dark body.admin-theme {
-  --el-color-primary: #818cf8;
-  --el-color-primary-light-3: #a5b4fc;
-  --el-color-primary-light-5: #c7d2fe;
-  --el-color-primary-light-7: #ddd6fe;
-  --el-color-primary-light-8: #e0e7ff;
-  --el-color-primary-light-9: #eef2ff;
-  --el-color-primary-dark-2: #6366f1;
+  --el-color-primary: #2dd4bf;
+  --el-color-primary-light-3: #5eead4;
+  --el-color-primary-light-5: #99f6e4;
+  --el-color-primary-light-7: #ccfbf1;
+  --el-color-primary-light-8: #ccfbf1;
+  --el-color-primary-light-9: #f0fdfa;
+  --el-color-primary-dark-2: #0d9488;
   --el-bg-color-page: #141414;
   --el-text-color-secondary: #a8a29e;
   --el-color-info: #a8a29e;
   --mo-on-primary: #1c1917;
-  --mo-primary-text: #c7d2fe;
-  --menu-active-text: #c7d2fe;
+  --mo-primary-text: #99f6e4;
+  --menu-active-text: #99f6e4;
 }
 
 html.dark {
@@ -156,18 +156,18 @@ html.dark {
   --el-color-primary: #{$--tech-primary};
   --el-border-color: #{$--tech-bg-light};
 
-  /* 深色下主色是靛蓝 #4f46e5，使用白字保证对比度 */
+  /* 深色下主色是竹青 #0f766e，使用白字保证对比度 */
   --mo-on-primary: #ffffff;
   --el-color-info: #a8a29e;
   /* 深色下主色文字用主题的浅色阶（博客前台=--mo-p300 映射，后台=浅靛）；
      error 保持 EP 默认（#f56c6c 在深色底上 ≈6.4:1） */
-  --mo-primary-text: var(--mo-p300, #a5b4fc);
+  --mo-primary-text: var(--mo-p300, #5eead4);
 
-  /* 侧边栏：石墨底 + 浅靛蓝激活文字 */
+  /* 侧边栏：石墨底 + 浅竹青激活文字 */
   --sidebar-bg: #{$--tech-bg};
   --sidebar-text: #{$--tech-text};
   --menu-hover: #{$--tech-bg-light};
-  --menu-active-text: #a5b4fc;
+  --menu-active-text: #5eead4;
 
   /* 顶部导航栏 */
   --navbar-bg: #{$--tech-bg};

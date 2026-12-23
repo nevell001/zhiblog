@@ -53,7 +53,7 @@
             <div style="display: flex; align-items: center">
               <el-tag
                 :style="{
-                  backgroundColor: tag.color || '#4f46e5',
+                  backgroundColor: tag.color || '#0f766e',
                   color: 'white',
                   border: 'none'
                 }"
@@ -74,7 +74,7 @@
               v-for="tag in selectedTagsDisplay"
               :key="tag.id || tag.tagId"
               :style="{
-                backgroundColor: tag.color || '#4f46e5',
+                backgroundColor: tag.color || '#0f766e',
                 color: 'white',
                 border: 'none',
                 margin: '2px 4px 2px 0'
@@ -228,7 +228,7 @@ const handleTagChange = async value => {
 }
 
 const getTagColor = name => {
-  const colors = ['#4f46e5', '#0f766e', '#9a3412', '#7c3aed', '#334155', '#b45309']
+  const colors = ['#0f766e', '#1d4ed8', '#9a3412', '#7c3aed', '#334155', '#b45309']
   let hash = 0
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return colors[hash % colors.length]

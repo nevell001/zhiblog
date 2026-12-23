@@ -505,12 +505,12 @@ html.dark.theme-mo-blog .forgot-password-header p {
 
 html.dark .forgot-password-footer .link,
 html.dark.theme-mo-blog .forgot-password-footer .link {
-  color: var(--mo-p300, #a5b4fc);
+  color: var(--mo-p300, #5eead4);
 }
 
 html.dark .forgot-password-footer .link:hover,
 html.dark.theme-mo-blog .forgot-password-footer .link:hover {
-  color: var(--mo-p200, #c7d2fe);
+  color: var(--mo-p200, #99f6e4);
 }
 
 @media (max-width: 480px) {

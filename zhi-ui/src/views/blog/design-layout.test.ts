@@ -154,7 +154,7 @@ describe('blog design layout guards', () => {
     expect(aboutView).not.toContain('hero-section')
     expect(aboutView).not.toContain('hero-wave-bg')
     expect(aboutView).not.toContain('hero-bottom-wave')
-    expect(aboutView).not.toContain('linear-gradient(135deg, #4f46e5 0%, #3730a3 100%)')
+    expect(aboutView).not.toContain('linear-gradient(135deg, #0f766e 0%, #134e4a 100%)')
   })
 
   it('归档页不应保留旧浅紫和深紫独立配色', () => {
@@ -171,11 +171,11 @@ describe('blog design layout guards', () => {
   })
 
   it('列表型页面头部和封面标记应保持低饱和', () => {
-    const heavyHeaderGradient = 'linear-gradient(135deg, #4f46e5 0%, #3730a3 100%)'
+    const heavyHeaderGradient = 'linear-gradient(135deg, #0f766e 0%, #134e4a 100%)'
     const heavyBadgeGradient =
-      'linear-gradient(135deg, rgba(79, 70, 229, 0.95), rgba(67, 56, 202, 0.95))'
+      'linear-gradient(135deg, rgba(15, 118, 110, 0.95), rgba(17, 94, 89, 0.95))'
     const heavyOverlayGradient =
-      'linear-gradient(135deg, rgba(79, 70, 229, 0.3) 0%, rgba(67, 56, 202, 0.3) 100%)'
+      'linear-gradient(135deg, rgba(15, 118, 110, 0.3) 0%, rgba(17, 94, 89, 0.3) 100%)'
 
     expect(categoryView).not.toContain(heavyHeaderGradient)
     expect(tagView).not.toContain(heavyHeaderGradient)
@@ -217,7 +217,7 @@ describe('blog design layout guards', () => {
   })
 
   it('分类和标签页应复用全局 mo 主题 token', () => {
-    const themeHardcodes = /#4f46e5|#3730a3|#4338ca|#1c1917|#292524|#fafaf9|#eef2ff|#e7e5e4/i
+    const themeHardcodes = /#0f766e|#134e4a|#115e59|#1c1917|#292524|#fafaf9|#f0fdfa|#e7e5e4/i
 
     expect(categoryView).not.toMatch(themeHardcodes)
     expect(categoryOverviewView).not.toMatch(themeHardcodes)
@@ -231,7 +231,7 @@ describe('blog design layout guards', () => {
   })
 
   it('归档页应复用全局 mo 主题 token', () => {
-    const themeHardcodes = /#4f46e5|#3730a3|#4338ca|#1c1917|#292524|#fafaf9|#eef2ff|#e7e5e4/i
+    const themeHardcodes = /#0f766e|#134e4a|#115e59|#1c1917|#292524|#fafaf9|#f0fdfa|#e7e5e4/i
 
     expect(archiveView).not.toMatch(themeHardcodes)
     expect(archiveView).toContain('var(--mo-p600)')
@@ -239,7 +239,7 @@ describe('blog design layout guards', () => {
   })
 
   it('博客认证页应复用全局 mo 主题 token', () => {
-    const themeHardcodes = /#4f46e5|#3730a3|#4338ca|#1c1917|#292524|#fafaf9|#eef2ff|#e7e5e4/i
+    const themeHardcodes = /#0f766e|#134e4a|#115e59|#1c1917|#292524|#fafaf9|#f0fdfa|#e7e5e4/i
 
     expect(registerView).not.toMatch(themeHardcodes)
     expect(forgotPasswordView).not.toMatch(themeHardcodes)

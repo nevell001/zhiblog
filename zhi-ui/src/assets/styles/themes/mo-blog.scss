@@ -2,7 +2,7 @@
  * ZhiBlog 主题系统 - Mo Blog 主题
  *
  * 变量命名规范：
- * - --mo-p*: 主题色（Primary, Purple/Indigo 色系）
+ * - --mo-p*: 主题色（Primary, Teal 竹青色系）
  * - --mo-n*: 中性色（Neutral, 灰棕色系）
  * - --mo-a*: 强调色（Accent, Pink 色系）
  * - --mo-r*: 圆角（Radius）
@@ -21,16 +21,16 @@
  */
 
 :root {
-  --mo-p50: #eef2ff;
-  --mo-p100: #e0e7ff;
-  --mo-p200: #c7d2fe;
-  --mo-p300: #a5b4fc;
-  --mo-p400: #818cf8;
-  --mo-p500: #6366f1;
-  --mo-p600: #4f46e5;
-  --mo-p700: #4338ca;
-  --mo-p800: #3730a3;
-  --mo-p900: #312e81;
+  --mo-p50: #f0fdfa;
+  --mo-p100: #ccfbf1;
+  --mo-p200: #99f6e4;
+  --mo-p300: #5eead4;
+  --mo-p400: #2dd4bf;
+  --mo-p500: #0d9488;
+  --mo-p600: #0f766e;
+  --mo-p700: #115e59;
+  --mo-p800: #134e4a;
+  --mo-p900: #042f2e;
   --mo-n0: #ffffff;
   --mo-n50: #fafaf9;
   --mo-n100: #f5f5f4;
@@ -206,7 +206,7 @@ html.dark {
   font-family: var(--mo-font-ui);
 }
 
-/* 本主题主色是靛蓝（#4f46e5 / 深色 #6366f1），白字对比度 6.29 / 4.47，故选白色。
+/* 本主题主色是竹青（#0f766e，白字 5.47:1），故选白色。
    html.theme-mo-blog 用来压过 variables.module.scss 中 :root 的默认深墨色。 */
 html.theme-mo-blog {
   --mo-on-primary: #ffffff;
@@ -256,7 +256,7 @@ html.theme-mo-blog {
 .theme-mo-blog .el-textarea__inner:focus {
   box-shadow:
     0 0 0 1px var(--mo-p500) inset,
-    0 0 0 3px rgba(99, 102, 241, 0.14);
+    0 0 0 3px rgba(13, 148, 136, 0.14);
 }
 
 .theme-mo-blog .el-card,
@@ -311,7 +311,7 @@ html.theme-mo-blog {
 .theme-mo-blog .footer-logo {
   background: var(--mo-p600);
   border-radius: var(--mo-r-md);
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25);
 }
 
 .theme-mo-blog .brand-name,
@@ -545,7 +545,7 @@ html.dark.theme-mo-blog .article-actions {
   width: 30px;
   height: 30px;
   border-radius: var(--mo-r-md);
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.28);
 }
 
 .theme-mo-blog .sidebar-container .el-scrollbar {
@@ -578,13 +578,13 @@ html.dark.theme-mo-blog .article-actions {
 .theme-mo-blog .sidebar-container .el-menu-item.is-active {
   color: #fff;
   background: var(--mo-p600);
-  box-shadow: 0 10px 20px rgba(79, 70, 229, 0.26);
+  box-shadow: 0 10px 20px rgba(15, 118, 110, 0.26);
 }
 
 .theme-mo-blog .sidebar-container .el-sub-menu__title:hover,
 .theme-mo-blog .sidebar-container .el-menu-item:hover {
   color: #fff;
-  background: rgba(79, 70, 229, 0.32);
+  background: rgba(15, 118, 110, 0.32);
 }
 
 .theme-mo-blog .sidebar-container .nest-menu .el-sub-menu > .el-sub-menu__title,
@@ -682,7 +682,7 @@ html.dark.theme-mo-blog .article-actions {
   color: #fff;
   background: var(--mo-p600) !important;
   border-color: var(--mo-p600) !important;
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.22);
 }
 
 .theme-mo-blog .tags-view-container .contextmenu {
@@ -713,14 +713,14 @@ html.dark.theme-mo-blog .tags-view-container .tags-view-wrapper .tags-view-item 
 
 html.dark.theme-mo-blog .tags-view-container .tags-view-wrapper .tags-view-item:hover {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 html.dark.theme-mo-blog .tags-view-container .tags-view-wrapper .tags-view-item.active {
   color: var(--mo-on-primary);
   background: var(--mo-p500);
   border-color: var(--mo-p500);
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.32);
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.32);
 }
 
 html.dark.theme-mo-blog .tags-view-container .contextmenu {
@@ -731,7 +731,7 @@ html.dark.theme-mo-blog .tags-view-container .contextmenu {
 
 html.dark.theme-mo-blog .tags-view-container .contextmenu li:hover {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 .theme-mo-blog .editor-container,
@@ -1045,7 +1045,7 @@ html.dark.theme-mo-blog .blog-layout .brand-desc {
 html.dark.theme-mo-blog .blog-layout .nav-link:hover,
 html.dark.theme-mo-blog .blog-layout .nav-link.router-link-active {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 html.dark.theme-mo-blog .blog-layout .user-info,
@@ -1057,11 +1057,11 @@ html.dark.theme-mo-blog .blog-layout .user-info:hover,
 html.dark.theme-mo-blog .blog-layout .theme-btn:hover,
 html.dark.theme-mo-blog .blog-layout .nav-link:hover,
 html.dark.theme-mo-blog .blog-layout .nav-link.router-link-active {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 html.dark.theme-mo-blog .blog-layout .avatar-placeholder {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
   color: var(--mo-p300);
 }
 
@@ -1093,7 +1093,7 @@ html.dark.theme-mo-blog .blog-layout .footer-wave {
 }
 
 html.dark.theme-mo-blog .blog-layout .footer-logo {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
   color: var(--mo-p300);
 }
 
@@ -1212,7 +1212,7 @@ html.dark.theme-mo-blog .mo-home-page .home-hero .search-box input {
 .theme-mo-blog .blog-home-v2 .page-btn:hover:not(:disabled) {
   border-color: var(--mo-p600);
   background: var(--mo-p600);
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.22);
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
 }
 
 .theme-mo-blog .blog-home-v2 .cta-section {
@@ -1331,7 +1331,7 @@ html.dark.theme-mo-blog .mo-home-page .cat-item:hover,
 html.dark.theme-mo-blog .mo-home-page .cat-item.active,
 html.dark.theme-mo-blog .mo-home-page .tc:hover,
 html.dark.theme-mo-blog .mo-home-page .tc.lg {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
   color: var(--mo-p300);
 }
 
@@ -1435,7 +1435,7 @@ html.dark.theme-mo-blog .el-table tr.el-table__row--striped td.el-table__cell {
 }
 
 html.dark.theme-mo-blog .el-table tr:hover > td.el-table__cell {
-  background: rgba(79, 70, 229, 0.12);
+  background: rgba(15, 118, 110, 0.12);
 }
 
 html.dark.theme-mo-blog .el-table::before,
@@ -1451,7 +1451,7 @@ html.dark.theme-mo-blog .el-input__wrapper {
 html.dark.theme-mo-blog .el-input__wrapper.is-focus {
   box-shadow:
     0 0 0 1px var(--mo-p400) inset,
-    0 0 0 3px rgba(99, 102, 241, 0.18);
+    0 0 0 3px rgba(13, 148, 136, 0.18);
 }
 
 html.dark.theme-mo-blog .el-input__inner,
@@ -1535,7 +1535,7 @@ html.dark.theme-mo-blog .el-sub-menu__title {
 
 html.dark.theme-mo-blog .el-menu-item:hover,
 html.dark.theme-mo-blog .el-sub-menu__title:hover {
-  background: rgba(79, 70, 229, 0.12);
+  background: rgba(15, 118, 110, 0.12);
 }
 
 html.dark.theme-mo-blog .el-menu-item.is-active,
@@ -1543,12 +1543,12 @@ html.dark.theme-mo-blog .sidebar-container .el-sub-menu .el-menu-item.is-active,
 html.dark.theme-mo-blog .sidebar-container .nest-menu .el-sub-menu > .el-sub-menu__title,
 html.dark.theme-mo-blog .sidebar-container .el-sub-menu .el-menu-item {
   color: var(--mo-p300) !important;
-  background: rgba(79, 70, 229, 0.18) !important;
+  background: rgba(15, 118, 110, 0.18) !important;
 }
 
 html.dark.theme-mo-blog .sidebar-container .el-sub-menu .el-menu-item:hover,
 html.dark.theme-mo-blog .sidebar-container .nest-menu .el-sub-menu > .el-sub-menu__title:hover {
-  background: rgba(79, 70, 229, 0.12) !important;
+  background: rgba(15, 118, 110, 0.12) !important;
 }
 
 html.dark.theme-mo-blog .sidebar-container .el-sub-menu .el-menu-item,
@@ -1617,7 +1617,7 @@ html.dark.theme-mo-blog .el-tree-node__content:hover {
 }
 
 html.dark.theme-mo-blog .el-tree-node.is-current > .el-tree-node__content {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 html.dark.theme-mo-blog .el-checkbox__label,
@@ -1713,8 +1713,8 @@ html.dark.theme-mo-blog .tox .tox-tbtn {
 
 /* ========== Mo Blog 暗色主题 CSS 变量覆盖（全局，不带 scoped 属性） ========== */
 html.dark.theme-mo-blog {
-  --tech-primary: #6366f1;
-  --tech-primary-dark: #4f46e5;
+  --tech-primary: #0d9488;
+  --tech-primary-dark: #0f766e;
   --tech-bg: #1c1917;
   --tech-bg-light: #292524;
   --tech-text: #d6d3d1;
@@ -1725,8 +1725,8 @@ html.dark.theme-mo-blog {
   --el-bg-color-page: #1c1917;
   --el-text-color-primary: #d6d3d1;
   --el-text-color-regular: #a8a29e;
-  /* 略调深，使白字达到 AA（#6366f1 时白字 4.47:1，仍差一点） */
-  --el-color-primary: #5f62e7;
+  /* 主色 #0f766e，白字 5.47:1（AA） */
+  --el-color-primary: #0f766e;
   --el-border-color: #44403c;
   --el-border-color-light: #44403c;
   --el-border-color-lighter: #44403c;
@@ -1736,17 +1736,17 @@ html.dark.theme-mo-blog {
 
   --sidebar-bg: #1c1917;
   --sidebar-text: #d6d3d1;
-  --menu-hover: rgba(79, 70, 229, 0.12);
-  --menu-active-text: #a5b4fc;
+  --menu-hover: rgba(15, 118, 110, 0.12);
+  --menu-active-text: #5eead4;
   --menu-text: #d6d3d1;
   --submenu-text: #d6d3d1;
   --submenu-bg: transparent;
-  --submenu-active: rgba(79, 70, 229, 0.18);
-  --submenu-hover: rgba(79, 70, 229, 0.12);
+  --submenu-active: rgba(15, 118, 110, 0.18);
+  --submenu-hover: rgba(15, 118, 110, 0.12);
 
   --navbar-bg: #292524;
   --navbar-text: #d6d3d1;
-  --navbar-hover: rgba(79, 70, 229, 0.12);
+  --navbar-hover: rgba(15, 118, 110, 0.12);
 }
 
 /* ========== 文章编辑器暗色覆盖 ========== */
@@ -1780,7 +1780,7 @@ html.dark.theme-mo-blog .editor-toolbar .tool {
 html.dark.theme-mo-blog .editor-toolbar .tool:hover,
 html.dark.theme-mo-blog .editor-toolbar .tool.active {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 html.dark.theme-mo-blog .editor-toolbar .sep {
@@ -1826,7 +1826,7 @@ html.dark.theme-mo-blog .view-modes .tool {
 
 html.dark.theme-mo-blog .view-modes .tool.active {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
 }
 
 /* ========== 对话框 header 暗色覆盖 ========== */
@@ -1926,8 +1926,8 @@ html.dark.theme-mo-blog .mo-auth-page .el-input__inner::placeholder {
 }
 
 /* ===== 博客前台 Element 主色桥接 =====
-   公共页面（.blog-layout / 认证页）统一使用 Mo-Blog 靛蓝主色，
-   避免出现「Element 按钮蓝、--mo-p* 装饰靛蓝」的混用。
+   公共页面（.blog-layout / 认证页）统一使用 Mo-Blog 竹青主色，
+   避免出现「Element 按钮蓝、--mo-p* 装饰竹青」的混用。
    Element Plus 依赖以下 light/dark 派生色，必须一起覆盖。 */
 .blog-layout,
 body.blog-theme,
@@ -1939,7 +1939,7 @@ body.blog-theme,
   --el-color-primary-light-8: color-mix(in srgb, var(--mo-p600) 20%, #ffffff);
   --el-color-primary-light-9: color-mix(in srgb, var(--mo-p600) 10%, #ffffff);
   --el-color-primary-dark-2: color-mix(in srgb, var(--mo-p600) 80%, #000000);
-  /* 靛蓝底配白字（#4f46e5 上约 6.3:1），不要沿用 Tech Blue 深墨色 */
+  /* 竹青底配白字（#0f766e 上 5.47:1），不要沿用 Tech Blue 深墨色 */
   --mo-on-primary: #ffffff;
 }
 

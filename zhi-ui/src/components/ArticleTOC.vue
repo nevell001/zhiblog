@@ -277,8 +277,8 @@ onUnmounted(() => {
 }
 
 .toc-toggle:hover {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: #f0fdfa;
+  color: #0f766e;
   transform: scale(1.1);
 }
 
@@ -327,14 +327,14 @@ onUnmounted(() => {
 }
 
 .toc-item:hover {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: #f0fdfa;
+  color: #0f766e;
   transform: translateX(-2px);
 }
 
 .toc-item.toc-item-active {
-  background: #eef2ff;
-  color: #4338ca;
+  background: #f0fdfa;
+  color: #115e59;
   font-weight: 600;
 }
 
@@ -348,8 +348,8 @@ onUnmounted(() => {
 }
 
 .toc-dot.dot-active {
-  background: #4f46e5;
-  box-shadow: 0 0 0 3px #e0e7ff;
+  background: #0f766e;
+  box-shadow: 0 0 0 3px #ccfbf1;
 }
 
 .toc-text {
@@ -435,7 +435,7 @@ html.dark .toc-toggle {
 }
 
 html.dark .toc-toggle:hover {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
   color: var(--mo-p300);
 }
 
@@ -445,7 +445,7 @@ html.dark .toc-item {
 
 html.dark .toc-item:hover,
 html.dark .toc-item.toc-item-active {
-  background: rgba(79, 70, 229, 0.18);
+  background: rgba(15, 118, 110, 0.18);
   color: var(--mo-p300);
 }
 

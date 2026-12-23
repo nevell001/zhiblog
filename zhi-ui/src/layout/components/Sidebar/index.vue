@@ -141,7 +141,7 @@ onMounted(() => {
       color: v-bind(getMenuTextColor);
 
       &.is-active {
-        color: var(--menu-active-text, #a5b4fc);
+        color: var(--menu-active-text, #5eead4);
         background-color: var(--menu-hover, rgba(0, 0, 0, 0.06)) !important;
       }
     }

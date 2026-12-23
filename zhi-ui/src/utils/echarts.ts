@@ -34,7 +34,7 @@ export function getChartThemeColors() {
     secondaryColor: cssVar('--el-text-color-secondary', '#909399'),
     borderColor: cssVar('--el-border-color', '#e4e7ed'),
     splitLineColor: cssVar('--el-border-color-lighter', '#ebeef5'),
-    primaryColor: cssVar('--el-color-primary', '#4f46e5'),
+    primaryColor: cssVar('--el-color-primary', '#0f766e'),
     successColor: cssVar('--el-color-success', '#67c23a'),
     warningColor: cssVar('--el-color-warning', '#e6a23c')
   }

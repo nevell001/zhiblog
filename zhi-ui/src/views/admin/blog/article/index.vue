@@ -1880,7 +1880,7 @@ onMounted(async () => {
 }
 
 .save-status.is-saving .dot {
-  background: #4f46e5;
+  background: #0f766e;
 }
 
 .save-status.is-error .dot {
@@ -1931,8 +1931,8 @@ onMounted(async () => {
 
 .tool:hover,
 .tool.active {
-  color: #4f46e5;
-  background: #e0e7ff;
+  color: #0f766e;
+  background: #ccfbf1;
 }
 
 .sep {
@@ -2018,7 +2018,7 @@ onMounted(async () => {
 
 .editor-preview :deep(code) {
   padding: 2px var(--mo-sp-2);
-  color: #4f46e5;
+  color: #0f766e;
   font-size: var(--el-font-size-small);
   background: #f5f5f4;
   border-radius: 4px;
@@ -2029,8 +2029,8 @@ onMounted(async () => {
   padding: var(--mo-sp-2) var(--mo-sp-4);
   color: #57534e;
   font-style: italic;
-  background: #eef2ff;
-  border-left: 3px solid #818cf8;
+  background: #f0fdfa;
+  border-left: 3px solid #2dd4bf;
   border-radius: 0 8px 8px 0;
 }
 
@@ -2466,7 +2466,7 @@ html.dark .mo-editor-form {
   --mo-p50: rgba(0, 212, 255, 0.12);
   --mo-p100: rgba(0, 212, 255, 0.2);
   --mo-p200: rgba(0, 212, 255, 0.3);
-  /* 强调色文字：p600 不参与深色重映射（浅色主题的深靛蓝在深色底上仅 ≈2:1），
+  /* 强调色文字：p600 不参与深色重映射（浅色主题的深竹青在深色底上仅 ≈2:1），
      改为按主题主色即时混出的浅色强调（默认主题=浅青，Mo-Blog=浅靛） */
   --mo-p300: color-mix(in srgb, var(--el-color-primary) 45%, #ffffff);
   color: var(--mo-n700);
@@ -2485,9 +2485,9 @@ html.dark.theme-mo-blog .mo-editor-form {
   --mo-n700: #e7e5e4;
   --mo-n800: #f5f5f4;
   --mo-n900: #fafaf9;
-  --mo-p50: rgba(99, 102, 241, 0.12);
-  --mo-p100: rgba(99, 102, 241, 0.2);
-  --mo-p200: rgba(99, 102, 241, 0.3);
+  --mo-p50: rgba(13, 148, 136, 0.12);
+  --mo-p100: rgba(13, 148, 136, 0.2);
+  --mo-p200: rgba(13, 148, 136, 0.3);
   --mo-p300: color-mix(in srgb, var(--el-color-primary) 45%, #ffffff);
 }
 
@@ -2673,7 +2673,7 @@ html.dark
   :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
   background: var(--mo-p600);
   border-color: var(--mo-p600);
-  /* 固定靛蓝填充（p600 不参与深色重映射），前景只能是白色，不能用 --mo-on-primary */
+  /* 固定竹青填充（p600 不参与深色重映射），前景只能是白色，不能用 --mo-on-primary */
   color: #fff;
 }
 

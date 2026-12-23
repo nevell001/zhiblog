@@ -9,7 +9,7 @@ const settings: SettingsConfig = {
   /**
    * 主题
    */
-  theme: '#4f46e5',
+  theme: '#0f766e',
 
   /**
    * 侧边栏主题 深色主题theme-dark，浅色主题theme-light

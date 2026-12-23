@@ -867,13 +867,13 @@ html.dark.theme-mo-blog .mo-article-page {
   --mo-n300: #a8a29e;
   --mo-n200: #d6d3d1;
   --mo-n100: #f5f5f4;
-  --mo-p50: rgba(99, 102, 241, 0.12);
-  --mo-p100: rgba(99, 102, 241, 0.2);
-  --mo-p300: #a5b4fc;
+  --mo-p50: rgba(13, 148, 136, 0.12);
+  --mo-p100: rgba(13, 148, 136, 0.2);
+  --mo-p300: #5eead4;
   --mo-p400: rgba(129, 140, 248, 0.5);
-  --mo-p500: #6366f1;
-  --mo-p600: #4f46e5;
-  --mo-p700: #4338ca;
+  --mo-p500: #0d9488;
+  --mo-p600: #0f766e;
+  --mo-p700: #115e59;
   background: var(--mo-n900);
   color: var(--mo-n200);
 }
@@ -943,7 +943,7 @@ html.dark .mo-article-page .toc :deep(.article-toc) {
 }
 
 /* 强调色文字：浅色用 p700（p300 在浅底只有 ≈1.9:1），深色回到 p300
-   （默认主题=主色，Mo-Blog=#a5b4fc） */
+   （默认主题=主色，Mo-Blog=#5eead4） */
 html.dark .mo-article-page .toc :deep(.toc-item:hover),
 html.dark .mo-article-page .toc :deep(.toc-item-active),
 html.dark .mo-article-page .content-body :deep(code),
@@ -968,7 +968,7 @@ html.dark .mo-article-page .article-actions :deep(.el-button.is-plain:hover) {
 html.dark .mo-article-page .btn-primary {
   /* 默认主题深色下 --mo-p600 被重映射成主色（#00d4ff），白字只有 1.77:1；
      --mo-on-primary 按主题给出配对前景（默认 #06272e，Mo-Blog 仍是白色）。
-     浅色不动：那里 p600 = #4f46e5，白字 7:1 才是对的。 */
+     浅色不动：那里 p600 = #0f766e，白字 7:1 才是对的。 */
   color: var(--mo-on-primary);
 }
 
@@ -1395,7 +1395,7 @@ html.dark .mo-article-page .toc :deep(.toc-title) {
   font-weight: 500;
 }
 
-/* p700 在深色作用域不参与重映射（仍是浅色主题的深靛蓝），强调色回退到 p300 */
+/* p700 在深色作用域不参与重映射（仍是浅色主题的深竹青），强调色回退到 p300 */
 html.dark .mo-article-page .comment-sort button:hover,
 html.dark .mo-article-page .comment-sort button.active {
   color: var(--mo-p300);

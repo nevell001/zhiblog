@@ -491,8 +491,8 @@ function onSwitchProfileTab(event: Event) {
   width: 72px;
   height: 72px;
   overflow: hidden;
-  background: var(--mo-p50, #eef2ff);
-  border: 1px solid var(--mo-p100, #e0e7ff);
+  background: var(--mo-p50, #f0fdfa);
+  border: 1px solid var(--mo-p100, #ccfbf1);
   border-radius: 50%;
 }
 
@@ -516,7 +516,7 @@ function onSwitchProfileTab(event: Event) {
 
 .profile-kicker {
   margin-bottom: var(--mo-sp-1);
-  color: var(--mo-p700, #4338ca);
+  color: var(--mo-p700, #115e59);
   font-size: var(--el-font-size-extra-small);
   font-weight: 700;
 }
@@ -532,10 +532,10 @@ function onSwitchProfileTab(event: Event) {
 
 .verify {
   padding: 2px var(--mo-sp-2);
-  color: var(--mo-p700, #4338ca);
+  color: var(--mo-p700, #115e59);
   font-size: var(--el-font-size-extra-small);
   font-weight: 600;
-  background: var(--mo-p50, #eef2ff);
+  background: var(--mo-p50, #f0fdfa);
   border-radius: 9999px;
 }
 
@@ -578,7 +578,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .stat-card:hover {
-  border-color: var(--mo-p200, #c7d2fe);
+  border-color: var(--mo-p200, #99f6e4);
   box-shadow: var(--mo-shadow-md);
 }
 
@@ -638,8 +638,8 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .profile-tabs .tab.active {
-  color: var(--mo-p600, #4f46e5);
-  border-bottom-color: var(--mo-p600, #4f46e5);
+  color: var(--mo-p600, #0f766e);
+  border-bottom-color: var(--mo-p600, #0f766e);
 }
 
 .tab-badge {
@@ -654,7 +654,7 @@ function onSwitchProfileTab(event: Event) {
   font-size: var(--el-font-size-extra-small);
   font-weight: 600;
   line-height: 1;
-  background: var(--mo-p600, #4f46e5);
+  background: var(--mo-p600, #0f766e);
   border-radius: 9999px;
 }
 
@@ -704,7 +704,7 @@ function onSwitchProfileTab(event: Event) {
 .ftag.active {
   color: #fff;
   font-weight: 500;
-  background: var(--mo-p600, #4f46e5);
+  background: var(--mo-p600, #0f766e);
 }
 
 .article-table {
@@ -749,7 +749,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .t-title:hover {
-  color: var(--mo-p600, #4f46e5);
+  color: var(--mo-p600, #0f766e);
 }
 
 .tag {
@@ -762,8 +762,8 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .tag-blue {
-  color: var(--mo-p700, #4338ca);
-  background: var(--mo-p50, #eef2ff);
+  color: var(--mo-p700, #115e59);
+  background: var(--mo-p50, #f0fdfa);
 }
 
 .tag-green {
@@ -808,8 +808,8 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .act.primary:hover {
-  color: var(--mo-p600, #4f46e5);
-  background: var(--mo-p50, #eef2ff);
+  color: var(--mo-p600, #0f766e);
+  background: var(--mo-p50, #f0fdfa);
 }
 
 .empty-panel {
@@ -965,7 +965,7 @@ function onSwitchProfileTab(event: Event) {
   width: 8px;
   height: 8px;
   margin-top: var(--mo-sp-2);
-  background: var(--mo-p600, #4f46e5);
+  background: var(--mo-p600, #0f766e);
   border-radius: 50%;
 }
 
@@ -999,7 +999,7 @@ function onSwitchProfileTab(event: Event) {
 }
 
 .notify-link {
-  color: var(--mo-p600, #4f46e5);
+  color: var(--mo-p600, #0f766e);
   text-decoration: none;
 }
 
@@ -1051,34 +1051,34 @@ html.dark .profile-page .tag-amber {
 
 /* 表格行深色高亮 */
 html.dark .profile-page .article-table tr:hover {
-  background: rgba(99, 102, 241, 0.08);
+  background: rgba(13, 148, 136, 0.08);
 }
 
 /* 以下元素在 .profile-page 色阶反转后，亮色样式引用的 --mo-n* 已自动适配深色
    （背景 n0/n50/n100→深色，文字 n700/n800/n900→浅色，边框 n200→深色）。
    仅保留不依赖反转变量的特殊处理：状态标签固定暗调、hover 用半透明高亮。 */
 html.dark .profile-page .tag-blue {
-  color: #a5b4fc;
-  background: rgba(79, 70, 229, 0.15);
+  color: #5eead4;
+  background: rgba(15, 118, 110, 0.15);
 }
 
 html.dark .profile-page .notify-item.unread {
-  background: rgba(79, 70, 229, 0.1);
+  background: rgba(15, 118, 110, 0.1);
 }
 
 html.dark .profile-page .settings-item:hover,
 html.dark .profile-page .notify-item:hover,
 html.dark .profile-page .act:hover {
-  background: rgba(99, 102, 241, 0.08);
+  background: rgba(13, 148, 136, 0.08);
 }
 
 html.dark .profile-page .load-more:hover {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgba(13, 148, 136, 0.12);
 }
 
 html.dark .act.primary:hover {
   color: var(--mo-p300);
-  background: rgba(79, 70, 229, 0.15);
+  background: rgba(15, 118, 110, 0.15);
 }
 
 html.dark .filter-bar {
@@ -1211,7 +1211,7 @@ html.dark .settings-tabs :deep(.el-tabs__item.is-active) {
 
 html.dark .settings-tabs :deep(.el-tabs__active-bar) {
   /* indigo-500，不在 --mo-* 深色重映射内，保留字面量 */
-  background: #6366f1;
+  background: #0d9488;
 }
 
 html.dark .settings-tabs :deep(.el-tabs__content) {

@@ -104,10 +104,12 @@ describe('theme 工具测试', () => {
       expect(readableOnPrimary('#00d4ff')).toBe('#06272e')
     })
 
-    it('深色主色（Mo-Blog 靛蓝）应该选白色文字', () => {
-      expect(readableOnPrimary('#4f46e5')).toBe('#ffffff')
-      expect(readableOnPrimary('#6366f1')).toBe('#ffffff')
-      expect(readableOnPrimary('#5f62e7')).toBe('#ffffff')
+    it('深色主色（Mo-Blog 竹青）应该选白色文字', () => {
+      expect(readableOnPrimary('#0f766e')).toBe('#ffffff')
+    })
+
+    it('竹青 500 这类中间调取对比度更高的深墨文字', () => {
+      expect(readableOnPrimary('#0d9488')).toBe('#06272e')
     })
 
     it('主题实际使用的主色，配对文字对比度都不低于 4.5:1', () => {
@@ -125,12 +127,12 @@ describe('theme 工具测试', () => {
         )
         return (lighter + 0.05) / (darker + 0.05)
       }
-      // EP 默认蓝、Tech Blue 亮青（默认主题深浅两态）、Mo-Blog 靛蓝（浅色 / 深色微调后）
-      for (const primary of ['#409eff', '#00d4ff', '#4f46e5', '#5f62e7']) {
+      // EP 默认蓝、Tech Blue 亮青（默认主题深浅两态）、Mo-Blog 竹青（--mo-p600）
+      for (const primary of ['#409eff', '#00d4ff', '#0f766e']) {
         expect(contrast(readableOnPrimary(primary), primary)).toBeGreaterThanOrEqual(4.5)
       }
-      // 中间调主色（如靛蓝 500 / 粉色）在白与墨之间取更高对比度那个
-      for (const primary of ['#6366f1', '#ec4899']) {
+      // 中间调主色（如竹青 500 / 粉色）在白与墨之间取更高对比度那个
+      for (const primary of ['#0d9488', '#ec4899']) {
         const picked = readableOnPrimary(primary)
         const other = picked === '#ffffff' ? '#06272e' : '#ffffff'
         expect(contrast(picked, primary)).toBeGreaterThanOrEqual(contrast(other, primary))
@@ -148,7 +150,7 @@ describe('theme 工具测试', () => {
       handleThemeStyle('#409eff')
       expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-on-primary', '#06272e')
 
-      handleThemeStyle('#4f46e5')
+      handleThemeStyle('#0f766e')
       expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-on-primary', '#ffffff')
     })
 

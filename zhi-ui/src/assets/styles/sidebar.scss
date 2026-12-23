@@ -207,7 +207,7 @@
 #app .sidebar-container .el-sub-menu .el-menu-item.is-active {
   background-color: color-mix(
     in srgb,
-    var(--menu-active-text, #a5b4fc) 12%,
+    var(--menu-active-text, #5eead4) 12%,
     transparent
   ) !important;
 }
@@ -220,7 +220,7 @@
   left: 0;
   width: 3px;
   border-radius: 0 2px 2px 0;
-  background: var(--menu-active-text, #a5b4fc);
+  background: var(--menu-active-text, #5eead4);
 }
 
 // when menu collapsed

@@ -84,7 +84,7 @@ function contrastRatio(foreground: number[], background: number[]): number {
  * 主色上的可读前景色。
  *
  * 默认主题的主色偏亮（Element Plus 默认 #409eff、Tech Blue 深色 #00d4ff），
- * 白字对比度只有 2.78:1 / 1.77:1；Mo-Blog 主题的靛蓝（#4f46e5 / #6366f1）
+ * 白字对比度只有 2.78:1 / 1.77:1；Mo-Blog 主题的竹青（#0f766e / #0d9488）
  * 则相反，白字更清楚。这里取两者中对比度更高的一个，避免任何一侧被改坏。
  */
 export function readableOnPrimary(theme: string): string {

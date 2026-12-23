@@ -14,7 +14,7 @@ describe('Settings Store 测试', () => {
     it('应该初始化为默认值', () => {
       const store = useSettingsStore()
       expect(store.theme).toBeDefined()
-      expect(store.theme).toBe('#4f46e5')
+      expect(store.theme).toBe('#0f766e')
       expect(store.appTheme).toBe('default')
       expect(store.sideTheme).toBeDefined()
       expect(store.showSettings).toBeDefined()
