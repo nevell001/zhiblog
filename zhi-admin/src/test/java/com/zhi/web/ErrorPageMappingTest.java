@@ -4,11 +4,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import com.zhi.RuoYiApplication;
 import com.zhi.framework.web.exception.ErrorPageController;
+import com.zhitest.probe.MinimalMvcConfig;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -64,19 +64,4 @@ class ErrorPageMappingTest
                 "必须排除 ErrorMvcAutoConfiguration，否则 BasicErrorController 会与 ErrorPageController 抢占 /error");
     }
 
-    /** 最小 MVC 配置：只注册控制器与请求映射，不加载数据源、Redis 与安全链。 */
-    @Configuration
-    @org.springframework.boot.autoconfigure.EnableAutoConfiguration(exclude = {
-            org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class,
-            org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration.class,
-            org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration.class,
-            ErrorMvcAutoConfiguration.class})
-    @org.springframework.context.annotation.Import({ ErrorPageController.class,
-            org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration.class })
-    static class MinimalMvcConfig
-    {
-    }
 }
