@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   APP_THEME_STORAGE_KEY,
   applyAppTheme,
+  applyMoBlogPalette,
+  buildMoBlogPalette,
+  normalizeHexColor,
   getDarkColor,
   getLightColor,
   handleThemeStyle,
@@ -13,7 +16,8 @@ import {
 
 // Mock document
 const mockStyle: any = {
-  setProperty: vi.fn()
+  setProperty: vi.fn(),
+  removeProperty: vi.fn()
 }
 
 function createRootStub(): HTMLElement {
@@ -229,6 +233,48 @@ describe('theme 工具测试', () => {
 
       expect(root.classList.contains('theme-mo-blog')).toBe(false)
       expect(storage.getItem(APP_THEME_STORAGE_KEY)).toBe('default')
+    })
+  })
+
+  describe('theme_color 生成 --mo-p* 色阶', () => {
+    it('规范化 hex：大小写、缺 #、3 位简写、非法值', () => {
+      expect(normalizeHexColor('#0F766E')).toBe('#0f766e')
+      expect(normalizeHexColor('0f766e')).toBe('#0f766e')
+      expect(normalizeHexColor('#abc')).toBe('#aabbcc')
+      expect(normalizeHexColor('not-a-color')).toBeNull()
+      expect(normalizeHexColor('')).toBeNull()
+    })
+
+    it('选中的颜色就是 p600，浅阶混白、深阶混黑，并派生出 3 个深色变量', () => {
+      const palette = buildMoBlogPalette('#1d4ed8')!
+      expect(palette['--mo-p600']).toBe('#1d4ed8')
+      expect(palette['--mo-p50']).toBe(getLightColor('#1d4ed8', 0.92))
+      expect(palette['--mo-p500']).toBe(getLightColor('#1d4ed8', 0.16))
+      expect(palette['--mo-p900']).toBe(getDarkColor('#1d4ed8', 0.55))
+      expect(palette['--mo-p50-dark']).toBe('rgba(29, 78, 216, 0.15)')
+      expect(palette['--mo-p300-dark']).toBe(getLightColor('#1d4ed8', 0.65))
+    })
+
+    it('默认竹青返回 null：保留 mo-blog.scss 里手调过的 Teal 色阶', () => {
+      expect(buildMoBlogPalette('#0f766e')).toBeNull()
+      expect(buildMoBlogPalette('#0F766E')).toBeNull()
+    })
+
+    it('applyMoBlogPalette 写入自定义色、默认色则清掉内联变量', () => {
+      mockStyle.setProperty.mockClear()
+      mockStyle.removeProperty.mockClear()
+      applyMoBlogPalette('#1d4ed8')
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-p600', '#1d4ed8')
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-p50-dark', 'rgba(29, 78, 216, 0.15)')
+      applyMoBlogPalette('#0f766e')
+      expect(mockStyle.removeProperty).toHaveBeenCalledWith('--mo-p600')
+      expect(mockStyle.removeProperty).toHaveBeenCalledWith('--mo-p50-dark')
+    })
+
+    it('handleThemeStyle 会同步 --mo-p600', () => {
+      mockStyle.setProperty.mockClear()
+      handleThemeStyle('#1d4ed8')
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-p600', '#1d4ed8')
     })
   })
 })

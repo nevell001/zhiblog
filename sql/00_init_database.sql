@@ -1564,6 +1564,9 @@ DELETE FROM blog_setting
 DELETE FROM sys_dict_data WHERE dict_type IN ('sys_notice_type', 'sys_notice_status');
 DELETE FROM sys_dict_type WHERE dict_type IN ('sys_notice_type', 'sys_notice_status');
 
+-- theme_color 只认 blog_setting 这一份；sys_config 里的旧副本会让 initBlogSettings 读回旧色
+DELETE FROM sys_config WHERE config_key = 'theme_color';
+
 -- ========== 清理已下线且无引用的表（v1.6.2 起） ==========
 -- 这些表在代码里已无任何引用（Mapper / Service / 前端 / 定时任务都搜不到），
 -- 保留只会让人误以为对应功能还活着。删除前先删引用方，避免外键约束报错。

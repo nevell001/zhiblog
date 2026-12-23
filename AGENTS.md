@@ -59,6 +59,7 @@ Controller → Service → Mapper（MyBatis）。
 - HMR 失效时用 `npm run dev -- --force`。Docker 内（`DOCKER=true`）绑定挂载收不到 inotify，必须用轮询，否则改动看不出效果。
 - **暗色令牌是「重映射」而非保留**：在 `.blog-layout` 内，`--mo-n0/n50/n800/n900` 变成背景色，`--mo-n100/n200/n600` 是主文字色，`--mo-n300/n400/n500` 次要文字，`--mo-p300/p500` 是强调色；`--mo-p600~p900` **不重映射**。所以把 n50/n0/n800/n900 或 p600~p900 用作 `color` 会不可见。admin 区域除自身 scoped 块外没有 remap，必须用 `--el-*`。浅色模式下 `--mo-n300/n400/p200/p300` 是淡色，用作文字只有 1.49~2.52:1。真实渲染要用无头浏览器验证，不能只读调色板。
 - 主色填充控件需要配对前景色 `--mo-on-primary`（`utils/theme.ts` 的 `readableOnPrimary` 按对比度选），否则白字只有 1.77~2.78:1。
+- 主题色 `theme_color` 的唯一来源是 `blog_setting`（`/common/blog/setting` 公开带出，匿名可见）；`handleThemeStyle()` → `applyMoBlogPalette()` 用它生成 `--mo-p50~p900` 与三个深色覆写（`--mo-p*-dark`），选中色即 `--mo-p600`。默认竹青返回 null 保留手调 Teal 阶。不要再从 `sys_config.theme_color` 读（SQL 会删掉那份副本）。
 
 ## 测试
 

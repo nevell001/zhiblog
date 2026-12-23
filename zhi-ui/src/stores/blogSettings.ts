@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia'
 import { isSwitchOn } from '@/utils/featureSwitch'
+import { handleThemeStyle, normalizeHexColor } from '@/utils/theme'
 import { processAvatarUrl } from '@/api/blog/avatar'
 
 interface BlogSettingsState {
+  /** 主题色（blog_setting.theme_color）：公开设置接口带出，驱动 --mo-p* 色阶 */
+  theme_color: string
   blog_name: string
   blog_desc: string
   blog_author: string
@@ -40,6 +43,7 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
   state: (): BlogSettingsStoreState => ({
     blogSettings: {
       // 基本设置
+      theme_color: '',
       blog_name: '我的博客',
       blog_desc: '欢迎来到我的博客',
       blog_author: 'nevell',
@@ -112,11 +116,18 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
     updateBlogSettings(newSettings: Partial<BlogSettingsState>): void {
       this.blogSettings = { ...this.blogSettings, ...newSettings }
       this.lastUpdate = Date.now()
+      this.applyThemeColor(newSettings.theme_color)
     },
 
     setBlogSettings(settings: BlogSettingsState): void {
       this.blogSettings = settings
       this.lastUpdate = Date.now()
+      this.applyThemeColor(settings.theme_color)
+    },
+
+    applyThemeColor(value: unknown): void {
+      const color = normalizeHexColor(value)
+      if (color) handleThemeStyle(color)
     },
 
     async refreshFromAdmin(): Promise<boolean> {

@@ -55,3 +55,15 @@ v1.6.0 起，博客前台 Mo-Blog 主题与后台 `body.admin-theme` 共用同�
 - `zhi-ui/src/assets/styles/variables.module.scss`（`body.admin-theme` 的 `--el-color-primary-light-*`）
 - `zhi-ui/src/assets/styles/theme-dark.css`（深色 `--mo-p50/300/500`）
 - `zhi-ui/src/utils/theme.test.ts`、`zhi-ui/src/views/blog/dark-mode-tokens.test.ts`、`zhi-ui/src/views/blog/design-layout.test.ts`（色值契约）
+
+## 追加（2026-12-23）：theme_color 驱动 --mo-p* 色阶
+
+后台「主题颜色」现在真正驱动博客前台的整套 `--mo-p*` 色阶：
+
+- `theme_color` 唯一来源是 `blog_setting`（`/common/blog/setting` 公开带出，匿名可见）；
+  `initBlogSettings()` 不再读 `sys_config.theme_color`，`00_init_database.sql` 清理那份遗留副本。
+- `handleThemeStyle()` 调 `applyMoBlogPalette()`：选中色即 `--mo-p600`，混白/混黑派生 p50~p900；
+  另出 `--mo-p50-dark` / `--mo-p300-dark` / `--mo-p500-dark` 三个深色覆写变量（theme-dark.css 的两个
+  深色块用 `var(--mo-*-dark, 原值)` 回落）。
+- 默认竹青 `#0f766e` 例外：`buildMoBlogPalette()` 返回 null，保留 mo-blog.scss 里手调的 Teal 色阶。
+- 管理后台壳层仍是 0006 的固定石墨色板（`body.admin-theme`）；选色影响的是博客前台。

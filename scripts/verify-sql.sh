@@ -54,6 +54,7 @@ assert_core_schema() {
   assert_eq "Actuator 设置" "1" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.blog_setting WHERE config_key='actuator_url';")"
   assert_eq "已下线死表残留" "0" "$(query "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${MYSQL_DATABASE}' AND table_name IN ('sys_post','sys_user_post','sys_notice','sys_job','sys_job_log','gen_table','gen_table_column','blog_bookmark','blog_message','QRTZ_JOB_DETAILS','QRTZ_TRIGGERS','QRTZ_SIMPLE_TRIGGERS','QRTZ_CRON_TRIGGERS','QRTZ_BLOB_TRIGGERS','QRTZ_CALENDARS','QRTZ_PAUSED_TRIGGER_GRPS','QRTZ_FIRED_TRIGGERS','QRTZ_SCHEDULER_STATE','QRTZ_LOCKS','QRTZ_SIMPROP_TRIGGERS');")"
   assert_eq "公告字典残留" "0" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.sys_dict_type WHERE dict_type IN ('sys_notice_type','sys_notice_status');")"
+  assert_eq "theme_color 旧副本残留" "0" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.sys_config WHERE config_key='theme_color';")"
 }
 
 echo "== 全新建库两次 =="

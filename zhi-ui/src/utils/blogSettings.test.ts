@@ -3,9 +3,15 @@ import { createPinia, setActivePinia } from 'pinia'
 import { initBlogSettings } from './blogSettings'
 import { useSettingsStore } from '@/stores/settings'
 import { getConfigKey } from '@/api/system/config'
+import { getBlogSettingsAnonymous } from '@/api/blog/setting'
+import { getToken } from '@/utils/auth'
 
 vi.mock('@/api/system/config', () => ({
   getConfigKey: vi.fn()
+}))
+
+vi.mock('@/api/blog/setting', () => ({
+  getBlogSettingsAnonymous: vi.fn()
 }))
 
 vi.mock('@/utils/auth', () => ({
@@ -19,21 +25,40 @@ describe('blogSettings 工具', () => {
     document.documentElement.removeAttribute('style')
     document.documentElement.classList.remove('theme-mo-blog')
     setActivePinia(createPinia())
-  })
-
-  it('应该从博客设置的 theme_color 键初始化主题色', async () => {
     vi.mocked(getConfigKey).mockImplementation(async key => ({
       configKey: key,
       configName: key,
-      configValue: key === 'theme_color' ? '#0f766e' : ''
+      configValue: ''
     }))
+  })
+
+  it('应该从公开博客设置的 theme_color 键初始化主题色（blog_setting 单一来源）', async () => {
+    vi.mocked(getBlogSettingsAnonymous).mockResolvedValue({
+      code: 200,
+      msg: 'ok',
+      data: { theme_color: '#1d4ed8' }
+    } as any)
 
     await initBlogSettings()
 
-    const settingsStore = useSettingsStore()
-    expect(getConfigKey).toHaveBeenCalledWith('theme_color', { silent: true })
-    expect(getConfigKey).not.toHaveBeenCalledWith('blog.custom.themeColor', { silent: true })
-    expect(settingsStore.theme).toBe('#0f766e')
-    expect(document.documentElement.style.getPropertyValue('--el-color-primary')).toBe('#0f766e')
+    expect(getBlogSettingsAnonymous).toHaveBeenCalled()
+    expect(getConfigKey).not.toHaveBeenCalledWith('theme_color', { silent: true })
+    expect(useSettingsStore().theme).toBe('#1d4ed8')
+    expect(document.documentElement.style.getPropertyValue('--el-color-primary')).toBe('#1d4ed8')
+    expect(document.documentElement.style.getPropertyValue('--mo-p600')).toBe('#1d4ed8')
+  })
+
+  it('未登录也要应用 theme_color（公开接口匿名可见）', async () => {
+    vi.mocked(getToken).mockReturnValue(undefined as any)
+    vi.mocked(getBlogSettingsAnonymous).mockResolvedValue({
+      code: 200,
+      msg: 'ok',
+      data: { theme_color: '#1d4ed8' }
+    } as any)
+
+    await initBlogSettings()
+
+    expect(getConfigKey).not.toHaveBeenCalled()
+    expect(document.documentElement.style.getPropertyValue('--mo-p600')).toBe('#1d4ed8')
   })
 })

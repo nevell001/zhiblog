@@ -1,4 +1,5 @@
 import { getConfigKey } from '@/api/system/config'
+import { getBlogSettingsAnonymous } from '@/api/blog/setting'
 import { useSettingsStore } from '@/stores/settings'
 import { handleThemeStyle } from '@/utils/theme'
 import { getToken } from '@/utils/auth'
@@ -9,20 +10,26 @@ import type { Config } from '@/api/system/config'
  */
 export async function initBlogSettings(): Promise<void> {
   try {
+    // 主题色是 blog_setting 的公开设置（匿名也可见），不再读 sys_config 的 theme_color。
+    // 放在 getToken 之前：匿名访客也要能拿到主题色。
+    const publicSettings = await getBlogSettingsAnonymous().catch(() => null)
+    const themeColor = String(
+      (publicSettings?.data as Record<string, unknown> | undefined)?.theme_color ?? ''
+    )
+    if (themeColor) {
+      useSettingsStore().changeSetting({ key: 'theme', value: themeColor })
+      handleThemeStyle(themeColor)
+    }
+
     // 检查是否有token，只有有token时才发起API请求
     if (!getToken()) {
-      // 未登录状态，使用默认配置，不发起API请求
+      // 未登录状态：主题色已按公开设置应用，其余个性化项用默认配置
       return
     }
 
     // 获取博客个性化设置（silent: 无权限时不弹通知，博客前台有自己的公开设置接口）
     const silentCfg = { silent: true }
-    const [themeColor, logoUrl, sidebarStyle, customCss] = await Promise.all([
-      getConfigKey('theme_color', silentCfg).catch((): Config => ({
-        configKey: '',
-        configValue: '',
-        configName: ''
-      })),
+    const [logoUrl, sidebarStyle, customCss] = await Promise.all([
       getConfigKey('blog_avatar', silentCfg).catch((): Config => ({
         configKey: '',
         configValue: '',
@@ -41,12 +48,6 @@ export async function initBlogSettings(): Promise<void> {
     ])
 
     const settingsStore = useSettingsStore()
-
-    // 应用主题颜色
-    if (themeColor.configValue && themeColor.configValue !== '') {
-      settingsStore.changeSetting({ key: 'theme', value: themeColor.configValue })
-      handleThemeStyle(themeColor.configValue)
-    }
 
     // 应用Logo
     if (logoUrl.configValue && logoUrl.configValue !== '') {

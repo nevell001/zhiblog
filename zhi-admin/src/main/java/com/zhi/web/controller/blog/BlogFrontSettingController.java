@@ -38,6 +38,7 @@ public class BlogFrontSettingController extends BaseController {
      */
     private static final String[] BLOG_CONFIG_KEYS = {
         "blog_name", "blog_desc", "blog_author", "blog_email",
+        "theme_color",
         "blog_avatar", "blog_copyright", "blog_beian",
         "comment_enabled", "comment_review", "view_count_enabled",
         "share_enabled", "search_enabled", "sidebar_enabled", "footer_enabled", "copyright_enabled",
@@ -160,6 +161,9 @@ public class BlogFrontSettingController extends BaseController {
                 break;
             case "blog_author":
                 settings.put(configKey, "nevell");
+                break;
+            case "theme_color":
+                settings.put(configKey, "#0f766e");
                 break;
             case "blog_avatar":
                 settings.put(configKey, "");

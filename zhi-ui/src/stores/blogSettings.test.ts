@@ -287,4 +287,21 @@ describe('BlogSettings Store 测试', () => {
     expect(store.isFeatureEnabled('search_enabled')).toBe(true)
     expect(store.isFeatureEnabled('nothing_configured')).toBe(true)
   })
+
+  describe('theme_color', () => {
+    it('updateBlogSettings 带 theme_color 时同步生成 --mo-p* 色阶', () => {
+      document.documentElement.removeAttribute('style')
+      const store = useBlogSettingsStore()
+      store.updateBlogSettings({ theme_color: '#1d4ed8' })
+      expect(document.documentElement.style.getPropertyValue('--mo-p600')).toBe('#1d4ed8')
+    })
+
+    it('theme_color 回到默认竹青时清掉内联色阶', () => {
+      document.documentElement.removeAttribute('style')
+      const store = useBlogSettingsStore()
+      store.updateBlogSettings({ theme_color: '#1d4ed8' })
+      store.updateBlogSettings({ theme_color: '#0f766e' })
+      expect(document.documentElement.style.getPropertyValue('--mo-p600')).toBe('')
+    })
+  })
 })

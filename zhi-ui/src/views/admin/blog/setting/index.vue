@@ -189,7 +189,7 @@
         <el-tab-pane label="界面主题" name="theme">
           <el-form ref="themeForm" :model="settingsMap" label-width="120px">
             <el-alert
-              title="外观模式与布局主题记忆在当前浏览器；主题色保存后写入博客设置并作用于管理后台。"
+              title="外观模式与布局主题记忆在当前浏览器；主题色保存后写入博客设置，驱动博客前台的整套主色色阶（含首页）与 Element 控件。"
               type="info"
               :closable="false"
               class="tab-alert"
@@ -241,7 +241,7 @@
                   maxlength="20"
                   @change="handleThemeColorChange"
                 />
-                <span class="setting-tip">影响按钮、链接、标签页和高亮状态</span>
+                <span class="setting-tip">影响按钮、链接、标签页、高亮状态和首页主色</span>
               </div>
             </el-form-item>
 
