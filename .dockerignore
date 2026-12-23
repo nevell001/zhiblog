@@ -12,14 +12,24 @@
 
 # Maven
 target/
+**/target/
 *.class
 *.jar
 *.war
 
 # Node
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 .zhi-ui/
+coverage/
+**/coverage/
+
+# 运行期产物（不参与镜像构建）
+**/logs/
+**/uploadPath/
+**/backup/
 
 # Docker
 Dockerfile*
