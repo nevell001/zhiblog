@@ -4,23 +4,25 @@
 
 ### `00_init_database.sql` （幂等版）
 数据库初始化/迁移的**唯一入口**（日常升级只需重跑它），包含：
-- 所有表结构（系统表 + 博客表 + Quartz 表）
+- 所有表结构（系统表 + 博客表）
 - 所有索引（含 FULLTEXT 全文索引）
 - 站内信通知表 `blog_notification`
 - 触发器和存储过程
 - 示例数据（管理员账号、菜单、字典等）
-- v1.5.0 起会幂等清理已下线的代码生成 / Quartz 调度 / Swagger 菜单与角色授权；对应底层表暂时保留
-- v1.6.0 起会幂等清理已下线的留言管理、岗位管理、通知公告、Prometheus/Grafana 等菜单与授权；`sys_post` / `sys_notice` 等表暂时保留，`prometheus_url` / `grafana_url` 设置同步删除
+- v1.5.0 起会幂等清理已下线的代码生成 / Quartz 调度 / Swagger 菜单与角色授权
+- v1.6.0 起会幂等清理已下线的留言管理、岗位管理、通知公告、Prometheus/Grafana 等菜单与授权；`prometheus_url` / `grafana_url` 设置同步删除
+- v1.6.2 起 `DROP TABLE IF EXISTS` 清理已下线且零引用的 20 张表（`QRTZ_*` 11 张 + `sys_job` / `sys_job_log` / `gen_table` / `gen_table_column` / `sys_post` / `sys_user_post` / `sys_notice` / `blog_message` / `blog_bookmark`）并删除公告字典
 
 ### 特性
 
-✅ **完全幂等**：可重复执行，不会破坏已有数据
+✅ **完全幂等**：可重复执行，不会破坏已有业务数据（例外：已下线功能的表会被 DROP，见上）
 - `CREATE TABLE IF NOT EXISTS` - 表已存在时跳过
 - `INSERT IGNORE INTO` - 数据已存在时跳过（依赖主键/唯一键）
 - 索引通过 `sp_create_index_if_not_exists` 存储过程检查后创建
 - 缺失的列通过 `information_schema.COLUMNS` 检查后 `ALTER TABLE … ADD COLUMN` 补齐
 
 ✅ **安全的反向兼容**：旧版数据库（v1.3.4 及更早）可直接重跑此脚本以补全缺失的表和索引
+⚠️ 重跑 00 会 `DROP` 已下线功能的表（`QRTZ_*`、`sys_job*`、`gen_*`、`sys_post`、`sys_notice`、`blog_message`、`blog_bookmark`）。这些表已无代码引用，但**数据不可恢复**——在意的话先 `mysqldump` 再跑。
 
 ⚠️ **但"幂等"不等于"会修复已有行"**：`INSERT IGNORE` + 按标题判存在只会**跳过**已存在的数据。
 需要改动既有数据行的一次性修复，放在 `99_fix_*.sql` 里，见下。
@@ -28,19 +30,8 @@
 ⚠️ **`CREATE TABLE IF NOT EXISTS` 也不等于"会补列"**：表已存在时整段建表语句被跳过，后来新增的列
 不会凭空出现。因此**新增列必须同时写两处** —— ①`CREATE TABLE` 里给新装用；②文件后半段的
 `SET @has_x := (SELECT COUNT(*) FROM information_schema.COLUMNS …)` + `PREPARE/EXECUTE` 补齐块里
-给存量库用（照 `blog_message.create_by` / `blog_friend_link.email` 的写法抄）。
+给存量库用（照 `blog_friend_link.email` 的写法抄）。
 这条规则由 `zhi-system` 的 `MapperColumnSchemaContractTest` 兜底：它比对 mapper 引用的列与脚本里的表结构。
-
-### 案例：留言管理 500（v1.4.2 之后修复）
-`blog_message` 初建时漏了 `create_by` / `update_by`，而 `BlogMessageMapper` 从生成那天起就 select 这两列，
-于是后台「留言管理」列表、审核、回复三处都抛
-`Unknown column 'create_by' in 'field list'`；前台提交留言不写这两列，所以留言板一直是好的 —— 缺陷只在后台第一次打开时暴露。
-
-- **怎么修**：重跑 00 即可（新增的补齐块对缺列的库执行 `ALTER TABLE … ADD COLUMN`，已有列的库跳过），
-  **只改库、不需要重建镜像**。
-- 只想动这一张表的话，把脚本里 `-- 老库升级：补齐 blog_message` 到
-  `DEALLOCATE PREPARE add_message_update_by_stmt;` 那一段单独执行也可以。
-- 验证：`SHOW COLUMNS FROM blog_message LIKE '%_by';` 应看到 `reply_by` / `create_by` / `update_by` 三行。
 
 ### `99_fix_sample_articles_v1.4.2.sql` （v1.4.2 一次性补丁）
 修 **已有安装** 的 6 篇示例文章：正文是 Markdown 却按 HTML 渲染（整页显示 `#` 与代码围栏）、
@@ -157,7 +148,8 @@ mysql -u root -p zhiblog < sql/00_init_database.sql
 - 补建缺失的 `blog_notification` 表（评论通知功能依赖）
 - 补建 `ft_article_title_content` 等 FULLTEXT 索引（首页搜索功能依赖）
 - 补建其他缺失的表/索引/触发器
-- **不会**删除或覆盖任何已有数据
+- 删除已下线功能的表与公告字典（见上「已下线且零引用的表」）
+- 除已下线功能的表以外，**不会**删除或覆盖任何已有数据
 
 但也因为「不会覆盖已有数据」，涉及既有数据行的修复要另外跑 `99_*.sql`：
 v1.4.2 的示例文章正文/分类/标签就是这种情况，见上面的

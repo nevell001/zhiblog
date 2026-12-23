@@ -52,6 +52,8 @@ assert_core_schema() {
   assert_eq "已下线设置残留" "0" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.blog_setting WHERE config_key IN ('like_enabled','guestbook_enabled','friend_link_apply_enabled','friend_link_apply_notice','prometheus_url','grafana_url');")"
   assert_eq "Actuator 菜单" "2" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.sys_menu WHERE menu_id IN (5000,5001);")"
   assert_eq "Actuator 设置" "1" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.blog_setting WHERE config_key='actuator_url';")"
+  assert_eq "已下线死表残留" "0" "$(query "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${MYSQL_DATABASE}' AND table_name IN ('sys_post','sys_user_post','sys_notice','sys_job','sys_job_log','gen_table','gen_table_column','blog_bookmark','blog_message','QRTZ_JOB_DETAILS','QRTZ_TRIGGERS','QRTZ_SIMPLE_TRIGGERS','QRTZ_CRON_TRIGGERS','QRTZ_BLOB_TRIGGERS','QRTZ_CALENDARS','QRTZ_PAUSED_TRIGGER_GRPS','QRTZ_FIRED_TRIGGERS','QRTZ_SCHEDULER_STATE','QRTZ_LOCKS','QRTZ_SIMPROP_TRIGGERS');")"
+  assert_eq "公告字典残留" "0" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.sys_dict_type WHERE dict_type IN ('sys_notice_type','sys_notice_status');")"
 }
 
 echo "== 全新建库两次 =="

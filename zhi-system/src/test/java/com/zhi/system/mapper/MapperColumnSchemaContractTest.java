@@ -68,15 +68,21 @@ class MapperColumnSchemaContractTest
         Pattern.compile("<if test=\"[^\"]+\">\\s*(\\w+)\\s*(?:,|=)", Pattern.CASE_INSENSITIVE);
 
     @Test
-    @DisplayName("初始化脚本能解析出表结构，且留言表带 RuoYi 约定的操作人列")
-    void schemaParsesAndMessageTableIsComplete() throws IOException
+    @DisplayName("初始化脚本能解析出表结构")
+    void schemaParses() throws IOException
     {
         Map<String, Set<String>> schema = schema();
-        assertTrue(schema.containsKey("blog_message"), "初始化脚本没解析出 blog_message");
-        Set<String> columns = schema.get("blog_message");
-        // mapper 的 select 列表与审核/回复更新都引用这两列，缺一个后台就是 500
-        assertTrue(columns.contains("create_by"), "blog_message 缺少 create_by 列");
-        assertTrue(columns.contains("update_by"), "blog_message 缺少 update_by 列");
+        assertFalse(schema.isEmpty(), "初始化脚本解析失败");
+        assertTrue(schema.containsKey("blog_article"), "初始化脚本没解析出 blog_article");
+        // 已下线且零引用的表必须从脚本里消失（v1.6.2 清理）；它们是零引用死表，留着只会误导。
+        Set<String> removed = Set.of("sys_post", "sys_user_post", "sys_notice", "sys_job", "sys_job_log",
+                "gen_table", "gen_table_column", "blog_bookmark", "blog_message",
+                "qrtz_job_details", "qrtz_triggers", "qrtz_simple_triggers", "qrtz_cron_triggers",
+                "qrtz_blob_triggers", "qrtz_calendars", "qrtz_paused_trigger_grps", "qrtz_fired_triggers",
+                "qrtz_scheduler_state", "qrtz_locks", "qrtz_simprop_triggers");
+        for (String table : removed) {
+            assertFalse(schema.containsKey(table), table + " 已下线，不应再出现在建表脚本里");
+        }
     }
 
     @Test

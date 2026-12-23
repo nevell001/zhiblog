@@ -8,10 +8,8 @@
 --
 -- 📋 包含内容：
 -- ✅ 若依系统基础表结构和数据
--- ✅ Quartz定时任务表结构
 -- ✅ 博客系统表结构和数据（含 blog_notification 站内信通知表）
 -- ✅ 博客用户认证系统（博客用户角色、邮箱验证码表）
--- ✅ 代码生成器表结构
 -- ✅ 性能优化索引（含全文索引 ft_article_title_content）
 -- ✅ 数据完整性约束和触发器（含零日期修复）
 -- ✅ 完整的示例数据
@@ -140,26 +138,6 @@ CREATE TABLE IF NOT EXISTS sys_user (
 INSERT IGNORE INTO sys_user VALUES(1,  103, 'admin', '知博', '00', 'zhiblog@163.com', '15888888888', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', NOW(), NOW(), 'admin', NOW(), '', NULL, '管理员');
 INSERT IGNORE INTO sys_user VALUES(2,  105, 'zhiblog', '知博', '00', 'zhiblog@qq.com',  '15666666666', '1', '', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', NOW(), NOW(), 'admin', NOW(), '', NULL, '测试员');
 
--- 3、岗位信息表
-CREATE TABLE IF NOT EXISTS sys_post (
-  post_id       BIGINT(20)      NOT NULL AUTO_INCREMENT    COMMENT '岗位ID',
-  post_code     VARCHAR(64)     NOT NULL                   COMMENT '岗位编码',
-  post_name     VARCHAR(50)     NOT NULL                   COMMENT '岗位名称',
-  post_sort     INT(4)          NOT NULL                   COMMENT '显示顺序',
-  status        CHAR(1)         NOT NULL                   COMMENT '状态（0正常 1停用）',
-  create_by     VARCHAR(64)     DEFAULT ''                 COMMENT '创建者',
-  create_time   DATETIME                                   COMMENT '创建时间',
-  update_by     VARCHAR(64)     DEFAULT ''                 COMMENT '更新者',
-  update_time   DATETIME                                   COMMENT '更新时间',
-  remark        VARCHAR(500)    DEFAULT NULL               COMMENT '备注',
-  PRIMARY KEY (post_id)
-) ENGINE=INNODB COMMENT = '岗位信息表';
-
--- 初始化-岗位信息表数据
-INSERT IGNORE INTO sys_post VALUES(1, 'ceo',  '董事长',    1, '0', 'admin', NOW(), '', NULL, '');
-INSERT IGNORE INTO sys_post VALUES(2, 'se',   '项目经理',  2, '0', 'admin', NOW(), '', NULL, '');
-INSERT IGNORE INTO sys_post VALUES(3, 'hr',   '人力资源',  3, '0', 'admin', NOW(), '', NULL, '');
-INSERT IGNORE INTO sys_post VALUES(4, 'user', '普通员工',  4, '0', 'admin', NOW(), '', NULL, '');
 
 -- 4、参数配置表（已修复config_value字段长度）
 CREATE TABLE IF NOT EXISTS sys_config (
@@ -267,13 +245,6 @@ CREATE TABLE IF NOT EXISTS sys_role_dept (
   PRIMARY KEY (role_id, dept_id)
 ) ENGINE=INNODB COMMENT = '角色和部门关联表';
 
--- 10、用户与岗位关联表（用户1-N岗位）
-CREATE TABLE IF NOT EXISTS sys_user_post (
-  user_id   BIGINT(20) NOT NULL COMMENT '用户ID',
-  post_id   BIGINT(20) NOT NULL COMMENT '岗位ID',
-  PRIMARY KEY (user_id, post_id)
-) ENGINE=INNODB COMMENT = '用户与岗位关联表';
-
 -- 11、字典类型表
 CREATE TABLE IF NOT EXISTS sys_dict_type (
   dict_id          BIGINT(20)     NOT NULL AUTO_INCREMENT    COMMENT '字典主键',
@@ -313,8 +284,6 @@ INSERT IGNORE INTO sys_dict_type VALUES(1,  '用户性别', 'sys_user_sex',     
 INSERT IGNORE INTO sys_dict_type VALUES(2,  '菜单状态', 'sys_show_hide',       '0', 'admin', NOW(), '', NULL, '菜单状态列表');
 INSERT IGNORE INTO sys_dict_type VALUES(3,  '系统开关', 'sys_normal_disable',  '0', 'admin', NOW(), '', NULL, '系统开关列表');
 INSERT IGNORE INTO sys_dict_type VALUES(4,  '评论状态', 'comment_status',     '0', 'admin', NOW(), '', NULL, '评论状态列表');
-INSERT IGNORE INTO sys_dict_type VALUES(5,  '公告类型', 'sys_notice_type',    '0', 'admin', NOW(), '', NULL, '公告类型列表');
-INSERT IGNORE INTO sys_dict_type VALUES(6,  '公告状态', 'sys_notice_status',  '0', 'admin', NOW(), '', NULL, '公告状态列表');
 
 INSERT IGNORE INTO sys_dict_data VALUES(1,  1,  '男',       '0',       'sys_user_sex',        '',   '',        'Y', '0', 'admin', NOW(), '', NULL, '性别男');
 INSERT IGNORE INTO sys_dict_data VALUES(2,  2,  '女',       '1',       'sys_user_sex',        '',   '',        'N', '0', 'admin', NOW(), '', NULL, '性别女');
@@ -330,26 +299,7 @@ INSERT IGNORE INTO sys_dict_data VALUES(8,  1,  '待审核',   '0',       'comme
 INSERT IGNORE INTO sys_dict_data VALUES(9,  2,  '已审核',   '1',       'comment_status',      '',   'success', 'N', '0', 'admin', NOW(), '', NULL, '已审核状态');
 INSERT IGNORE INTO sys_dict_data VALUES(10, 3,  '已删除',   '2',       'comment_status',      '',   'danger',  'N', '0', 'admin', NOW(), '', NULL, '已删除状态');
 
-INSERT IGNORE INTO sys_dict_data VALUES(11, 1,  '通知',     '1',       'sys_notice_type',     '',   'primary', 'N', '0', 'admin', NOW(), '', NULL, '通知');
-INSERT IGNORE INTO sys_dict_data VALUES(12, 2,  '公告',     '2',       'sys_notice_type',     '',   'success', 'N', '0', 'admin', NOW(), '', NULL, '公告');
 
-INSERT IGNORE INTO sys_dict_data VALUES(13, 1,  '正常',     '0',       'sys_notice_status',   '',   'primary', 'Y', '0', 'admin', NOW(), '', NULL, '正常状态');
-INSERT IGNORE INTO sys_dict_data VALUES(14, 2,  '关闭',     '1',       'sys_notice_status',   '',   'danger',  'N', '0', 'admin', NOW(), '', NULL, '关闭状态');
-
--- 13、通知公告表
-CREATE TABLE IF NOT EXISTS sys_notice (
-  notice_id         BIGINT(20)     NOT NULL AUTO_INCREMENT    COMMENT '公告ID',
-  notice_title      VARCHAR(50)    NOT NULL                   COMMENT '公告标题',
-  notice_type       CHAR(1)        DEFAULT ''                 COMMENT '公告类型（1通知 2公告）',
-  notice_content    LONGTEXT       DEFAULT NULL               COMMENT '公告内容',
-  status            CHAR(1)        DEFAULT '0'                COMMENT '公告状态（0正常 1关闭）',
-  create_by         VARCHAR(64)    DEFAULT ''                 COMMENT '创建者',
-  create_time       DATETIME                                   COMMENT '创建时间',
-  update_by         VARCHAR(64)    DEFAULT ''                 COMMENT '更新者',
-  update_time       DATETIME                                   COMMENT '更新时间',
-  remark            VARCHAR(255)   DEFAULT NULL               COMMENT '备注',
-  PRIMARY KEY (notice_id)
-) ENGINE=INNODB AUTO_INCREMENT=10 COMMENT = '通知公告表';
 
 -- 9、系统访问记录表
 CREATE TABLE IF NOT EXISTS `sys_logininfor` (
@@ -392,181 +342,7 @@ CREATE TABLE IF NOT EXISTS `sys_oper_log` (
   KEY `idx_business_type` (`business_type`)
 ) ENGINE=INNODB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志记录';
 
--- ========== 导入Quartz定时任务表结构 ==========
-
--- 按照正确的顺序删除表（先删除有外键约束的表）
-
--- 1、存储每一个已配置的 jobDetail 的详细信息
-CREATE TABLE IF NOT EXISTS QRTZ_JOB_DETAILS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    job_name             VARCHAR(200)    NOT NULL            COMMENT '任务名称',
-    job_group            VARCHAR(200)    NOT NULL            COMMENT '任务组名',
-    description          VARCHAR(250)    NULL                COMMENT '相关介绍',
-    job_class_name       VARCHAR(250)    NOT NULL            COMMENT '执行任务类名称',
-    is_durable           VARCHAR(1)      NOT NULL            COMMENT '是否持久化',
-    is_nonconcurrent     VARCHAR(1)      NOT NULL            COMMENT '是否并发',
-    is_update_data       VARCHAR(1)      NOT NULL            COMMENT '是否更新数据',
-    requests_recovery    VARCHAR(1)      NOT NULL            COMMENT '是否接受恢复执行',
-    job_data             BLOB            NULL                COMMENT '存放持久化job对象',
-    PRIMARY KEY (sched_name, job_name, job_group)
-) ENGINE=INNODB COMMENT = '任务详细信息表';
-
--- 2、存储已配置的 Trigger 的信息
-CREATE TABLE IF NOT EXISTS QRTZ_TRIGGERS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    trigger_name         VARCHAR(200)    NOT NULL            COMMENT '触发器的名字',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT '触发器所属组的名字',
-    job_name             VARCHAR(200)    NOT NULL            COMMENT 'qrtz_job_details表job_name的外键',
-    job_group            VARCHAR(200)    NOT NULL            COMMENT 'qrtz_job_details表job_group的外键',
-    description          VARCHAR(250)    NULL                COMMENT '相关介绍',
-    next_fire_time       BIGINT(13)      NULL                COMMENT '上一次触发时间（毫秒）',
-    prev_fire_time       BIGINT(13)      NULL                COMMENT '下一次触发时间（默认为-1表示不触发）',
-    priority             INTEGER         NULL                COMMENT '优先级',
-    trigger_state        VARCHAR(16)     NOT NULL            COMMENT '触发器状态',
-    trigger_type         VARCHAR(8)      NOT NULL            COMMENT '触发器的类型',
-    start_time           BIGINT(13)      NOT NULL            COMMENT '开始时间',
-    end_time             BIGINT(13)      NULL                COMMENT '结束时间',
-    calendar_name        VARCHAR(200)    NULL                COMMENT '日程表名称',
-    misfire_instr        SMALLINT(2)     NULL                COMMENT '补偿执行的策略',
-    job_data             BLOB            NULL                COMMENT '存放持久化job对象',
-    PRIMARY KEY (sched_name, trigger_name, trigger_group),
-    FOREIGN KEY (sched_name, job_name, job_group) REFERENCES QRTZ_JOB_DETAILS(sched_name, job_name, job_group)
-) ENGINE=INNODB COMMENT = '触发器详细信息表';
-
--- 3、 存储简单的 Trigger，包括重复次数，间隔，以及已触发的次数
-CREATE TABLE IF NOT EXISTS QRTZ_SIMPLE_TRIGGERS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    trigger_name         VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_name的外键',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_group的外键',
-    repeat_count         BIGINT(7)       NOT NULL            COMMENT '重复的次数统计',
-    repeat_interval      BIGINT(12)      NOT NULL            COMMENT '重复的间隔时间',
-    times_triggered      BIGINT(10)      NOT NULL            COMMENT '已经触发的次数',
-    PRIMARY KEY (sched_name, trigger_name, trigger_group),
-    FOREIGN KEY (sched_name, trigger_name, trigger_group) REFERENCES QRTZ_TRIGGERS(sched_name, trigger_name, trigger_group)
-) ENGINE=INNODB COMMENT = '简单触发器的信息表';
-
--- 4、 存储 Cron Trigger，包括 Cron 表达式和时区信息
-CREATE TABLE IF NOT EXISTS QRTZ_CRON_TRIGGERS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    trigger_name         VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_name的外键',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_group的外键',
-    cron_expression      VARCHAR(200)    NOT NULL            COMMENT 'cron表达式',
-    time_zone_id         VARCHAR(80)                         COMMENT '时区',
-    PRIMARY KEY (sched_name, trigger_name, trigger_group),
-    FOREIGN KEY (sched_name, trigger_name, trigger_group) REFERENCES QRTZ_TRIGGERS(sched_name, trigger_name, trigger_group)
-) ENGINE=INNODB COMMENT = 'Cron类型的触发器表';
-
--- 5、 Trigger 作为 Blob 类型存储
-CREATE TABLE IF NOT EXISTS QRTZ_BLOB_TRIGGERS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    trigger_name         VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_name的外键',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_group的外键',
-    blob_data            BLOB            NULL                COMMENT '存放持久化Trigger对象',
-    PRIMARY KEY (sched_name, trigger_name, trigger_group),
-    FOREIGN KEY (sched_name, trigger_name, trigger_group) REFERENCES QRTZ_TRIGGERS(sched_name, trigger_name, trigger_group)
-) ENGINE=INNODB COMMENT = 'Blob类型的触发器表';
-
--- 6、 以 Blob 类型存储存放日历信息
-CREATE TABLE IF NOT EXISTS QRTZ_CALENDARS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    calendar_name        VARCHAR(200)    NOT NULL            COMMENT '日历名称',
-    calendar             BLOB            NOT NULL            COMMENT '存放持久化calendar对象',
-    PRIMARY KEY (sched_name, calendar_name)
-) ENGINE=INNODB COMMENT = '日历信息表';
-
--- 7、 存储已暂停的 Trigger 组的信息
-CREATE TABLE IF NOT EXISTS QRTZ_PAUSED_TRIGGER_GRPS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_group的外键',
-    PRIMARY KEY (sched_name, trigger_group)
-) ENGINE=INNODB COMMENT = '暂停的触发器表';
-
--- 8、 存储与已触发的 Trigger 相关的状态信息
-CREATE TABLE IF NOT EXISTS QRTZ_FIRED_TRIGGERS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    entry_id             VARCHAR(95)     NOT NULL            COMMENT '调度器实例id',
-    trigger_name         VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_name的外键',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_group的外键',
-    instance_name        VARCHAR(200)    NOT NULL            COMMENT '调度器实例名',
-    fired_time           BIGINT(13)      NOT NULL            COMMENT '触发的时间',
-    sched_time           BIGINT(13)      NOT NULL            COMMENT '定时器制定的时间',
-    priority             INTEGER         NOT NULL            COMMENT '优先级',
-    state                VARCHAR(16)     NOT NULL            COMMENT '状态',
-    job_name             VARCHAR(200)    NULL                COMMENT '任务名称',
-    job_group            VARCHAR(200)    NULL                COMMENT '任务组名',
-    is_nonconcurrent     VARCHAR(1)      NULL                COMMENT '是否并发',
-    requests_recovery    VARCHAR(1)      NULL                COMMENT '是否接受恢复执行',
-    PRIMARY KEY (sched_name, entry_id)
-) ENGINE=INNODB COMMENT = '已触发的触发器表';
-
--- 9、 存储调度器的状态信息
-CREATE TABLE IF NOT EXISTS QRTZ_SCHEDULER_STATE (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    instance_name        VARCHAR(200)    NOT NULL            COMMENT '实例名称',
-    last_checkin_time    BIGINT(13)      NOT NULL            COMMENT '上次检查时间',
-    checkin_interval     BIGINT(13)      NOT NULL            COMMENT '检查间隔时间',
-    PRIMARY KEY (sched_name, instance_name)
-) ENGINE=INNODB COMMENT = '调度器状态表';
-
--- 10、 存储程序的悲观锁的信息
-CREATE TABLE IF NOT EXISTS QRTZ_LOCKS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    lock_name            VARCHAR(40)     NOT NULL            COMMENT '悲观锁名称',
-    PRIMARY KEY (sched_name, lock_name)
-) ENGINE=INNODB COMMENT = '存储的悲观锁信息表';
-
--- 11、 Quartz集群实现同步机制的行锁表
-CREATE TABLE IF NOT EXISTS QRTZ_SIMPROP_TRIGGERS (
-    sched_name           VARCHAR(120)    NOT NULL            COMMENT '调度名称',
-    trigger_name         VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_name的外键',
-    trigger_group        VARCHAR(200)    NOT NULL            COMMENT 'qrtz_triggers表trigger_group的外键',
-    str_prop_1           VARCHAR(512)    NULL                COMMENT 'String类型的trigger的第一个参数',
-    str_prop_2           VARCHAR(512)    NULL                COMMENT 'String类型的trigger的第二个参数',
-    str_prop_3           VARCHAR(512)    NULL                COMMENT 'String类型的trigger的第三个参数',
-    int_prop_1           INT             NULL                COMMENT 'int类型的trigger的第一个参数',
-    int_prop_2           INT             NULL                COMMENT 'int类型的trigger的第二个参数',
-    long_prop_1          BIGINT          NULL                COMMENT 'long类型的trigger的第一个参数',
-    long_prop_2          BIGINT          NULL                COMMENT 'long类型的trigger的第二个参数',
-    dec_prop_1           NUMERIC(13,4)   NULL                COMMENT 'decimal类型的trigger的第一个参数',
-    dec_prop_2           NUMERIC(13,4)   NULL                COMMENT 'decimal类型的trigger的第二个参数',
-    bool_prop_1          VARCHAR(1)      NULL                COMMENT 'Boolean类型的trigger的第一个参数',
-    bool_prop_2          VARCHAR(1)      NULL                COMMENT 'Boolean类型的trigger的第二个参数',
-    PRIMARY KEY (sched_name, trigger_name, trigger_group),
-    FOREIGN KEY (sched_name, trigger_name, trigger_group) REFERENCES QRTZ_TRIGGERS(sched_name, trigger_name, trigger_group)
-) ENGINE=INNODB COMMENT = '同步机制的行锁表';
-
 -- ========== 导入博客系统完整表结构和数据 ==========
-
--- 定时任务调度表
-CREATE TABLE IF NOT EXISTS sys_job (
-    job_id bigint(20) NOT NULL AUTO_INCREMENT COMMENT '任务ID',
-    job_name varchar(64) NOT NULL DEFAULT '' COMMENT '任务名称',
-    job_group varchar(64) NOT NULL DEFAULT 'DEFAULT' COMMENT '任务组名',
-    invoke_target varchar(500) NOT NULL COMMENT '调用目标字符串',
-    cron_expression varchar(255) DEFAULT '' COMMENT 'cron执行表达式',
-    misfire_policy varchar(20) DEFAULT '3' COMMENT '计划执行错误策略（1立即执行 2执行一次 3放弃执行）',
-    concurrent char(1) DEFAULT '1' COMMENT '是否并发执行（0允许 1禁止）',
-    status char(1) DEFAULT '0' COMMENT '状态（0正常 1暂停）',
-    create_by varchar(64) DEFAULT '' COMMENT '创建者',
-    create_time datetime DEFAULT NULL COMMENT '创建时间',
-    update_by varchar(64) DEFAULT '' COMMENT '更新者',
-    update_time datetime DEFAULT NULL COMMENT '更新时间',
-    remark varchar(500) DEFAULT '' COMMENT '备注信息',
-    PRIMARY KEY (job_id)
-) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='定时任务调度表';
-
--- 定时任务执行日志表
-CREATE TABLE IF NOT EXISTS sys_job_log (
-    job_log_id bigint(20) NOT NULL AUTO_INCREMENT COMMENT '任务日志ID',
-    job_name varchar(64) NOT NULL COMMENT '任务名称',
-    job_group varchar(64) NOT NULL COMMENT '任务组名',
-    invoke_target varchar(500) NOT NULL COMMENT '调用目标字符串',
-    job_message varchar(500) DEFAULT NULL COMMENT '日志信息',
-    status char(1) DEFAULT '0' COMMENT '执行状态（0正常 1失败）',
-    exception_info varchar(2000) DEFAULT '' COMMENT '异常信息',
-    create_time datetime DEFAULT NULL COMMENT '创建时间',
-    PRIMARY KEY (job_log_id)
-) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='定时任务执行日志表';
 
 -- 博客文章表
 CREATE TABLE IF NOT EXISTS `blog_article` (
@@ -707,31 +483,6 @@ CREATE TABLE IF NOT EXISTS `blog_friend_link` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='博客友链表';
 
--- 博客上传记录表（附件/媒体库）
--- 博客留言板表（独立于文章的留言，支持匿名提交与后台审核/回复）
-CREATE TABLE IF NOT EXISTS `blog_message` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-  `user_id` bigint DEFAULT NULL COMMENT '用户ID（匿名为空）',
-  `nickname` varchar(64) NOT NULL COMMENT '昵称',
-  `email` varchar(128) DEFAULT NULL COMMENT '邮箱（不公开）',
-  `website` varchar(255) DEFAULT NULL COMMENT '个人网站',
-  `content` varchar(500) NOT NULL COMMENT '留言内容',
-  `reply_content` varchar(500) DEFAULT NULL COMMENT '管理员回复内容',
-  `reply_time` datetime DEFAULT NULL COMMENT '回复时间',
-  `reply_by` varchar(64) DEFAULT NULL COMMENT '回复人',
-  `status` tinyint DEFAULT '0' COMMENT '状态 0待审核 1已发布 2已拒绝',
-  `ip` varchar(64) DEFAULT NULL COMMENT '留言IP',
-  `user_agent` varchar(255) DEFAULT NULL COMMENT '浏览器UA',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `del_flag` tinyint DEFAULT '0' COMMENT '删除标志（0代表存在 1代表删除）',
-  PRIMARY KEY (`id`),
-  KEY `idx_message_status` (`status`),
-  KEY `idx_message_create_time` (`create_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='博客留言板表';
-
 -- 博客自定义页面表（单页文档，支持 Markdown 内容与 SEO）
 CREATE TABLE IF NOT EXISTS `blog_page` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
@@ -833,61 +584,6 @@ CREATE TABLE IF NOT EXISTS `blog_email_code` (
   KEY `idx_expire_time` (`expire_time`),
   KEY `idx_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='博客邮箱验证码表';
-
--- ========== 代码生成器表 ==========
-
--- 代码生成业务表
-CREATE TABLE IF NOT EXISTS gen_table (
-  table_id          BIGINT(20)      NOT NULL AUTO_INCREMENT    COMMENT 'id',
-  table_name        VARCHAR(200)    DEFAULT ''                 COMMENT '表名称',
-  table_comment     VARCHAR(500)    DEFAULT ''                 COMMENT '表描述',
-  sub_table_name    VARCHAR(64)     DEFAULT NULL               COMMENT '关联子表的表名',
-  sub_table_fk_name VARCHAR(64)     DEFAULT NULL               COMMENT '子表关联的外键名',
-  class_name        VARCHAR(100)    DEFAULT ''                 COMMENT '实体类名称',
-  tpl_category      VARCHAR(200)    DEFAULT 'crud'              COMMENT '使用的模板（crud单表 tree树表）',
-  tpl_web_type      VARCHAR(30)     DEFAULT 'element-plus'      COMMENT '前端模板类型（element-plus element-ui）',
-  package_name      VARCHAR(100)    DEFAULT NULL               COMMENT '生成包路径',
-  module_name       VARCHAR(30)     DEFAULT NULL               COMMENT '生成模块名',
-  business_name     VARCHAR(30)     DEFAULT NULL               COMMENT '生成业务名',
-  function_name     VARCHAR(50)     DEFAULT NULL               COMMENT '生成功能名',
-  function_author   VARCHAR(50)     DEFAULT NULL               COMMENT '生成功能作者',
-  gen_type          CHAR(1)         DEFAULT '0'                COMMENT '生成代码方式（0zip压缩包 1自定义路径）',
-  gen_path          VARCHAR(200)    DEFAULT '/'                 COMMENT '生成路径（不填默认项目路径）',
-  options           VARCHAR(1000)   DEFAULT NULL               COMMENT '其它生成选项',
-  create_by         VARCHAR(64)     DEFAULT ''                 COMMENT '创建者',
-  create_time       DATETIME                                   COMMENT '创建时间',
-  update_by         VARCHAR(64)     DEFAULT ''                 COMMENT '更新者',
-  update_time       DATETIME                                   COMMENT '更新时间',
-  remark            VARCHAR(500)    DEFAULT NULL               COMMENT '备注',
-  PRIMARY KEY (table_id)
-) ENGINE=INNODB AUTO_INCREMENT=1 COMMENT = '代码生成业务表';
-
--- 代码生成字段表
-CREATE TABLE IF NOT EXISTS gen_table_column (
-  column_id         BIGINT(20)      NOT NULL AUTO_INCREMENT    COMMENT '列id',
-  table_id          BIGINT(20)      DEFAULT NULL               COMMENT '归属表id',
-  column_name       VARCHAR(200)    DEFAULT NULL               COMMENT '列名称',
-  column_comment    VARCHAR(500)    DEFAULT NULL               COMMENT '列描述',
-  column_type       VARCHAR(100)    DEFAULT NULL               COMMENT '列类型',
-  java_type         VARCHAR(500)    DEFAULT NULL               COMMENT 'Java类型',
-  java_field        VARCHAR(200)    DEFAULT NULL               COMMENT 'Java字段名',
-  is_pk             CHAR(1)         DEFAULT NULL               COMMENT '是否主键（1是）',
-  is_increment      CHAR(1)         DEFAULT NULL               COMMENT '是否自增（1是）',
-  is_required       CHAR(1)         DEFAULT NULL               COMMENT '是否必填（1是）',
-  is_insert         CHAR(1)         DEFAULT NULL               COMMENT '是否为插入字段（1是）',
-  is_edit           CHAR(1)         DEFAULT NULL               COMMENT '是否编辑字段（1是）',
-  is_list           CHAR(1)         DEFAULT NULL               COMMENT '是否列表字段（1是）',
-  is_query          CHAR(1)         DEFAULT NULL               COMMENT '是否查询字段（1是）',
-  query_type        VARCHAR(200)    DEFAULT 'EQ'               COMMENT '查询方式（等于、不等于、大于、小于、范围）',
-  html_type         VARCHAR(200)    DEFAULT 'input'             COMMENT '显示类型（文本框、文本域、下拉框、复选框、单选框、日期控件）',
-  dict_type         VARCHAR(200)    DEFAULT ''                 COMMENT '字典类型',
-  sort              INT(4)          DEFAULT NULL               COMMENT '排序',
-  create_by         VARCHAR(64)     DEFAULT ''                 COMMENT '创建者',
-  create_time       DATETIME                                   COMMENT '创建时间',
-  update_by         VARCHAR(64)     DEFAULT ''                 COMMENT '更新者',
-  update_time       DATETIME                                   COMMENT '更新时间',
-  PRIMARY KEY (column_id)
-) ENGINE=INNODB AUTO_INCREMENT=1 COMMENT = '代码生成字段表';
 
 -- ========== 初始化博客系统数据 ==========
 
@@ -1823,9 +1519,9 @@ INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES
 (1, 6006), (1, 6012), (1, 6013), (1, 6014),
 (1, 6015), (1, 6016), (1, 6017), (1, 6018);
 
--- ========== 清理已下线的代码生成 / Quartz 调度 / Swagger 菜单（保留底层表） ==========
+-- ========== 清理已下线的代码生成 / Quartz 调度 / Swagger 菜单 ==========
 -- v1.5.0 起后台不再提供代码生成、Quartz 定时任务和 Swagger 页面。
--- 这里清理存量安装的菜单与授权，重复执行安全；sys_job / QRTZ_* / gen_* 表暂不删除。
+-- 这里清理存量安装的菜单与授权，重复执行安全。底层表在下方「清理已下线且无引用的表」块里 DROP。
 DELETE rm FROM sys_role_menu rm
  WHERE rm.menu_id IN (3, 110, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108,
                       115, 116, 1161, 1162, 1163, 1164, 1165, 1166, 1167, 117);
@@ -1845,7 +1541,7 @@ DELETE FROM blog_setting
  WHERE config_key IN ('like_enabled', 'guestbook_enabled',
                       'friend_link_apply_enabled', 'friend_link_apply_notice');
 
--- ========== 清理通用岗位 / 通知公告菜单（保留 sys_post / sys_notice 表） ==========
+-- ========== 清理通用岗位 / 通知公告菜单 ==========
 DELETE rm FROM sys_role_menu rm
  WHERE rm.menu_id IN (104, 1041, 1042, 1043, 1044, 1045,
                       107, 1071, 1072, 1073, 1074);
@@ -1863,6 +1559,22 @@ DELETE FROM sys_menu
 
 DELETE FROM blog_setting
  WHERE config_key IN ('prometheus_url', 'grafana_url');
+
+-- 清理已下线的公告字典（sys_notice 子系统的遗留）
+DELETE FROM sys_dict_data WHERE dict_type IN ('sys_notice_type', 'sys_notice_status');
+DELETE FROM sys_dict_type WHERE dict_type IN ('sys_notice_type', 'sys_notice_status');
+
+-- ========== 清理已下线且无引用的表（v1.6.2 起） ==========
+-- 这些表在代码里已无任何引用（Mapper / Service / 前端 / 定时任务都搜不到），
+-- 保留只会让人误以为对应功能还活着。删除前先删引用方，避免外键约束报错。
+DROP TABLE IF EXISTS
+  QRTZ_FIRED_TRIGGERS, QRTZ_PAUSED_TRIGGER_GRPS, QRTZ_SCHEDULER_STATE, QRTZ_LOCKS,
+  QRTZ_SIMPLE_TRIGGERS, QRTZ_CRON_TRIGGERS, QRTZ_BLOB_TRIGGERS, QRTZ_TRIGGERS,
+  QRTZ_JOB_DETAILS, QRTZ_CALENDARS, QRTZ_SIMPROP_TRIGGERS,
+  sys_job, sys_job_log,
+  gen_table, gen_table_column,
+  sys_post, sys_user_post, sys_notice,
+  blog_message, blog_bookmark;
 
 -- ========== 创建性能优化索引（幂等，调用前面的存储过程） ==========
 
@@ -2287,8 +1999,6 @@ SELECT 'blog_setting' AS table_name, COUNT(*) AS record_count FROM blog_setting;
 SELECT '🎉 数据库初始化完成！' AS result;
 SELECT '✅ 若依系统基础表数量：' AS info, COUNT(*) as count FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'sys_%';
 SELECT '✅ 博客系统表数量：' AS info, COUNT(*) as count FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'blog_%';
-SELECT '✅ 保留的 Quartz 表数量：' AS info, COUNT(*) as count FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'QRTZ_%';
-SELECT '✅ 保留的代码生成器表数量：' AS info, COUNT(*) as count FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'gen_%';
 SELECT '✅ 博客管理菜单数量：' AS info, COUNT(*) as count FROM sys_menu WHERE menu_name = '博客管理' OR parent_id = 2000;
 SELECT '✅ 系统管理菜单数量：' AS info, COUNT(*) as count FROM sys_menu WHERE menu_id BETWEEN 100 AND 107;
 SELECT '✅ 系统监控菜单数量：' AS info, COUNT(*) as count FROM sys_menu WHERE menu_id BETWEEN 109 AND 114 OR menu_id BETWEEN 5000 AND 5013;
@@ -2315,8 +2025,6 @@ UNION ALL
 SELECT CONCAT('💬 评论数量: ', COUNT(*)) AS info FROM blog_comment
 UNION ALL
 SELECT CONCAT('🔗 友链数量: ', COUNT(*)) AS info FROM blog_friend_link WHERE del_flag = '0'
-UNION ALL
-SELECT CONCAT('📮 留言数量: ', COUNT(*)) AS info FROM blog_message WHERE del_flag = '0'
 UNION ALL
 SELECT CONCAT('📄 自定义页面数量: ', COUNT(*)) AS info FROM blog_page WHERE del_flag = '0'
 UNION ALL
@@ -2400,22 +2108,6 @@ SELECT '3. 启用Redis缓存：减轻数据库压力' AS tip3;
 SELECT '4. 定期备份数据：mysqldump -u root -p zhiblog > backup.sql' AS tip4;
 
 -- ===============================================================
--- 📌 文章收藏表 (v1.3.3 新增)
--- ===============================================================
-CREATE TABLE IF NOT EXISTS blog_bookmark (
-    id          BIGINT(20)      NOT NULL AUTO_INCREMENT    COMMENT '主键ID',
-    user_id     BIGINT(20)      NOT NULL                    COMMENT '用户ID',
-    article_id  BIGINT(20)      NOT NULL                    COMMENT '文章ID',
-    tenant_id   BIGINT(20)      DEFAULT 0                   COMMENT '租户ID',
-    create_time DATETIME        DEFAULT CURRENT_TIMESTAMP    COMMENT '创建时间',
-    PRIMARY KEY (id),
-    UNIQUE KEY uk_user_article (user_id, article_id),
-    KEY idx_user_id (user_id),
-    KEY idx_article_id (article_id),
-    KEY idx_create_time (create_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文章收藏表';
-
--- ===============================================================
 -- 📌 文章点赞记录表 / 评论点赞记录表（点赞体系）
 -- ===============================================================
 CREATE TABLE IF NOT EXISTS blog_article_like (
@@ -2495,27 +2187,6 @@ SET @add_friend_link_email := IF(@has_friend_link_email = 0,
 PREPARE add_friend_link_email_stmt FROM @add_friend_link_email;
 EXECUTE add_friend_link_email_stmt;
 DEALLOCATE PREPARE add_friend_link_email_stmt;
-
--- 老库升级：补齐 blog_message 的 create_by / update_by 列（幂等）
--- 表初建时漏了这两列，而 BlogMessageMapper 的列表查询与审核/回复更新一直按 RuoYi 约定引用它们，
--- 于是「留言管理」列表、审核、回复三处都会抛 Unknown column 'create_by'/'update_by' in 'field list'。
-SET @has_message_create_by := (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_message' AND COLUMN_NAME = 'create_by');
-SET @add_message_create_by := IF(@has_message_create_by = 0,
-    'ALTER TABLE `blog_message` ADD COLUMN `create_by` varchar(64) DEFAULT '''' COMMENT ''创建者'' AFTER `user_agent`',
-    'SELECT 1');
-PREPARE add_message_create_by_stmt FROM @add_message_create_by;
-EXECUTE add_message_create_by_stmt;
-DEALLOCATE PREPARE add_message_create_by_stmt;
-
-SET @has_message_update_by := (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_message' AND COLUMN_NAME = 'update_by');
-SET @add_message_update_by := IF(@has_message_update_by = 0,
-    'ALTER TABLE `blog_message` ADD COLUMN `update_by` varchar(64) DEFAULT '''' COMMENT ''更新者'' AFTER `create_time`',
-    'SELECT 1');
-PREPARE add_message_update_by_stmt FROM @add_message_update_by;
-EXECUTE add_message_update_by_stmt;
-DEALLOCATE PREPARE add_message_update_by_stmt;
 
 -- ===============================================================
 -- 📌 站内信通知表 (v1.3.6 新增)
