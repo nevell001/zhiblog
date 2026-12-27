@@ -629,6 +629,8 @@ INSERT IGNORE INTO `blog_setting` (`config_key`, `config_value`, `description`, 
 
 -- 界面样式设置
 ('theme_color', '#0f766e', '主题颜色', NOW(), NOW()),
+-- 首页文章列表每页篇数（含头条；默认 5）
+('page_size', '5', '首页每页文章数', NOW(), NOW()),
 
 
 
@@ -1559,7 +1561,7 @@ DELETE FROM sys_config WHERE config_key = 'theme_color';
 -- 这些键在前后端都没有任何读取方；sidebar_style 随已删的 initBlogSettings 旧逻辑一起去掉。
 DELETE FROM blog_setting WHERE config_key IN
   ('blog_signature', 'blog_start_time', 'author_description', 'zhihu_url',
-   'header_background', 'sidebar_style', 'page_size', 'hot_article_count',
+   'header_background', 'sidebar_style', 'hot_article_count',
    'recent_comment_count', 'greeting_message');
 
 -- ========== 清理已下线且无引用的表（v1.6.2 起） ==========

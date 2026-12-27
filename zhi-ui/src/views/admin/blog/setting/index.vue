@@ -247,6 +247,18 @@
               </div>
             </el-form-item>
 
+            <el-form-item label="首页每页文章数" prop="page_size">
+              <el-input-number
+                v-model="settingsMap.page_size"
+                :min="1"
+                :max="50"
+                :step="1"
+                step-strictly
+                controls-position="right"
+              />
+              <span class="setting-tip">首页文章列表每页显示多少篇（含头条），默认 5</span>
+            </el-form-item>
+
             <div class="theme-preview-grid">
               <button
                 v-for="option in appThemeOptions"
@@ -689,6 +701,7 @@ const defaultSettings: Record<string, any> = {
   seo_favicon: '',
   // 主题
   theme_color: '#0f766e',
+  page_size: 5,
   // 功能开关
   comment_enabled: true,
   comment_review: true,
@@ -735,6 +748,7 @@ const managedKeys = [
   'seo_robots',
   'seo_favicon',
   'theme_color',
+  'page_size',
   'comment_enabled',
   'comment_review',
   'view_count_enabled',
@@ -838,6 +852,10 @@ function toStoredMap(source: Record<string, any>): Record<string, string> {
 
 /** 将数据库字符串还原为表单需要的类型 */
 function coerceValue(key: string, raw: any): any {
+  if (key === 'page_size') {
+    const n = Number(raw)
+    return Number.isFinite(n) ? n : 5
+  }
   if (raw === 'true') return true
   if (raw === 'false') return false
   return raw

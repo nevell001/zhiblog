@@ -19,6 +19,7 @@ interface BlogSettingsState {
   share_enabled: boolean
   search_enabled: boolean
   sidebar_enabled: boolean
+  page_size: number
   footer_enabled: boolean
   copyright_enabled: boolean
   beian_enabled: boolean
@@ -59,6 +60,7 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
       share_enabled: true,
       search_enabled: true,
       sidebar_enabled: true,
+      page_size: 5,
       footer_enabled: true,
       copyright_enabled: true,
       beian_enabled: false,

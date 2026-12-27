@@ -44,6 +44,7 @@ public class BlogFrontSettingController extends BaseController {
         "share_enabled", "search_enabled", "sidebar_enabled", "footer_enabled", "copyright_enabled",
         "beian_enabled",
         "friend_link_enabled",
+        "page_size",
         "user_agreement_content", "privacy_policy_content",
         "author_title", "author_bio", "github_url", "weibo_url", "wechat_qr", "author_location", "personal_website",
         // SEO 相关键（前台动态 title/description/keywords 使用）
@@ -164,6 +165,9 @@ public class BlogFrontSettingController extends BaseController {
                 break;
             case "theme_color":
                 settings.put(configKey, "#0f766e");
+                break;
+            case "page_size":
+                settings.put(configKey, "5");
                 break;
             case "blog_avatar":
                 settings.put(configKey, "");

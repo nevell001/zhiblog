@@ -70,4 +70,29 @@ class BlogFrontSettingControllerTest
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.theme_color").value("#0f766e"));
     }
+
+    @Test
+    @DisplayName("公开设置返回 blog_setting 的 page_size")
+    void publicSettingsExposePageSize() throws Exception
+    {
+        when(blogSettingService.selectSettingValueByKey(anyString())).thenAnswer(invocation -> {
+            String key = invocation.getArgument(0);
+            return "page_size".equals(key) ? "10" : null;
+        });
+
+        mockMvc.perform(get("/common/blog/setting"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.page_size").value("10"));
+    }
+
+    @Test
+    @DisplayName("page_size 缺省时回落到默认 5")
+    void missingPageSizeFallsBackToDefault() throws Exception
+    {
+        when(blogSettingService.selectSettingValueByKey(anyString())).thenReturn(null);
+
+        mockMvc.perform(get("/common/blog/setting"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.page_size").value("5"));
+    }
 }

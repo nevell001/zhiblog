@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import BlogHome from './index.vue'
 import { useUserStore } from '@/stores/user'
 import { useBlogSettingsStore } from '@/stores/blogSettings'
+import { getArticleList } from '@/api/blog'
 
 vi.mock('@/api/blog', () => ({
   getArticleList: vi.fn().mockResolvedValue({ rows: [], total: 0 }),
@@ -133,5 +134,23 @@ describe('博客首页运行时渲染', () => {
     )
 
     consoleErrorSpy.mockRestore()
+  })
+
+  it('首页每页文章数按 blog_setting.page_size 取数', async () => {
+    router.push('/blog')
+    await router.isReady()
+
+    const pinia = createPinia()
+    useBlogSettingsStore(pinia).updateBlogSettings({ page_size: 10 })
+    const listMock = vi.mocked(getArticleList)
+    listMock.mockClear()
+    listMock.mockResolvedValue({ rows: [], total: 0 })
+
+    mount(BlogHome, { global: { plugins: [pinia, router], stubs } })
+    await flushPromises()
+
+    expect(listMock).toHaveBeenCalledWith(
+      expect.objectContaining({ pageNum: 1, pageSize: 10, status: 1 })
+    )
   })
 })

@@ -282,7 +282,12 @@ const hasBlogAvatar = computed(
 const authorInitial = computed(() => (blogSettings.value.blog_author || '博').charAt(0))
 const loading = ref(true)
 const currentPage = ref(1)
-const pageSize = ref(5)
+const DEFAULT_PAGE_SIZE = 5
+const pageSize = computed(() => {
+  const value = Number(blogSettingsStore.blogSettings.page_size)
+  if (!Number.isFinite(value) || value < 1) return DEFAULT_PAGE_SIZE
+  return Math.min(Math.floor(value), 50)
+})
 const total = ref(0)
 const searchKeyword = ref('')
 const showContact = ref(false)
@@ -387,7 +392,9 @@ const loadBlogSettings = async () => {
 }
 
 onMounted(async () => {
-  await Promise.all([loadArticles(), loadPopularArticles(), loadBlogSettings(), loadSidebarData()])
+  // 先拿 blog_setting（含 page_size），再决定首页每页拉多少篇
+  await loadBlogSettings()
+  await Promise.all([loadArticles(), loadPopularArticles(), loadSidebarData()])
 })
 </script>
 
