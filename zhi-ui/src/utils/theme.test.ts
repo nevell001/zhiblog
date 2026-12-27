@@ -4,6 +4,7 @@ import {
   applyAppTheme,
   applyMoBlogPalette,
   buildMoBlogPalette,
+  ensureReadablePrimary,
   normalizeHexColor,
   getDarkColor,
   getLightColor,
@@ -147,12 +148,13 @@ describe('theme 工具测试', () => {
   describe('handleThemeStyle', () => {
     it('应该设置主色调', () => {
       handleThemeStyle('#409eff')
-      expect(mockStyle.setProperty).toHaveBeenCalledWith('--el-color-primary', '#409eff')
+      // 过浅的 #409eff 先压暗到可读的 #3179c4（白底 4.50:1）
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--el-color-primary', '#3179c4')
     })
 
     it('应该设置主色填充控件的前景色', () => {
       handleThemeStyle('#409eff')
-      expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-on-primary', '#06272e')
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-on-primary', '#ffffff')
 
       handleThemeStyle('#0f766e')
       expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-on-primary', '#ffffff')
@@ -176,12 +178,12 @@ describe('theme 工具测试', () => {
 
     it('应该处理无效的主题并使用默认值', () => {
       handleThemeStyle('')
-      expect(mockStyle.setProperty).toHaveBeenCalledWith('--el-color-primary', '#409EFF')
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--el-color-primary', '#3179c4')
     })
 
     it('应该处理 undefined 主题并使用默认值', () => {
       handleThemeStyle(undefined as any)
-      expect(mockStyle.setProperty).toHaveBeenCalledWith('--el-color-primary', '#409EFF')
+      expect(mockStyle.setProperty).toHaveBeenCalledWith('--el-color-primary', '#3179c4')
     })
 
     it('应该生成所有9种浅色变体', () => {
@@ -233,6 +235,14 @@ describe('theme 工具测试', () => {
 
       expect(root.classList.contains('theme-mo-blog')).toBe(false)
       expect(storage.getItem(APP_THEME_STORAGE_KEY)).toBe('default')
+    })
+  })
+
+  describe('ensureReadablePrimary 对比度兜底', () => {
+    it('过浅主色压暗到白底 ≥4.5:1，达标色原样返回', () => {
+      expect(ensureReadablePrimary('#409eff')).toBe('#3179c4')
+      expect(ensureReadablePrimary('#1d4ed8')).toBe('#1d4ed8')
+      expect(ensureReadablePrimary('#ffffff')).not.toBe('#ffffff')
     })
   })
 

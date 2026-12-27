@@ -4,13 +4,9 @@
       <header class="home-hero">
         <div class="hero-inner">
           <div class="hero-copy">
-            <p class="hero-eyebrow">{{ blogSettings.blog_name || '我的博客' }}</p>
-            <h1>记录与分享</h1>
+            <h1>{{ blogSettings.blog_name || '我的博客' }}</h1>
             <p class="hero-intro">
-              {{
-                blogSettings.blog_desc ||
-                '在这里，每一篇文章都是一次思考的沉淀。无论技术随笔、生活感悟还是行业观察，都值得被认真对待。'
-              }}
+              {{ blogSettings.blog_desc || '这里记录技术、读书与生活。' }}
             </p>
             <div v-if="isSearchEnabled" class="search-box">
               <input
@@ -36,7 +32,7 @@
               <img :src="featuredArticle.coverUrl" :alt="featuredArticle.title" loading="lazy" />
             </router-link>
             <div class="feature-copy">
-              <p class="feature-label">最新文章</p>
+              <p class="feature-label">头条</p>
               <h2 class="feature-title">
                 <router-link :to="`/blog/article/${featuredArticle.id}`">
                   {{ featuredArticle.title }}
@@ -419,15 +415,6 @@ onMounted(async () => {
 
 .mo-home-page .hero-copy {
   min-width: 0;
-}
-
-.mo-home-page .hero-eyebrow {
-  margin: 0 0 var(--mo-sp-3);
-  color: var(--mo-n500);
-  font-family: var(--mo-font-ui);
-  font-size: var(--mo-fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.12em;
 }
 
 .mo-home-page .home-hero h1 {

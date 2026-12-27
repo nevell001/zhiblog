@@ -75,8 +75,10 @@ export function normalizeHexColor(value: unknown): string | null {
  * 它用 mo-blog.scss 里手调过的 Teal 色阶，不应被混色公式覆盖。
  */
 export function buildMoBlogPalette(theme: string): Record<string, string> | null {
-  const color = normalizeHexColor(theme)
-  if (!color || color === MO_BLOG_DEFAULT_PRIMARY) return null
+  const normalized = normalizeHexColor(theme)
+  if (!normalized || normalized === MO_BLOG_DEFAULT_PRIMARY) return null
+  // 过浅的颜色统一压暗到白底 ≥4.5:1；暗色原样返回
+  const color = ensureReadablePrimary(normalized)
   const [r, g, b] = hexToRgb(color)
   return {
     '--mo-p50': getLightColor(color, 0.92),
@@ -117,6 +119,8 @@ export function handleThemeStyle(theme: string): void {
   if (!theme || typeof theme !== 'string') {
     theme = '#409EFF' // 使用Element UI默认主色调作为备用
   }
+  // 过浅的主色自动压暗到白底文字 ≥4.5:1，再派生整条色阶与 Element 变体
+  theme = ensureReadablePrimary(theme)
   applyMoBlogPalette(theme)
   document.documentElement.style.setProperty('--el-color-primary', theme)
   for (let i = 1; i <= 9; i++) {
@@ -168,6 +172,25 @@ export function readableOnPrimary(theme: string): string {
   const white = contrastRatio(hexToRgb(ON_PRIMARY_WHITE), background)
   const ink = contrastRatio(hexToRgb(ON_PRIMARY_INK), background)
   return white >= ink ? ON_PRIMARY_WHITE : ON_PRIMARY_INK
+}
+
+/** 主色作为白底文字的最低对比度（WCAG AA 正文） */
+const MIN_PRIMARY_TEXT_CONTRAST = 4.5
+
+/**
+ * 把过浅的主色按比例压暗，直到它作为白底文字达到 4.5:1；已达标则原样返回。
+ * 只调明度（混黑），保留色相，避免用户选了 #409eff 这类亮色后链接文字看不清。
+ */
+export function ensureReadablePrimary(theme: string): string {
+  const color = normalizeHexColor(theme)
+  if (!color) return theme
+  const white = [255, 255, 255]
+  if (contrastRatio(hexToRgb(color), white) >= MIN_PRIMARY_TEXT_CONTRAST) return color
+  for (let i = 1; i <= 90; i++) {
+    const candidate = getDarkColor(color, i / 100)
+    if (contrastRatio(hexToRgb(candidate), white) >= MIN_PRIMARY_TEXT_CONTRAST) return candidate
+  }
+  return getDarkColor(color, 0.9)
 }
 
 // hex颜色转rgb颜色

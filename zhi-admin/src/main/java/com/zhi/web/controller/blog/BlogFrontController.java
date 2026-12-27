@@ -43,8 +43,6 @@ import com.zhi.system.service.IBlogCommentService;
 import com.zhi.system.service.IBlogSettingService;
 import com.zhi.system.service.IBlogTagService;
 import com.zhi.system.service.IBlogVisitLogService;
-import com.zhi.system.service.ISysConfigService;
-import com.zhi.system.domain.SysConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -85,22 +83,6 @@ public class BlogFrontController extends BaseController
 {
     private static final Logger log = LoggerFactory.getLogger(BlogFrontController.class);
 
-    /**
-     * 前台可匿名访问的博客配置键白名单
-     */
-    private static final String[] BLOG_CONFIG_KEYS = {
-        "blog_name", "blog_desc", "blog_author", "blog_email",
-        "blog_avatar", "blog_copyright", "blog_beian",
-        "comment_enabled", "comment_review", "view_count_enabled",
-        "share_enabled", "search_enabled", "sidebar_enabled", "footer_enabled", "copyright_enabled",
-        "beian_enabled",
-        "friend_link_enabled",
-        "author_title", "author_bio", "github_url", "weibo_url", "wechat_qr", "author_location", "personal_website",
-        // SEO 相关键（前台动态 title/description/keywords 使用）
-        "seo_title", "seo_description", "seo_canonical_url", "seo_robots", "seo_favicon",
-        "blog_keywords"
-    };
-
     public BlogFrontController() {
         log.debug("BlogFrontController initialized");
     }
@@ -122,64 +104,6 @@ public class BlogFrontController extends BaseController
 
     @Autowired
     private IBlogTagService blogTagService;
-
-    @Autowired
-    private ISysConfigService sysConfigService;
-
-    /**
-     * 获取博客设置（前台用）
-     */
-    @Anonymous
-    @GetMapping("/setting")
-    public AjaxResult getBlogSettings()
-    {
-        // 创建一个Map来存储所有设置项，键为configKey，值为configValue
-        Map<String, Object> settingsMap = new HashMap<>();
-
-        try {
-            // 首先尝试从sys_config表获取（后台管理页面配置的数据）
-            List<SysConfig> configList = null;
-            try {
-                configList = sysConfigService.selectConfigList(new SysConfig());
-            } catch (Exception e) {
-                log.debug("sys_config表查询失败: {}", e.getMessage());
-            }
-
-            // 如果sys_config表为空，则回退到blog_setting表
-            if (configList == null || configList.isEmpty()) {
-                log.debug("sys_config表为空，回退到blog_setting表");
-                BlogSetting blogSetting = new BlogSetting();
-                blogSetting.setDelFlag("0"); // 只查询未删除的设置
-                List<BlogSetting> blogSettingList = blogSettingService.selectBlogSettingList(blogSetting);
-
-                if (blogSettingList != null && !blogSettingList.isEmpty()) {
-                    for (BlogSetting setting : blogSettingList) {
-                        if (isBlogConfigKey(setting.getSettingKey())) {
-                            putConvertedSetting(settingsMap, setting.getSettingKey(), setting.getSettingValue());
-                        }
-                    }
-                }
-            } else {
-                // 使用sys_config表的数据（仅白名单内的键）
-                for (SysConfig config : configList) {
-                    if (isBlogConfigKey(config.getConfigKey())) {
-                        putConvertedSetting(settingsMap, config.getConfigKey(), config.getConfigValue());
-                    }
-                }
-            }
-
-            // 确保必要的设置项都有默认值
-            applyDefaultSettings(settingsMap);
-
-        } catch (Exception e) {
-            log.error("获取博客设置出错: {}", e.getMessage(), e);
-
-            // 如果出错，返回默认设置
-            applyDefaultSettings(settingsMap);
-        }
-
-        return success(settingsMap);
-    }
 
     /**
      * 获取前台公开展示的统计概览（匿名可访问）
@@ -217,86 +141,6 @@ public class BlogFrontController extends BaseController
         data.put("viewCount", totalViews);
 
         return success(data);
-    }
-
-    /**
-     * 将设置项做类型转换后放入Map（布尔值、头像URL特殊处理）
-     */
-    private void putConvertedSetting(Map<String, Object> settingsMap, String key, String value) {
-        if (key == null) {
-            return;
-        }
-
-        // 处理特殊类型转换
-        Object convertedValue = value;
-
-        // 布尔值转换
-        if ("true".equals(value)) {
-            convertedValue = true;
-        } else if ("false".equals(value)) {
-            convertedValue = false;
-        }
-
-        // 头像URL特殊处理
-        if ("blog_avatar".equals(key) && value != null && !value.isEmpty()) {
-            // 如果是完整的HTTP URL，转换为相对路径
-            if (value.startsWith("http")) {
-                try {
-                    java.net.URL url = new java.net.URL(value);
-                    String path = url.getPath();
-                    if (path.startsWith("/profile/")) {
-                        convertedValue = path; // 保留/profile/开头的相对路径
-                    } else {
-                        convertedValue = value; // 其他情况保持原样
-                    }
-                } catch (Exception e) {
-                    convertedValue = value; // 转换失败保持原样
-                }
-            } else if (!value.startsWith("data:") && !value.startsWith("/")) {
-                convertedValue = "/" + value; // 添加前导斜杠
-            }
-        }
-
-        settingsMap.put(key, convertedValue);
-    }
-
-    /**
-     * 确保必要的设置项都有默认值
-     */
-    private void applyDefaultSettings(Map<String, Object> settingsMap) {
-        setDefaultSetting(settingsMap, "blog_avatar", "");
-        setDefaultSetting(settingsMap, "github_url", "");
-        setDefaultSetting(settingsMap, "weibo_url", "");
-        setDefaultSetting(settingsMap, "wechat_qr", "");
-        setDefaultSetting(settingsMap, "blog_author", "nevell");
-        setDefaultSetting(settingsMap, "blog_name", "我的博客");
-        setDefaultSetting(settingsMap, "blog_desc", "这是一个基于RuoYi-Vue的博客系统");
-        setDefaultSetting(settingsMap, "author_title", "全栈开发工程师");
-        setDefaultSetting(settingsMap, "blog_email", "");
-    }
-
-    /**
-     * 判断键是否在白名单内
-     */
-    private boolean isBlogConfigKey(String key) {
-        if (key == null) {
-            return false;
-        }
-        for (String configKey : BLOG_CONFIG_KEYS) {
-            if (configKey.equals(key)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * 设置默认值
-     */
-    private void setDefaultSetting(Map<String, Object> settingsMap, String key, String defaultValue) {
-        if (!settingsMap.containsKey(key) || settingsMap.get(key) == null || "".equals(settingsMap.get(key))) {
-            settingsMap.put(key, defaultValue);
-        }
     }
 
     /**

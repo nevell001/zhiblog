@@ -67,3 +67,4 @@ v1.6.0 起，博客前台 Mo-Blog 主题与后台 `body.admin-theme` 共用同�
   深色块用 `var(--mo-*-dark, 原值)` 回落）。
 - 默认竹青 `#0f766e` 例外：`buildMoBlogPalette()` 返回 null，保留 mo-blog.scss 里手调的 Teal 色阶。
 - 管理后台壳层仍是 0006 的固定石墨色板（`body.admin-theme`）；选色影响的是博客前台。
+- 后续补充：`ensureReadablePrimary()` 会把过浅的选中色按比例压暗到白底 ≥4.5:1 再派生色阶；`updateByKey` 对 `theme_color` 跳过 sys_config 镜像（主题色只认 blog_setting）。

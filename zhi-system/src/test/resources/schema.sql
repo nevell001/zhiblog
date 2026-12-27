@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS blog_tag (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(500),
+    color VARCHAR(20),
     del_flag CHAR(1) DEFAULT '0',
     create_by VARCHAR(64) DEFAULT '',
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

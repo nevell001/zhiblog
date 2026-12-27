@@ -745,7 +745,11 @@ public class BlogArticleServiceImpl implements IBlogArticleService
 
     @Override
     public List<Map<String, Object>> getArticleCalendar(Integer year) {
-        return blogArticleMapper.getArticleCalendar(year);
+        // 用日期范围谓词代替 EXTRACT(YEAR FROM create_time)：后者让 create_time 上的索引失效
+        java.time.LocalDate start = java.time.LocalDate.of(year == null ? java.time.LocalDate.now().getYear() : year, 1, 1);
+        Date startTime = java.sql.Timestamp.valueOf(start.atStartOfDay());
+        Date endTime = java.sql.Timestamp.valueOf(start.plusYears(1).atStartOfDay());
+        return blogArticleMapper.getArticleCalendar(year, startTime, endTime);
     }
 
     @Override
@@ -983,7 +987,30 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     @Override
     public List<BlogArticle> selectArticlesByArchive(BlogArticle blogArticle)
     {
+        applyArchiveDateRange(blogArticle);
         return blogArticleMapper.selectArticlesByArchive(blogArticle);
+    }
+
+    /**
+     * 把 archiveDate(YYYY-MM) 换算成 [月初, 下月初) 的时间范围塞进查询参数，
+     * 让 SQL 用 create_time 范围谓词走索引，而不是 DATE_FORMAT(create_time) 全表扫描。
+     */
+    static void applyArchiveDateRange(BlogArticle blogArticle)
+    {
+        if (blogArticle == null || blogArticle.getArchiveDate() == null || blogArticle.getArchiveDate().length() != 7)
+        {
+            return;
+        }
+        try
+        {
+            java.time.YearMonth ym = java.time.YearMonth.parse(blogArticle.getArchiveDate());
+            blogArticle.getParams().put("archiveStart", java.sql.Timestamp.valueOf(ym.atDay(1).atStartOfDay()));
+            blogArticle.getParams().put("archiveEnd", java.sql.Timestamp.valueOf(ym.plusMonths(1).atDay(1).atStartOfDay()));
+        }
+        catch (java.time.format.DateTimeParseException e)
+        {
+            // 非法归档月份交给 SQL 其它条件处理（原来的 DATE_FORMAT 等值也匹配不到）
+        }
     }
 
     /**

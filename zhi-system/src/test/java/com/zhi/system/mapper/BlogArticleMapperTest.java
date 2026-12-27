@@ -270,7 +270,7 @@ class BlogArticleMapperTest {
         "INSERT INTO blog_article (title, status, del_flag, create_time) VALUES ('日历-上一年', 1, '0', '2025-12-31 10:00:00')"
     })
     void getArticleCalendar按年份和日期聚合并排除草稿与已删除() {
-        List<Map<String, Object>> rows = blogArticleMapper.getArticleCalendar(2026);
+        List<Map<String, Object>> rows = blogArticleMapper.getArticleCalendar(2026, startOfYear(2026), startOfYear(2027));
 
         assertEquals(3, rows.size(), "应聚出 1 月 15/28 日与 2 月 3 日共 3 个日期分组");
         assertEquals("2026-01", String.valueOf(firstValue(rows.get(0), "archive_month")));
@@ -280,7 +280,11 @@ class BlogArticleMapperTest {
         assertEquals("2026-02", String.valueOf(firstValue(rows.get(2), "archive_month")));
         assertEquals(3, ((Number) firstValue(rows.get(2), "archive_day")).intValue());
 
-        assertTrue(blogArticleMapper.getArticleCalendar(2024).isEmpty(), "没有文章的年份应返回空列表");
+        assertTrue(blogArticleMapper.getArticleCalendar(2024, startOfYear(2024), startOfYear(2025)).isEmpty(), "没有文章的年份应返回空列表");
+    }
+
+    private static java.sql.Timestamp startOfYear(int year) {
+        return java.sql.Timestamp.valueOf(java.time.LocalDate.of(year, 1, 1).atStartOfDay());
     }
 
     /** H2 返回的列标签是大写，MySQL 是小写，取键时忽略大小写以免绑定数据库实现。 */

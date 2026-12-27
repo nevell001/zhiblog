@@ -161,9 +161,9 @@ public class BlogSettingController extends BaseController
     /**
      * 修改单个设置值，并同步到 sys_config 表。
      *
-     * <p>前台公开设置 {@code GET /blog/setting}（BlogFrontController）以 sys_config 为**主数据源**，
-     * 仅在 sys_config 为空时才回退 blog_setting。因此这里的镜像同步失败会让改动"看似成功、前台却不生效"。
-     * 之前把同步异常吞掉后仍返回 success，正是这个假成功；现在如实返回错误，让管理端提示用户重试。</p>
+     * <p>后台保存的博客设置会同步镜像到 sys_config（历史数据兼容层，部分读取方仍会看 sys_config）。
+     * 因此这里的镜像同步失败会让改动"看似成功、前台却不生效"。之前把同步异常吞掉后仍返回 success，
+     * 正是这个假成功；现在如实返回错误，让管理端提示用户重试。</p>
      */
     private AjaxResult applySettingUpdateByKey(BlogSetting blogSetting)
     {
@@ -182,6 +182,14 @@ public class BlogSettingController extends BaseController
         }
 
         String settingValue = blogSetting.getSettingValue();
+
+        // theme_color 的唯一来源是 blog_setting（/common/blog/setting 直接读它，匿名可见）
+        // 不再镜像到 sys_config：否则会重新长出一份旧副本，与「单一来源」口径打架。
+        if ("theme_color".equals(settingKey))
+        {
+            logger.info("theme_color 只写 blog_setting，跳过 sys_config 镜像");
+            return toAjax(result);
+        }
 
         // 同步 sys_config 表（前台设置的真实读取源）
         try

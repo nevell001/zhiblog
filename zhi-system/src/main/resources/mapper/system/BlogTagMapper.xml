@@ -65,29 +65,38 @@
     </select>
 
     <select id="getTagCloud" resultType="map">
+        WITH visible_articles AS (
+            SELECT bt.id AS tag_id,
+                   ba.id AS article_id,
+                   ba.title AS title,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY bt.id
+                       ORDER BY ba.create_time DESC, ba.id DESC
+                   ) AS rn
+            FROM blog_tag bt
+            INNER JOIN blog_article_tag bat ON bat.tag_id = bt.id
+            INNER JOIN blog_article ba ON ba.id = bat.article_id
+            WHERE bt.del_flag = 0
+              AND ba.status = 1
+              AND ba.del_flag = 0
+        ),
+        tag_counts AS (
+            SELECT tag_id, COUNT(DISTINCT article_id) AS article_count
+            FROM visible_articles
+            GROUP BY tag_id
+        )
         SELECT
             bt.id,
             bt.name,
             bt.description,
             bt.color,
-            COUNT(DISTINCT CASE WHEN ba.status = 1 AND ba.del_flag = 0 THEN bat.article_id END) as article_count,
-            (SELECT ba2.title
-               FROM blog_article_tag bat2
-               INNER JOIN blog_article ba2 ON ba2.id = bat2.article_id
-              WHERE bat2.tag_id = bt.id AND ba2.status = 1 AND ba2.del_flag = 0
-              ORDER BY ba2.create_time DESC, ba2.id DESC
-              LIMIT 1) AS latest_article_title,
-            (SELECT ba2.id
-               FROM blog_article_tag bat2
-               INNER JOIN blog_article ba2 ON ba2.id = bat2.article_id
-              WHERE bat2.tag_id = bt.id AND ba2.status = 1 AND ba2.del_flag = 0
-              ORDER BY ba2.create_time DESC, ba2.id DESC
-              LIMIT 1) AS latest_article_id
+            COALESCE(tc.article_count, 0) AS article_count,
+            latest.title AS latest_article_title,
+            latest.article_id AS latest_article_id
         FROM blog_tag bt
-        LEFT JOIN blog_article_tag bat ON bt.id = bat.tag_id
-        LEFT JOIN blog_article ba ON bat.article_id = ba.id
+        LEFT JOIN tag_counts tc ON tc.tag_id = bt.id
+        LEFT JOIN visible_articles latest ON latest.tag_id = bt.id AND latest.rn = 1
         WHERE bt.del_flag = 0
-        GROUP BY bt.id, bt.name, bt.description, bt.color
         ORDER BY article_count DESC, bt.create_time DESC
     </select>
 

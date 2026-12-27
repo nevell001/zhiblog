@@ -55,7 +55,7 @@ describe('博客首页运行时渲染', () => {
     await Promise.resolve()
 
     expect(wrapper.find('.mo-home-page').exists()).toBe(true)
-    expect(wrapper.find('.home-hero h1').text()).toBe('记录与分享')
+    expect(wrapper.find('.home-hero h1').text()).toBe('我的博客')
     expect(wrapper.find('.blog-top-nav').exists()).toBe(true)
   })
 
@@ -126,7 +126,7 @@ describe('博客首页运行时渲染', () => {
     await Promise.resolve()
 
     expect(wrapper.find('.mo-home-page').exists()).toBe(true)
-    expect(wrapper.find('.home-hero h1').text()).toBe('记录与分享')
+    expect(wrapper.find('.home-hero h1').text()).toBe('我的博客')
     expect(consoleErrorSpy).not.toHaveBeenCalledWith(
       expect.stringContaining('Vue运行时错误:'),
       expect.anything()

@@ -27,41 +27,16 @@ export async function initBlogSettings(): Promise<void> {
       return
     }
 
-    // 获取博客个性化设置（silent: 无权限时不弹通知，博客前台有自己的公开设置接口）
-    const silentCfg = { silent: true }
-    const [logoUrl, sidebarStyle, customCss] = await Promise.all([
-      getConfigKey('blog_avatar', silentCfg).catch((): Config => ({
-        configKey: '',
-        configValue: '',
-        configName: ''
-      })),
-      getConfigKey('sidebar_style', silentCfg).catch((): Config => ({
-        configKey: '',
-        configValue: '',
-        configName: ''
-      })),
-      getConfigKey('custom_css', silentCfg).catch((): Config => ({
-        configKey: '',
-        configValue: '',
-        configName: ''
-      }))
-    ])
+    // 后台管理壳的 Logo 读 sys_config 的 blog_avatar（与 blog_setting 镜像一致）。
+    // 旧的 sidebar_style / custom_css 两键在 sys_config 不存在、也没了后台入口，已删。
+    const logoUrl = await getConfigKey('blog_avatar', { silent: true }).catch((): Config => ({
+      configKey: '',
+      configValue: '',
+      configName: ''
+    }))
 
-    const settingsStore = useSettingsStore()
-
-    // 应用Logo
     if (logoUrl.configValue && logoUrl.configValue !== '') {
       applyLogo(logoUrl.configValue)
-    }
-
-    // 应用侧边栏样式
-    if (sidebarStyle.configValue && sidebarStyle.configValue !== '') {
-      applySidebarStyle(sidebarStyle.configValue)
-    }
-
-    // 应用自定义CSS
-    if (customCss.configValue && customCss.configValue !== '') {
-      applyCustomCss(customCss.configValue)
     }
   } catch {
     // 静默处理错误，避免影响页面功能
@@ -80,38 +55,4 @@ function applyLogo(logoUrl: string): void {
     imgElement.style.height = '32px' // 设置合适的高度
     imgElement.style.width = 'auto' // 自动宽度
   })
-}
-
-/**
- * 应用侧边栏样式
- * @param style 侧边栏样式 (dark/light)
- */
-function applySidebarStyle(style: string): void {
-  const sidebarElement = document.querySelector('.sidebar-container')
-  if (sidebarElement) {
-    if (style === 'dark') {
-      sidebarElement.classList.add('theme-dark')
-      sidebarElement.classList.remove('theme-light')
-    } else {
-      sidebarElement.classList.add('theme-light')
-      sidebarElement.classList.remove('theme-dark')
-    }
-
-    const settingsStore = useSettingsStore()
-    settingsStore.changeSetting({ key: 'sideTheme', value: `theme-${style}` })
-  }
-}
-
-/**
- * 应用自定义CSS
- * @param css 自定义CSS内容
- */
-function applyCustomCss(css: string): void {
-  let styleElement = document.getElementById('blog-custom-css')
-  if (!styleElement) {
-    styleElement = document.createElement('style')
-    styleElement.id = 'blog-custom-css'
-    document.head.appendChild(styleElement)
-  }
-  styleElement.textContent = css
 }

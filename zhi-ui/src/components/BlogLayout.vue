@@ -146,14 +146,6 @@
 
     <!-- 统一底部 -->
     <footer v-if="isFooterEnabled" class="blog-site-footer">
-      <div class="footer-wave">
-        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
-          <path
-            fill="currentColor"
-            d="M0,30L80,25C160,20,320,15,480,20C640,25,800,35,960,30C1120,25,1280,15,1360,10L1440,5L1440,60L1360,60C1280,60,1120,60,960,60C800,60,640,60,480,60C320,60,160,60,80,60L0,60Z"
-          />
-        </svg>
-      </div>
       <div class="footer-inner">
         <div class="footer-brand">
           <div class="footer-logo">
@@ -728,17 +720,7 @@ function fetchPublishedPages() {
   border-top: 1px solid var(--mo-n200);
   background: var(--mo-n100);
   color: var(--mo-n600);
-  padding: 0 var(--mo-sp-6) var(--mo-sp-6);
-}
-.footer-wave {
-  position: relative;
-  margin-bottom: -2px;
-  color: var(--mo-n50);
-}
-.footer-wave svg {
-  width: 100%;
-  height: 52px;
-  display: block;
+  padding: var(--mo-sp-8) var(--mo-sp-6) var(--mo-sp-6);
 }
 .footer-inner {
   max-width: 1200px;
@@ -980,9 +962,6 @@ function fetchPublishedPages() {
   }
   .footer-links {
     gap: var(--mo-sp-7);
-  }
-  .footer-wave svg {
-    height: 40px;
   }
 }
 </style>

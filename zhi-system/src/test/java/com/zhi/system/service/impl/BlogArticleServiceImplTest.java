@@ -706,13 +706,13 @@ class BlogArticleServiceImplTest {
             java.util.Map.of("archive_month", "2026-01", "archive_day", 15, "article_count", 1),
             java.util.Map.of("archive_month", "2026-01", "archive_day", 28, "article_count", 1)
         );
-        when(blogArticleMapper.getArticleCalendar(2026)).thenReturn(calendar);
+        when(blogArticleMapper.getArticleCalendar(org.mockito.ArgumentMatchers.eq(2026), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenReturn(calendar);
 
         List<java.util.Map<String, Object>> result = blogArticleService.getArticleCalendar(2026);
 
         assertNotNull(result);
         assertEquals(2, result.size());
-        verify(blogArticleMapper).getArticleCalendar(2026);
+        verify(blogArticleMapper).getArticleCalendar(org.mockito.ArgumentMatchers.eq(2026), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
     /**
@@ -918,6 +918,9 @@ class BlogArticleServiceImplTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         verify(blogArticleMapper).selectArticlesByArchive(any(BlogArticle.class));
+        // 服务层把 2025-01 换算成 [月初, 下月初) 时间范围，供 SQL 走 create_time 索引
+        assertEquals(java.sql.Timestamp.valueOf("2025-01-01 00:00:00"), query.getParams().get("archiveStart"));
+        assertEquals(java.sql.Timestamp.valueOf("2025-02-01 00:00:00"), query.getParams().get("archiveEnd"));
     }
 
     /**

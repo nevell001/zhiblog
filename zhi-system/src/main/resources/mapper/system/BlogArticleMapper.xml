@@ -232,7 +232,7 @@
         ORDER BY archive_date DESC
     </select>
 
-    <select id="getArticleCalendar" parameterType="int" resultType="map">
+    <select id="getArticleCalendar" resultType="map">
         SELECT
             DATE_FORMAT(create_time, '%Y-%m') AS archive_month,
             EXTRACT(DAY FROM create_time) AS archive_day,
@@ -240,7 +240,8 @@
         FROM blog_article
         WHERE status = 1
           AND del_flag = 0
-          AND EXTRACT(YEAR FROM create_time) = #{year}
+          AND create_time &gt;= #{startTime}
+          AND create_time &lt; #{endTime}
         GROUP BY DATE_FORMAT(create_time, '%Y-%m'), EXTRACT(DAY FROM create_time)
         ORDER BY archive_month, archive_day
     </select>
@@ -368,11 +369,12 @@
         <if test="status != null">
             AND ba.status = #{status}
         </if>
-        <if test="archiveDate != null and archiveDate != ''">
-            AND DATE_FORMAT(ba.create_time, '%Y-%m') = #{archiveDate}
+        <if test="archiveDate != null and archiveDate != '' and params.archiveStart != null">
+            AND ba.create_time &gt;= #{params.archiveStart}
+            AND ba.create_time &lt; #{params.archiveEnd}
         </if>
         <if test="archiveDay != null">
-            AND EXTRACT(DAY FROM ba.create_time) = #{archiveDay}
+            AND DAY(ba.create_time) = #{archiveDay}
         </if>
         ORDER BY ba.create_time DESC, ba.id DESC
     </select>

@@ -532,4 +532,26 @@ class BlogSettingControllerTest {
         verify(configService, times(2)).selectConfigByKey("sys.account.registerUser");
         verifyNoInteractions(blogSettingService);
     }
+
+    /**
+     * theme_color 只认 blog_setting：更新它时不往 sys_config 镜像（否则旧副本会重新长出来）。
+     */
+    @Test
+    void testUpdateThemeColorSkipsSysConfigMirror() throws Exception {
+        when(blogSettingService.updateSettingValueByKey("theme_color", "#0f766e")).thenReturn(1);
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("settingKey", "theme_color");
+        params.put("settingValue", "#0f766e");
+
+        mockMvc.perform(post("/system/setting/updateByKey")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(params)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        verify(blogSettingService).updateSettingValueByKey("theme_color", "#0f766e");
+        verify(configService, never()).selectConfigList(any(com.zhi.system.domain.SysConfig.class));
+        verify(configService, never()).insertConfig(any(com.zhi.system.domain.SysConfig.class));
+    }
 }

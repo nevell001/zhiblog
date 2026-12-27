@@ -36,7 +36,8 @@ describe('后台设置页与 SQL 种子一致性', () => {
 
     // 防止正则失效导致"空集合也通过"
     expect(pageKeys.length).toBeGreaterThan(30)
-    expect(seeded.size).toBeGreaterThan(40)
+    // 已清掉 10 个零引用死键（blog_signature / page_size / sidebar_style …），种子剩 38 条
+    expect(seeded.size).toBeGreaterThan(30)
 
     const missing = pageKeys.filter(key => !seeded.has(key))
     expect(

@@ -159,7 +159,9 @@ public interface BlogArticleMapper
      * @param year 年份
      * @return 年-月-日与文章数
      */
-    List<Map<String, Object>> getArticleCalendar(@Param("year") Integer year);
+    List<Map<String, Object>> getArticleCalendar(@Param("year") Integer year,
+                                                 @Param("startTime") Date startTime,
+                                                 @Param("endTime") Date endTime);
 
     /**
      * 获取上一篇文章

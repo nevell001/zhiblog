@@ -603,15 +603,11 @@ INSERT IGNORE INTO `blog_setting` (`config_key`, `config_value`, `description`, 
 -- Actuator 监控入口（留空表示同源 /manage/actuator）
 ('actuator_url', '', 'Actuator 监控地址', NOW(), NOW()),
 ('blog_avatar', '', '博主头像', NOW(), NOW()),
-('blog_signature', 'Stay hungry, Stay foolish', '博主签名', NOW(), NOW()),
-('blog_start_time', '2025-01-01', '博客创建时间', NOW(), NOW()),
 
 -- 社交媒体设置
 ('author_title', '全栈开发工程师', '博主头衔', NOW(), NOW()),
-('author_description', '这个人很懒，什么都没留下', '博主描述', NOW(), NOW()),
 ('github_url', 'https://github.com/nevell', 'GitHub链接', NOW(), NOW()),
 ('weibo_url', '', '微博链接', NOW(), NOW()),
-('zhihu_url', '', '知乎链接', NOW(), NOW()),
 -- 后台「个人信息」页签里的四项（此前只存在于设置页，未进种子，全新库保存后才会生成）
 ('author_bio', '', '个人简介', NOW(), NOW()),
 ('author_location', '', '位置信息', NOW(), NOW()),
@@ -633,16 +629,8 @@ INSERT IGNORE INTO `blog_setting` (`config_key`, `config_value`, `description`, 
 
 -- 界面样式设置
 ('theme_color', '#0f766e', '主题颜色', NOW(), NOW()),
-('header_background', '#ffffff', '头部背景色', NOW(), NOW()),
-('sidebar_style', 'dark', '侧边栏样式', NOW(), NOW()),
 
--- 显示数量设置
-('page_size', '10', '每页显示文章数量', NOW(), NOW()),
-('hot_article_count', '5', '热门文章显示数量', NOW(), NOW()),
-('recent_comment_count', '5', '最新评论显示数量', NOW(), NOW()),
 
--- 内容设置
-('greeting_message', '欢迎来到我的博客！', '欢迎信息', NOW(), NOW()),
 
 -- SEO优化设置
 ('seo_title', '我的博客 - 分享技术与生活', 'SEO标题', NOW(), NOW()),
@@ -1566,6 +1554,13 @@ DELETE FROM sys_dict_type WHERE dict_type IN ('sys_notice_type', 'sys_notice_sta
 
 -- theme_color 只认 blog_setting 这一份；sys_config 里的旧副本会让 initBlogSettings 读回旧色
 DELETE FROM sys_config WHERE config_key = 'theme_color';
+
+-- ========== 清理零引用的 blog_setting 死键（v1.6.2 后） ==========
+-- 这些键在前后端都没有任何读取方；sidebar_style 随已删的 initBlogSettings 旧逻辑一起去掉。
+DELETE FROM blog_setting WHERE config_key IN
+  ('blog_signature', 'blog_start_time', 'author_description', 'zhihu_url',
+   'header_background', 'sidebar_style', 'page_size', 'hot_article_count',
+   'recent_comment_count', 'greeting_message');
 
 -- ========== 清理已下线且无引用的表（v1.6.2 起） ==========
 -- 这些表在代码里已无任何引用（Mapper / Service / 前端 / 定时任务都搜不到），
