@@ -27,6 +27,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join sys_user u on c.user_id = u.user_id
     </sql>
 
+    <!-- 递归取一批评论及其全部后代：删除/拒绝父评论时连带处理，避免孤儿回复继续占 comment_count -->
+    <select id="selectCommentThreadByIds" resultMap="BlogCommentResult">
+        WITH RECURSIVE comment_thread AS (
+            SELECT id, article_id, parent_id, status
+            FROM blog_comment
+            WHERE id IN
+            <foreach item="id" collection="array" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            UNION ALL
+            SELECT c.id, c.article_id, c.parent_id, c.status
+            FROM blog_comment c
+            INNER JOIN comment_thread t ON c.parent_id = t.id
+        )
+        SELECT id, article_id, parent_id, status FROM comment_thread
+    </select>
+
     <select id="selectBlogCommentList" parameterType="BlogComment" resultMap="BlogCommentResult">
         <include refid="selectBlogCommentVo"/>
         <where>

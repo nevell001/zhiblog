@@ -117,6 +117,12 @@ public class SysProfileController extends BaseController
         LoginUser loginUser = getLoginUser();
         Long userId = loginUser.getUserId();
         String password = loginUser.getPassword();
+        if (newPassword == null
+                || newPassword.length() < com.zhi.common.constant.UserConstants.PASSWORD_MIN_LENGTH
+                || newPassword.length() > com.zhi.common.constant.UserConstants.PASSWORD_MAX_LENGTH)
+        {
+            return error("密码长度必须介于5和20之间");
+        }
         if (!SecurityUtils.matchesPassword(oldPassword, password))
         {
             return error("修改密码失败，旧密码错误");

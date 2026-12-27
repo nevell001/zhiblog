@@ -40,35 +40,34 @@ public class CacheAspect
     public Object handleCacheable(ProceedingJoinPoint joinPoint, BlogCacheable blogCacheable) throws Throwable {
         String cacheKey = buildCacheKey(joinPoint, blogCacheable.key());
         log.debug("🔍 CacheAspect: 缓存键 = {}", cacheKey);
-        
+
+        Object cachedValue;
         try {
-            // 尝试从缓存获取
-            Object cachedValue = blogCacheManager.get(cacheKey, Object.class);
-            if (cachedValue != null) {
-                log.debug("✅ CacheAspect: 缓存命中，key = {}", cacheKey);
-                return cachedValue;
-            }
-            
-            log.debug("❌ CacheAspect: 缓存未命中，key = {}", cacheKey);
-            
-            // 缓存未命中，执行原方法
-            Object result = joinPoint.proceed();
-            
-            // 将结果存入缓存
-            if (result != null) {
+            cachedValue = blogCacheManager.get(cacheKey, Object.class);
+        } catch (Exception e) {
+            log.error("❌ CacheAspect: 读取缓存失败，key = {}，直接执行原方法", cacheKey, e);
+            return joinPoint.proceed();
+        }
+        if (cachedValue != null) {
+            log.debug("✅ CacheAspect: 缓存命中，key = {}", cacheKey);
+            return cachedValue;
+        }
+
+        log.debug("❌ CacheAspect: 缓存未命中，key = {}", cacheKey);
+        // 只在缓存读写处兜底异常：原方法抛异常必须原样抛出，不能再 proceed 第二次（写接口会被执行两次）
+        Object result = joinPoint.proceed();
+
+        if (result != null) {
+            try {
                 long ttl = blogCacheable.ttl();
                 TimeUnit timeUnit = blogCacheable.timeUnit();
                 blogCacheManager.set(cacheKey, result, ttl, timeUnit);
                 log.debug("CacheAspect: 已缓存结果，key = {}, TTL = {} {}", cacheKey, ttl, timeUnit);
+            } catch (Exception e) {
+                log.error("❌ CacheAspect: 写缓存失败，key = {}", cacheKey, e);
             }
-            
-            return result;
-            
-        } catch (Exception e) {
-            log.error("❌ CacheAspect: 缓存操作失败，key = {}, 执行原方法", cacheKey, e);
-            // 缓存操作失败时，直接执行原方法
-            return joinPoint.proceed();
         }
+        return result;
     }
 
     /**
@@ -76,38 +75,28 @@ public class CacheAspect
      */
     @Around("@annotation(blogCacheEvict)")
     public Object handleCacheEvict(ProceedingJoinPoint joinPoint, BlogCacheEvict blogCacheEvict) throws Throwable {
+        // 先执行原方法；原方法异常直接抛出，不能被下面的 catch 再 proceed 一次
+        Object result = joinPoint.proceed();
         try {
-            // 先执行原方法
-            Object result = joinPoint.proceed();
-            
-            // 然后执行缓存清除
             if (blogCacheEvict.allEntries()) {
-                // 清除所有博客相关缓存
                 blogCacheManager.clearAllBlogCache();
                 log.debug("Evicted all blog cache entries");
             } else {
-                // 清除指定缓存
                 String[] keys = blogCacheEvict.value();
                 for (String key : keys) {
                     String resolvedKey = resolveSpEL(key, joinPoint);
                     blogCacheManager.delete(resolvedKey);
                     log.debug("Evicted cache key: {}", resolvedKey);
                 }
-                
-                // 如果指定了keyPattern，按模式清除
                 if (!blogCacheEvict.keyPattern().isEmpty()) {
                     blogCacheManager.deleteByPattern(blogCacheEvict.keyPattern());
                     log.debug("Evicted cache keys with pattern: {}", blogCacheEvict.keyPattern());
                 }
             }
-            
-            return result;
-            
         } catch (Exception e) {
             log.error("Cache eviction failed", e);
-            // 缓存清除失败时，仍然返回方法执行结果
-            return joinPoint.proceed();
         }
+        return result;
     }
 
     /**

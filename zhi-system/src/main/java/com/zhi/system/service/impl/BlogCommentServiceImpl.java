@@ -246,11 +246,30 @@ public class BlogCommentServiceImpl implements IBlogCommentService
         {
             return 0;
         }
-        for (Long id : ids)
+        if (ids.length == 0)
         {
-            decreaseIfPublished(id);
+            return blogCommentMapper.deleteBlogCommentByIds(ids);
         }
-        return blogCommentMapper.deleteBlogCommentByIds(ids);
+        // 递归带上全部后代：只删父评论会留下被隐藏但仍计入 comment_count 的孤儿回复
+        List<BlogComment> thread = blogCommentMapper.selectCommentThreadByIds(ids);
+        if (thread == null || thread.isEmpty())
+        {
+            // 兼容旧 mock / 查不到记录：维持原逻辑（不存在的 id 删除依旧返回 0）
+            for (Long id : ids)
+            {
+                decreaseIfPublished(id);
+            }
+            return blogCommentMapper.deleteBlogCommentByIds(ids);
+        }
+        for (BlogComment comment : thread)
+        {
+            if ("1".equals(comment.getStatus()))
+            {
+                adjustArticleCommentCount(comment.getArticleId(), -1);
+            }
+        }
+        Long[] allIds = thread.stream().map(BlogComment::getId).toArray(Long[]::new);
+        return blogCommentMapper.deleteBlogCommentByIds(allIds);
     }
 
     /**
@@ -263,8 +282,25 @@ public class BlogCommentServiceImpl implements IBlogCommentService
     @Transactional(rollbackFor = Exception.class)
     public int deleteBlogCommentById(Long id)
     {
-        decreaseIfPublished(id);
-        return blogCommentMapper.deleteBlogCommentById(id);
+        if (id == null)
+        {
+            return 0;
+        }
+        List<BlogComment> thread = blogCommentMapper.selectCommentThreadByIds(new Long[]{id});
+        if (thread == null || thread.isEmpty())
+        {
+            decreaseIfPublished(id);
+            return blogCommentMapper.deleteBlogCommentById(id);
+        }
+        for (BlogComment comment : thread)
+        {
+            if ("1".equals(comment.getStatus()))
+            {
+                adjustArticleCommentCount(comment.getArticleId(), -1);
+            }
+        }
+        Long[] allIds = thread.stream().map(BlogComment::getId).toArray(Long[]::new);
+        return blogCommentMapper.deleteBlogCommentByIds(allIds);
     }
 
     /**
@@ -307,21 +343,46 @@ public class BlogCommentServiceImpl implements IBlogCommentService
     @Transactional(rollbackFor = Exception.class)
     public int rejectBlogCommentByIds(Long[] ids)
     {
+        if (ids == null || ids.length == 0)
+        {
+            return 0;
+        }
+        List<BlogComment> thread = blogCommentMapper.selectCommentThreadByIds(ids);
+        if (thread == null || thread.isEmpty())
+        {
+            return rejectBlogCommentByIdsLegacy(ids);
+        }
         int count = 0;
-        for (Long id : ids) {
-            // 拒绝（置 2）：此前处于发布状态的评论从文章评论数中扣除
+        for (BlogComment comment : thread)
+        {
+            if ("1".equals(comment.getStatus()))
+            {
+                adjustArticleCommentCount(comment.getArticleId(), -1);
+            }
+            BlogComment update = new BlogComment();
+            update.setId(comment.getId());
+            update.setStatus("2"); // 2 表示已删除（拒绝）
+            count += blogCommentMapper.updateBlogComment(update);
+            afterCommit(() -> sendAuditResultNotification(comment.getId(), false));
+        }
+        return count;
+    }
+
+    /** 无递归结果（旧 mock）时的原逻辑：只处理传入 ids。 */
+    private int rejectBlogCommentByIdsLegacy(Long[] ids)
+    {
+        int count = 0;
+        for (Long id : ids)
+        {
             BlogComment existing = blogCommentMapper.selectBlogCommentById(id);
             if (existing != null && "1".equals(existing.getStatus()))
             {
                 adjustArticleCommentCount(existing.getArticleId(), -1);
             }
-
             BlogComment blogComment = new BlogComment();
             blogComment.setId(id);
-            blogComment.setStatus("2"); // 2表示已删除（拒绝）
+            blogComment.setStatus("2");
             count += blogCommentMapper.updateBlogComment(blogComment);
-
-            // 发送审核拒绝通知给评论者
             afterCommit(() -> sendAuditResultNotification(id, false));
         }
         return count;

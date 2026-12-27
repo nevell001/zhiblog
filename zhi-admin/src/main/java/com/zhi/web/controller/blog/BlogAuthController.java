@@ -50,7 +50,7 @@ public class BlogAuthController extends BaseController
      */
     @Anonymous
     @PostMapping("/register")
-    public AjaxResult register(@RequestBody BlogRegisterBody registerBody, HttpServletRequest request)
+    public AjaxResult register(@org.springframework.validation.annotation.Validated @RequestBody BlogRegisterBody registerBody, HttpServletRequest request)
     {
         // 检查注册功能是否已开启
         if (!"true".equals(configService.selectConfigByKey("sys.account.registerUser")))
@@ -146,6 +146,11 @@ public class BlogAuthController extends BaseController
         if (!newPassword.equals(confirmPassword))
         {
             return AjaxResult.error("两次输入的密码不一致");
+        }
+        if (newPassword.length() < com.zhi.common.constant.UserConstants.PASSWORD_MIN_LENGTH
+                || newPassword.length() > com.zhi.common.constant.UserConstants.PASSWORD_MAX_LENGTH)
+        {
+            return AjaxResult.error("密码长度必须介于5和20之间");
         }
 
         // 验证邮箱验证码

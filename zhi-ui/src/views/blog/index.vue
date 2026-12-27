@@ -328,6 +328,7 @@ const goAuthor = (authorId?: number) => {
 }
 
 const handleCurrentChange = (page: number) => {
+  if (loading.value || page === currentPage.value) return
   currentPage.value = page
   loadArticles()
 }
@@ -338,7 +339,9 @@ const handleSearch = () => {
   router.push({ path: '/blog/search', query: keyword ? { q: keyword } : {} })
 }
 
+let articleRequestSeq = 0
 const loadArticles = async () => {
+  const seq = ++articleRequestSeq
   try {
     loading.value = true
     const params = {
@@ -347,12 +350,14 @@ const loadArticles = async () => {
       status: 1
     }
     const response = await getArticleList(params)
+    // 快速翻页时只接受最后一次请求的响应，避免旧响应覆盖新页
+    if (seq !== articleRequestSeq) return
     articles.value = response.rows || []
     total.value = response.total || 0
   } catch (error) {
     logger.error('加载文章失败:', error)
   } finally {
-    loading.value = false
+    if (seq === articleRequestSeq) loading.value = false
   }
 }
 
@@ -394,7 +399,16 @@ const loadBlogSettings = async () => {
 onMounted(async () => {
   // 先拿 blog_setting（含 page_size），再决定首页每页拉多少篇
   await loadBlogSettings()
+  pageSizeReady = true
   await Promise.all([loadArticles(), loadPopularArticles(), loadSidebarData()])
+})
+
+// 设置里改了每页文章数后：回到第 1 页并重新按新 pageSize 拉取
+let pageSizeReady = false
+watch(pageSize, () => {
+  if (!pageSizeReady) return
+  if (currentPage.value !== 1) currentPage.value = 1
+  loadArticles()
 })
 </script>
 

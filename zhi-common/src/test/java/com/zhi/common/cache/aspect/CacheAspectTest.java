@@ -81,11 +81,19 @@ class CacheAspectTest {
             .delete(CacheConstants.BLOG_SETTINGS_ALL);
         when(joinPoint.proceed()).thenReturn("ok");
 
-        // 缓存清除失败不应影响业务结果（异常分支会再次执行目标方法）
+        // 缓存清除失败不应影响业务结果（且原方法只能执行一次）
         Object result = cacheAspect.handleCacheEvict(joinPoint,
             evictAnnotation(new String[] { CacheConstants.BLOG_SETTINGS_ALL }, "", false));
 
         assertEquals("ok", result);
+        verify(joinPoint, times(1)).proceed();
+    }
+
+    @Test
+    void targetExceptionMustNotBeRetried() throws Throwable {
+        when(joinPoint.proceed()).thenThrow(new IllegalStateException("boom"));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> cacheAspect.handleCacheEvict(joinPoint, evictAnnotation(new String[] {}, "", false)));
+        verify(joinPoint, times(1)).proceed();
     }
 
     @Test

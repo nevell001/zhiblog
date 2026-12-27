@@ -58,6 +58,9 @@ public interface BlogCommentMapper
      */
     public int deleteBlogCommentByIds(Long[] ids);
 
+    /** 递归取一批评论及其全部后代（删除/拒绝父评论时连带处理，避免孤儿回复） */
+    public List<BlogComment> selectCommentThreadByIds(Long[] ids);
+
     /**
      * 删除博客评论信息
      * 

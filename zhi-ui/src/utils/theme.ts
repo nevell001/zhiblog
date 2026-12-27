@@ -118,7 +118,7 @@ export function applyMoBlogPalette(theme: string): void {
 // 处理主题样式
 export function handleThemeStyle(theme: string): void {
   // 添加主题参数有效性检查，避免undefined导致的错误
-  if (!theme || typeof theme !== 'string') {
+  if (!theme || typeof theme !== 'string' || !normalizeHexColor(theme)) {
     theme = '#409EFF' // 使用Element UI默认主色调作为备用
   }
   // 过浅的主色自动压暗到白底文字 ≥4.5:1，再派生整条色阶与 Element 变体

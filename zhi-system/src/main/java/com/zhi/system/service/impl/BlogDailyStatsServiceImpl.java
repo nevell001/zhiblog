@@ -39,9 +39,22 @@ public class BlogDailyStatsServiceImpl implements IBlogDailyStatsService
     @Override
     public int upsertDailyFromRedis(String dateKey)
     {
+        return upsert(dateKey, null);
+    }
+
+    @Override
+    public boolean upsertDailyFromRedisChecked(String dateKey)
+    {
+        boolean[] success = {true};
+        upsert(dateKey, success);
+        return success[0];
+    }
+
+    private int upsert(String dateKey, boolean[] success)
+    {
         Map<Long, long[]> counters = new HashMap<>();
-        collect(PV_PREFIX, dateKey, 0, counters);
-        collect(UV_PREFIX, dateKey, 1, counters);
+        collect(PV_PREFIX, dateKey, 0, counters, success);
+        collect(UV_PREFIX, dateKey, 1, counters, success);
 
         if (counters.isEmpty())
         {
@@ -60,13 +73,17 @@ public class BlogDailyStatsServiceImpl implements IBlogDailyStatsService
             }
             catch (Exception e)
             {
+                if (success != null)
+                {
+                    success[0] = false;
+                }
                 log.warn("写入每日统计失败: articleId={}, date={}, error={}", entry.getKey(), statDate, e.getMessage());
             }
         }
         return handled;
     }
 
-    private void collect(String prefix, String dateKey, int slot, Map<Long, long[]> counters)
+    private void collect(String prefix, String dateKey, int slot, Map<Long, long[]> counters, boolean[] success)
     {
         try
         {
@@ -82,6 +99,10 @@ public class BlogDailyStatsServiceImpl implements IBlogDailyStatsService
         }
         catch (Exception e)
         {
+            if (success != null)
+            {
+                success[0] = false;
+            }
             log.warn("读取 Redis 每日计数失败: prefix={}, date={}, error={}", prefix, dateKey, e.getMessage());
         }
     }

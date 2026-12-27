@@ -254,6 +254,7 @@
                 :max="50"
                 :step="1"
                 step-strictly
+                :value-on-clear="5"
                 controls-position="right"
               />
               <span class="setting-tip">首页文章列表每页显示多少篇（含头条），默认 5</span>
@@ -526,7 +527,7 @@ import { checkPermi } from '@/utils/permission'
 import BackupPanel from './BackupPanel.vue'
 import { ref, computed, onMounted, getCurrentInstance, watch } from 'vue'
 import { useSettingsStore, type ThemeMode } from '@/stores/settings'
-import { handleThemeStyle, type AppTheme } from '@/utils/theme'
+import { handleThemeStyle, normalizeHexColor, type AppTheme } from '@/utils/theme'
 import { ElMessage } from '@/plugins/element-plus-service'
 import {
   Link as LinkIcon,
@@ -801,7 +802,12 @@ function normalizeThemeColor(value: unknown): string {
 }
 
 function handleThemeColorChange(value: unknown) {
-  const nextColor = normalizeThemeColor(value)
+  const nextColor = normalizeHexColor(normalizeThemeColor(value))
+  if (!nextColor) {
+    ElMessage.warning('主题色需为 #RRGGBB 的十六进制颜色')
+    settingsMap.value.theme_color = settingsStore.theme || '#0f766e'
+    return
+  }
   settingsMap.value.theme_color = nextColor
   settingsStore.changeSetting({ key: 'theme', value: nextColor })
   handleThemeStyle(nextColor)
@@ -854,7 +860,7 @@ function toStoredMap(source: Record<string, any>): Record<string, string> {
 function coerceValue(key: string, raw: any): any {
   if (key === 'page_size') {
     const n = Number(raw)
-    return Number.isFinite(n) ? n : 5
+    return Number.isFinite(n) && n >= 1 && n <= 50 ? Math.trunc(n) : 5
   }
   if (raw === 'true') return true
   if (raw === 'false') return false
@@ -931,6 +937,18 @@ async function applySwitch(key: string) {
 }
 
 async function saveAllSettings() {
+  const normalizedTheme = normalizeHexColor(settingsMap.value.theme_color)
+  if (!normalizedTheme) {
+    ElMessage.error('主题色需为 #RRGGBB 的十六进制颜色')
+    return
+  }
+  settingsMap.value.theme_color = normalizedTheme
+  const pageSizeValue = Number(settingsMap.value.page_size)
+  if (!Number.isInteger(pageSizeValue) || pageSizeValue < 1 || pageSizeValue > 50) {
+    ElMessage.error('首页每页文章数需为 1~50 的整数')
+    return
+  }
+  settingsMap.value.page_size = pageSizeValue
   loading.value = true
   try {
     const modified: { key: string; value: string }[] = []

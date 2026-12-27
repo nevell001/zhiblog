@@ -70,11 +70,17 @@ public class DailyStatsSyncTask
         String yesterday = ModernDateUtils.format(yesterdayDate, "yyyyMMdd");
         try
         {
-            int handled = blogDailyStatsService.upsertDailyFromRedis(yesterday);
-            int cleaned = blogDailyStatsService.cleanupDailyRedisKeys(yesterday);
-            if (handled > 0 || cleaned > 0)
+            boolean complete = blogDailyStatsService.upsertDailyFromRedisChecked(yesterday);
+            if (!complete)
             {
-                log.info("前一日 PV/UV 定稿完成：date={}, articles={}, cleanedKeys={}", yesterday, handled, cleaned);
+                // 有文章写入失败或 Redis 读取失败：保留昨日全部计数键，等下次重试，绝不能删
+                log.warn("前一日 PV/UV 未全部写入，保留 Redis 键待重试：date={}", yesterday);
+                return;
+            }
+            int cleaned = blogDailyStatsService.cleanupDailyRedisKeys(yesterday);
+            if (cleaned > 0)
+            {
+                log.info("前一日 PV/UV 定稿完成：date={}, cleanedKeys={}", yesterday, cleaned);
             }
         }
         catch (Exception e)

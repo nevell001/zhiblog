@@ -20,6 +20,12 @@ public interface IBlogDailyStatsService
     public int upsertDailyFromRedis(String dateKey);
 
     /**
+     * 同 upsertDailyFromRedis，但返回“是否全部成功”。调用方只有在 true 时才可清理 Redis 键，
+     * 否则失败那部分计数会永久丢失。
+     */
+    public boolean upsertDailyFromRedisChecked(String dateKey);
+
+    /**
      * 清理某日（yyyyMMdd）的 PV/UV Redis 计数键
      *
      * @param dateKey 日期键

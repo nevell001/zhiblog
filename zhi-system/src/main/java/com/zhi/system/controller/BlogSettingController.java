@@ -174,6 +174,12 @@ public class BlogSettingController extends BaseController
             return AjaxResult.error("邮件配置请使用邮件服务专用设置入口");
         }
 
+        AjaxResult invalid = validateSettingValue(settingKey, blogSetting.getSettingValue());
+        if (invalid != null)
+        {
+            return invalid;
+        }
+
         int result = blogSettingService.updateSettingValueByKey(
             settingKey, blogSetting.getSettingValue());
         if (result <= 0)
@@ -229,6 +235,34 @@ public class BlogSettingController extends BaseController
         }
 
         return toAjax(result);
+    }
+
+    /** 对少数有格式/范围约束的设置键做入口校验；非法返回 error，合法返回 null。 */
+    private AjaxResult validateSettingValue(String settingKey, String settingValue)
+    {
+        if ("page_size".equals(settingKey))
+        {
+            try
+            {
+                int v = Integer.parseInt(String.valueOf(settingValue).trim());
+                if (v < 1 || v > 50)
+                {
+                    return AjaxResult.error("首页每页文章数需为 1~50 的整数");
+                }
+            }
+            catch (NumberFormatException e)
+            {
+                return AjaxResult.error("首页每页文章数需为 1~50 的整数");
+            }
+        }
+        if ("theme_color".equals(settingKey))
+        {
+            if (settingValue == null || !settingValue.matches("^#[0-9a-fA-F]{6}$"))
+            {
+                return AjaxResult.error("主题色需为 #RRGGBB 的十六进制颜色");
+            }
+        }
+        return null;
     }
 
     /**
