@@ -29,10 +29,9 @@ const LEGACY_ICON_ALLOWLIST = ['layout/components/TagsView/index.vue']
 // 2026-10-02 B 批基线：127 处 / 13 个文件；B2 令牌化后剩 39 处 / 5 个文件。
 // 降到 0 的文件从表里删除，再写回来就会被当成「新增」直接报错。
 const DARK_HEX_CEILING: Record<string, number> = {
-  'views/admin/system/user/user/profile/index.vue': 30,
+  'views/admin/system/user/user/profile/index.vue': 28,
   'components/ArticleTOC.vue': 1,
-  'assets/styles/themes/mo-blog.scss': 1,
-  'views/admin/blog/setting/index.vue': 4,
+  'assets/styles/themes/tokens.scss': 1,
   'views/admin/blog/article/index.vue': 1
 }
 
@@ -197,8 +196,7 @@ describe('设计源码契约', () => {
     expect(hits).toEqual([])
   })
 
-  // 深色样式的裸 hex 棘轮。深色规则里的字面色值不会跟随主题令牌：默认主题与
-  // Mo-Blog 主题共用一条 `html.dark .x` 时，写死的棕色就会渗进默认主题。
+  // 深色样式的裸 hex 棘轮。深色规则里的字面色值不会跟随主题令牌，写死颜色会破坏暗色一致性。
   // 令牌定义（属性以 -- 开头）是色板的唯一来源，不计入。
   // 上限只允许下降：新增硬编码、或新建一个带硬编码的文件，都会让这条测试变红。
   it('深色块的裸 hex 数量不得超过登记上限', () => {
@@ -215,7 +213,7 @@ describe('设计源码契约', () => {
         const line = rawLine.replace(/^\s*\/\/.*$/, '')
         for (const ch of line) {
           if (ch === '{') {
-            dark.push(/html\.dark|html\.theme-mo-blog/.test(pending) || (dark.at(-1) ?? false))
+            dark.push(/html\.dark/.test(pending) || (dark.at(-1) ?? false))
             pending = ''
           } else if (ch === '}') {
             dark.pop()
@@ -261,8 +259,8 @@ describe('设计源码契约', () => {
 
     for (const file of vueFiles) {
       const source = readFileSync(file, 'utf8')
-      // 文件里已有 html.dark / html.theme-mo-blog 分支的，交给上一条深色棘轮管。
-      if (/html\.dark|html\.theme-mo-blog/.test(source)) continue
+      // 文件里已有 html.dark 分支的，交给上一条深色棘轮管。
+      if (/html\.dark/.test(source)) continue
       const styles = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
         .map(match => match[1])
         .join('\n')
@@ -311,7 +309,7 @@ describe('设计源码契约', () => {
 
   it('博客前台未令牌化的字号/间距字面量不得超过登记上限', () => {
     const FRONT_END = (rel: string) =>
-      rel.startsWith('views/blog/') || BLOG_COMPONENTS.has(rel) || rel.includes('themes/mo-blog')
+      rel.startsWith('views/blog/') || BLOG_COMPONENTS.has(rel) || rel.includes('themes/tokens')
 
     // 2026-12-09 基线：字号已全部令牌化；间距只剩 1px/2px 发丝线。
     const FONT_SIZE_CEILING = 0

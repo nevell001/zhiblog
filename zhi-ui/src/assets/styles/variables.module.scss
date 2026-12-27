@@ -89,10 +89,7 @@ $--color-info: #909399;
   /* 后台自定义排版：Element Plus 刻度之外只保留 24px 标题级。 */
   --admin-font-size-2xl: 24px;
 
-  /* 主色填充控件的前景色。默认主题亮色用 Element Plus 主色 #409eff（白字仅 2.78:1），
-     深色使用竹青 #0f766e（白字 5.47:1），因此深色取白色；
-     Mo-Blog 主题同样使用白色。
-     运行时可被 handleThemeStyle() 按实际主色算出的值覆盖。 */
+  /* 主色填充控件的前景色兜底；运行时会被 handleThemeStyle() 按实际主色算出的值覆盖。 */
   --mo-on-primary: #06272e;
 }
 

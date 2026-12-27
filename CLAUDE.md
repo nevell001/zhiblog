@@ -9,7 +9,7 @@ ZhiBlog（知博）：Spring Boot 3.5.16 + Vue 3 + Element Plus + TypeScript 的
 
 ## 品牌
 
-品牌名 "ZhiBlog - 知博"；主题名 "默 Blog"（mo-blog，仅指视觉主题）。包结构用 `com.zhi.*`。用户可见文案里不要出现「若依」或「墨 Blog」。
+品牌名 "ZhiBlog - 知博"；Mo-Blog 应用主题已移除，`--mo-*` 仅作为沿用的设计令牌前缀保留。包结构用 `com.zhi.*`。用户可见文案里不要出现「若依」或「墨 Blog」。
 
 ## 代码结构补充
 

@@ -103,9 +103,7 @@ h6 {
   }
 }
 
-/* 暗色模式：表格表头跟随主题暗色（默认后台主题）。
-   mo-blog 主题在 themes/mo-blog.scss 中已用 html.dark.theme-mo-blog
-   更高优先级选择器单独覆盖，此处不影响。 */
+/* 暗色模式：表格表头跟随主题暗色。 */
 html.dark .el-table .el-table__header-wrapper th,
 html.dark .el-table .el-table__fixed-header-wrapper th,
 html.dark .el-table th.el-table__cell {
@@ -240,12 +238,11 @@ html.dark .el-table th.el-table__cell {
 }
 
 /* 主色填充控件的前景色（按钮/分页/单选按钮）——
-   默认主题的主色偏亮：Element Plus 默认 #409eff 配白字只有 2.78:1，后台默认主题 深色
-   #00d4ff 更是只有 1.77:1。--mo-on-primary 由主色对比度自动推导（深墨/白色）。
-   只作用于默认主题：Mo-Blog 主题的竹青主色配白字本来就达标（5.47:1），不受影响。 */
+   亮色主色配白字可能不达 AA（例如 #409eff 只有 2.78:1）。
+   --mo-on-primary 由主题色对比度自动推导（深墨/白色）。 */
 /* plain 主按钮：EP 用主色文字 + primary-light-9 底色（#409eff on #ecf5ff 只有 2.53:1），
    浅色模式下文字改用深一档的主色；hover/active 会变成实心主色，此时用配对前景色。 */
-html:not(.dark):not(.theme-mo-blog) .el-button--primary.is-plain:not(.is-disabled) {
+html:not(.dark) .el-button--primary.is-plain:not(.is-disabled) {
   --el-button-text-color: color-mix(in srgb, var(--el-color-primary) 55%, #000000);
   --el-button-hover-text-color: var(--mo-on-primary, #fff);
   --el-button-hover-bg-color: var(--el-color-primary);
@@ -255,7 +252,7 @@ html:not(.dark):not(.theme-mo-blog) .el-button--primary.is-plain:not(.is-disable
   --el-button-active-border-color: var(--el-color-primary);
 }
 
-html:not(.theme-mo-blog) .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+html .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
   --el-button-text-color: var(--mo-on-primary, #fff);
   /* hover/active 的浅色变体在两种模式下明暗相反（深色模式下 light-3 反而更深），
      固定用主色打底 + 亮度反馈，保证过渡态与默认态同样是可读组合 */
@@ -267,8 +264,7 @@ html:not(.theme-mo-blog) .el-button--primary:not(.is-plain):not(.is-text):not(.i
   --el-button-active-border-color: var(--el-color-primary);
 }
 
-html:not(.theme-mo-blog)
-  .el-button--primary:not(.is-plain):not(.is-text):not(.is-link):not(.is-disabled):hover {
+html .el-button--primary:not(.is-plain):not(.is-text):not(.is-link):not(.is-disabled):hover {
   filter: brightness(1.08);
 }
 
@@ -374,10 +370,8 @@ html .el-checkbox-button.is-checked .el-checkbox-button__inner {
   background-color: var(--splitpanes-default-bg) !important;
 }
 
-/* ===== 默认主题深色模式通用暗色覆盖 =====
-   统一使用 Element Plus 的 --el-bg-color-overlay / --el-text-color-primary 等变量，
-   两种主题深色下均自动适配各自配色（默认=后台石墨色，Mo-Blog=中性深棕）。
-   Mo-Blog 主题在 mo-blog.scss 中已有的 html.dark.theme-mo-blog 覆盖特异性更高，优先生效。
+/* ===== 深色模式通用暗色覆盖 =====
+   统一使用 Element Plus 的 --el-bg-color-overlay / --el-text-color-primary 等变量。
    选择器均为 html.dark .xxx（特异性高于 scoped .xxx[data-v]），无需 !important 即可覆盖。 */
 
 /* body 兜底暗色背景（修复默认主题深色下博客前台 body 透明显白） */
@@ -387,7 +381,7 @@ html.dark body {
 }
 
 /* 全局 aside 元素深色覆盖（index.scss 给 aside 设了浅灰背景 #eef1f6 和深色文字，
-   深色下需透明背景+浅色文字。Mo-Blog 主题在 mo-blog.scss 已有覆盖） */
+   深色下需透明背景+浅色文字） */
 html.dark aside {
   background: transparent;
   color: var(--el-text-color-primary);
@@ -432,7 +426,7 @@ html.dark .topmenu-container.el-menu--horizontal > .el-submenu .el-submenu__titl
   background-color: var(--el-fill-color-light, rgba(255, 255, 255, 0.08));
 }
 
-/* 文章编辑器（默认主题深色补齐；Mo-Blog 已有覆盖优先） */
+/* 文章编辑器深色补齐 */
 html.dark .mo-editor-form,
 html.dark .editor-topbar,
 html.dark .editor-main,
@@ -441,7 +435,7 @@ html.dark .edit-pane {
   color: var(--el-text-color-primary);
 }
 
-/* 登录/注册表单（默认主题深色补齐；Mo-Blog 已有覆盖优先） */
+/* 登录/注册表单深色补齐 */
 html.dark .login-form,
 html.dark .register-form {
   background: var(--el-bg-color-overlay);

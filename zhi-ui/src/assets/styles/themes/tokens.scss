@@ -1,0 +1,190 @@
+/**
+ * ZhiBlog 共享设计令牌（原 Mo-Blog 主题的色板与基础样式；主题切换已移除）
+ *
+ * 变量命名规范（前缀保留历史命名）：
+ * - --mo-p*: 主色色阶（由 blog_setting.theme_color 派生）
+ * - --mo-n*: 中性色
+ * - --mo-a*: 强调色
+ * - --mo-r*: 圆角
+ * - --mo-shadow*: 阴影
+ * - --mo-font-*: 字体
+ *
+ * 深色模式：由 html.dark 下的 --el-* 变量统一驱动。
+ */
+
+:root {
+  --mo-p50: #f0fdfa;
+  --mo-p100: #ccfbf1;
+  --mo-p200: #99f6e4;
+  --mo-p300: #5eead4;
+  --mo-p400: #2dd4bf;
+  --mo-p500: #0d9488;
+  --mo-p600: #0f766e;
+  --mo-p700: #115e59;
+  --mo-p800: #134e4a;
+  --mo-p900: #042f2e;
+  --mo-n0: #ffffff;
+  --mo-n50: #fafaf9;
+  --mo-n100: #f5f5f4;
+  --mo-n200: #e7e5e4;
+  --mo-n300: #d6d3d1;
+  --mo-n400: #a8a29e;
+  --mo-n500: #78716c;
+  --mo-n600: #57534e;
+  --mo-n700: #44403c;
+  --mo-n800: #292524;
+  --mo-n900: #1c1917;
+  --mo-a50: #fdf2f8;
+  --mo-a100: #fce7f3;
+  --mo-a200: #fbcfe8;
+  --mo-a400: #f472b6;
+  --mo-a500: #ec4899;
+  --mo-a600: #db2777;
+  --mo-success: #10b981;
+  --mo-warning: #f59e0b;
+  --mo-danger: #ef4444;
+  --mo-info: #3b82f6;
+  /* 字体分工：界面无衬线，文章正文/标题衬线，代码等宽。
+     UI 使用系统中文字体，保证后台表格、表单和导航在高密度下清晰；
+     阅读层用本地可用的衬线回退，不加载不存在的 Web Font。 */
+  --mo-font-ui:
+    'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', system-ui,
+    sans-serif;
+  --mo-font-reading:
+    Georgia, 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
+  /* 兼容旧组件：新代码优先使用 --mo-font-ui / --mo-font-reading */
+  --mo-font-serif: var(--mo-font-reading);
+  /* Element Plus 控件（按钮、输入框、表格、分页）跟随界面无衬线 */
+  --el-font-family: var(--mo-font-ui);
+  --mo-font-mono: 'Fira Code', Consolas, monospace;
+  --mo-r-sm: 6px;
+  --mo-r-md: 8px;
+  --mo-r-lg: 12px;
+  --mo-r-xl: 16px;
+  --mo-r-full: 9999px;
+  --mo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --mo-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --mo-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  /* 字号刻度。用 rem 而非 px：根字号（16px）全库未被改动，默认下 rem 与 px 等价，
+     但 rem 能让「用户调大浏览器默认字号」时文字跟着放大；若这里写 px，现有那批
+     rem 字号会丢掉缩放能力。刻度外的手工值（13px/0.9rem/22px…）暂不归并，
+     上限由 design-source-contract.test.ts 的棘轮守住，只降不升。 */
+  --mo-fs-xs: 0.75rem;
+  --mo-fs-sm: 0.875rem;
+  --mo-fs-md: 1rem;
+  --mo-fs-lg: 1.125rem;
+  --mo-fs-xl: 1.25rem;
+  --mo-fs-2xl: 1.5rem;
+  --mo-fs-3xl: 1.75rem;
+  --mo-fs-4xl: 2rem;
+  --mo-fs-5xl: 2.5rem;
+  --mo-fs-6xl: 3rem;
+  --mo-fs-7xl: 4rem;
+  /* 间距刻度。刻意用 px：间距不该随字号缩放，用 rem 会让调大字号的用户
+     布局被撑开甚至溢出。同样是「只在刻度上的值才走令牌」。 */
+  --mo-sp-1: 4px;
+  --mo-sp-2: 8px;
+  --mo-sp-3: 12px;
+  --mo-sp-4: 16px;
+  --mo-sp-5: 20px;
+  --mo-sp-6: 24px;
+  --mo-sp-7: 32px;
+  --mo-sp-8: 40px;
+  --mo-sp-9: 48px;
+  --mo-sp-10: 64px;
+  --mo-sp-11: 80px;
+  --mo-sp-12: 96px;
+  /* 页面骨架：固定导航避让、左右留白与内容宽度。
+     宽度映射（新增页面按类型选，不再手写数值）：
+     - wide 1200：首页、分类/标签总览与详情
+     - standard 1000：关于等个人资料页
+     - narrow 880：搜索、归档、自定义页、协议、作者页
+     - reading 1240：文章详情三栏（正文仍限制 680） */
+  --mo-page-pad-top: 84px;
+  --mo-page-pad-x: 24px;
+  --mo-page-pad-bottom: 72px;
+  --mo-page-width-narrow: 880px;
+  --mo-page-width-standard: 1000px;
+  --mo-page-width-wide: 1200px;
+  /* 文章详情三栏布局（目录 / 正文 / 侧栏）；正文自身仍限制 680px */
+  --mo-page-width-reading: 1240px;
+  /* 二级页面统一标题尺度：移动端 28px，桌面端 48px，中间随视口平滑缩放 */
+  --mo-page-title-size: clamp(var(--mo-fs-3xl), 4vw, var(--mo-fs-6xl));
+  /* 首页编辑式 hero 标题：比二级页面略大，但不使用装饰性渐变 */
+  --mo-home-title-size: clamp(var(--mo-fs-4xl), 5vw, var(--mo-fs-7xl));
+  /* 认证页：登录/注册/找回密码共用同一张卡片尺度与页面底色 */
+  --mo-auth-card-width: 420px;
+  --mo-auth-card-padding: var(--mo-sp-7);
+  --mo-auth-card-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  --mo-auth-page-bg: var(--mo-n50);
+  /* TagsView 标签栏变量 - 全局默认值（浅色模式） */
+  --tags-bg: #fff;
+  --tags-item-border: #d8dce5;
+  --tags-item-text: #495060;
+  --tags-item-bg: #fff;
+  --tags-item-hover: #eee;
+  --tags-close-hover: #b4bccc;
+}
+
+/* ==================== 深色模式全局变量 ==================== */
+html.dark {
+  /* TagsView 标签栏变量 - 深色模式 */
+  --tags-bg: #1d1e1f;
+  --tags-item-border: #434343;
+  --tags-item-text: #e5e8eb;
+  --tags-item-bg: #1d1e1f;
+  --tags-item-hover: #2a2a2a;
+  --tags-close-hover: #909399;
+
+  /* 默认主题深色模式 Element Plus 变量（Tech Blue 深蓝系） */
+  --el-bg-color: #141414;
+  --el-bg-color-page: #0a0a0a;
+  --el-bg-color-overlay: #1d1e1f;
+  --el-text-color-primary: #e5e8eb;
+  --el-text-color-regular: #cfd3dc;
+  --el-text-color-secondary: #a3a8ad;
+  --el-text-color-placeholder: #8d949e;
+  --el-border-color: #3f3f46;
+  --el-border-color-light: #3f3f46;
+  --el-border-color-lighter: #4b4b52;
+  --el-border-color-extra-light: #4b4b52;
+  --el-border-color-dark: #2a2a2a;
+  --el-border-color-darker: #1d1e1f;
+  --el-fill-color: #2a2a2a;
+  --el-fill-color-light: #27272a;
+  --el-fill-color-lighter: #2f2f33;
+  --el-fill-color-extra-light: #2f2f33;
+  --el-fill-color-dark: #1d1e1f;
+  --el-fill-color-darker: #141414;
+  --el-box-shadow: 0 12px 32px 4px rgba(0, 0, 0, 0.36);
+  --el-box-shadow-light: 0 12px 32px 4px rgba(0, 0, 0, 0.36);
+  --el-box-shadow-lighter: 0 12px 32px 4px rgba(0, 0, 0, 0.36);
+  --el-box-shadow-dark: 0 12px 32px 4px rgba(0, 0, 0, 0.36);
+
+  /* 修复深色模式下 common 元素的样式 */
+  aside {
+    background: transparent;
+  }
+
+  /* 状态栏（草稿/已删除）：中性灰，不在主题色板内 */
+  .sub-navbar.draft,
+  .sub-navbar.deleted {
+    background: #4a4a4a;
+  }
+}
+
+/* ===== 博客前台 Element 主色桥接 =====
+   公共页面（.blog-layout / 认证页）统一使用 blog_setting.theme_color 派生的主色，
+   避免 Element 控件与 --mo-p* 装饰色不一致。Element Plus 依赖以下派生色，一起覆盖。 */
+.blog-layout,
+body.blog-theme,
+.mo-auth-page {
+  --el-color-primary: var(--mo-p600);
+  --el-color-primary-light-3: color-mix(in srgb, var(--mo-p600) 70%, #ffffff);
+  --el-color-primary-light-5: color-mix(in srgb, var(--mo-p600) 50%, #ffffff);
+  --el-color-primary-light-7: color-mix(in srgb, var(--mo-p600) 30%, #ffffff);
+  --el-color-primary-light-8: color-mix(in srgb, var(--mo-p600) 20%, #ffffff);
+  --el-color-primary-light-9: color-mix(in srgb, var(--mo-p600) 10%, #ffffff);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--mo-p600) 80%, #000000);
+  /* --mo-on-primary 由 utils/theme.ts 按主色对比度动态计算，不在这里写死 */
+}

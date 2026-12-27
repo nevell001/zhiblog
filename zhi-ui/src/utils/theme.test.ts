@@ -1,16 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
-  APP_THEME_STORAGE_KEY,
-  applyAppTheme,
-  applyMoBlogPalette,
-  buildMoBlogPalette,
+  applyThemePalette,
+  buildThemePalette,
   ensureReadablePrimary,
   normalizeHexColor,
   getDarkColor,
   getLightColor,
   handleThemeStyle,
   hexToRgb,
-  normalizeAppTheme,
   readableOnPrimary,
   rgbToHex
 } from './theme'
@@ -109,7 +106,7 @@ describe('theme 工具测试', () => {
       expect(readableOnPrimary('#00d4ff')).toBe('#06272e')
     })
 
-    it('深色主色（Mo-Blog 竹青）应该选白色文字', () => {
+    it('深色主色（竹青）应该选白色文字', () => {
       expect(readableOnPrimary('#0f766e')).toBe('#ffffff')
     })
 
@@ -132,7 +129,7 @@ describe('theme 工具测试', () => {
         )
         return (lighter + 0.05) / (darker + 0.05)
       }
-      // EP 默认蓝、Tech Blue 亮青（默认主题深浅两态）、Mo-Blog 竹青（--mo-p600）
+      // EP 默认蓝、Tech Blue 亮青（默认主题深浅两态）、竹青（--mo-p600）
       for (const primary of ['#409eff', '#00d4ff', '#0f766e']) {
         expect(contrast(readableOnPrimary(primary), primary)).toBeGreaterThanOrEqual(4.5)
       }
@@ -207,37 +204,6 @@ describe('theme 工具测试', () => {
     })
   })
 
-  describe('app theme helpers', () => {
-    it('应该把未知主题归一化为 default', () => {
-      expect(normalizeAppTheme('mo-blog')).toBe('mo-blog')
-      expect(normalizeAppTheme('default')).toBe('default')
-      expect(normalizeAppTheme('unknown')).toBe('default')
-      expect(normalizeAppTheme(undefined)).toBe('default')
-    })
-
-    it('应该在根节点挂载 mo-blog class 并持久化', () => {
-      const root = createRootStub()
-      const storage = window.localStorage
-      storage.clear()
-
-      applyAppTheme('mo-blog', root, storage)
-
-      expect(root.classList.contains('theme-mo-blog')).toBe(true)
-      expect(storage.getItem(APP_THEME_STORAGE_KEY)).toBe('mo-blog')
-    })
-
-    it('应该切回 default 并移除 mo-blog class', () => {
-      const root = createRootStub()
-      root.classList.add('theme-mo-blog')
-      const storage = window.localStorage
-
-      applyAppTheme('default', root, storage)
-
-      expect(root.classList.contains('theme-mo-blog')).toBe(false)
-      expect(storage.getItem(APP_THEME_STORAGE_KEY)).toBe('default')
-    })
-  })
-
   describe('ensureReadablePrimary 对比度兜底', () => {
     it('过浅主色压暗到白底 ≥4.5:1，达标色原样返回', () => {
       expect(ensureReadablePrimary('#409eff')).toBe('#3179c4')
@@ -256,7 +222,7 @@ describe('theme 工具测试', () => {
     })
 
     it('选中的颜色就是 p600，浅阶混白、深阶混黑，并派生出 3 个深色变量', () => {
-      const palette = buildMoBlogPalette('#1d4ed8')!
+      const palette = buildThemePalette('#1d4ed8')!
       expect(palette['--mo-p600']).toBe('#1d4ed8')
       expect(palette['--mo-p50']).toBe(getLightColor('#1d4ed8', 0.92))
       expect(palette['--mo-p500']).toBe(getLightColor('#1d4ed8', 0.16))
@@ -265,18 +231,18 @@ describe('theme 工具测试', () => {
       expect(palette['--mo-p300-dark']).toBe(getLightColor('#1d4ed8', 0.65))
     })
 
-    it('默认竹青返回 null：保留 mo-blog.scss 里手调过的 Teal 色阶', () => {
-      expect(buildMoBlogPalette('#0f766e')).toBeNull()
-      expect(buildMoBlogPalette('#0F766E')).toBeNull()
+    it('默认竹青返回 null：保留 tokens.scss 里手调过的 Teal 色阶', () => {
+      expect(buildThemePalette('#0f766e')).toBeNull()
+      expect(buildThemePalette('#0F766E')).toBeNull()
     })
 
-    it('applyMoBlogPalette 写入自定义色、默认色则清掉内联变量', () => {
+    it('applyThemePalette 写入自定义色、默认色则清掉内联变量', () => {
       mockStyle.setProperty.mockClear()
       mockStyle.removeProperty.mockClear()
-      applyMoBlogPalette('#1d4ed8')
+      applyThemePalette('#1d4ed8')
       expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-p600', '#1d4ed8')
       expect(mockStyle.setProperty).toHaveBeenCalledWith('--mo-p50-dark', 'rgba(29, 78, 216, 0.15)')
-      applyMoBlogPalette('#0f766e')
+      applyThemePalette('#0f766e')
       expect(mockStyle.removeProperty).toHaveBeenCalledWith('--mo-p600')
       expect(mockStyle.removeProperty).toHaveBeenCalledWith('--mo-p50-dark')
     })

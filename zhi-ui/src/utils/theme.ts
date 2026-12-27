@@ -1,46 +1,11 @@
-export type AppTheme = 'default' | 'mo-blog'
+// 主题色工具：由 blog_setting.theme_color 派生 --mo-p* 色阶与 Element Plus 变量。
+// --mo-* 是历史沿用的设计令牌前缀；应用主题切换已移除。
 
-export const APP_THEME_STORAGE_KEY = 'app-theme'
+/** 默认主色：与 tokens.scss 里的 --mo-p600 一致（手调过的 Teal 色阶） */
+export const DEFAULT_THEME_PRIMARY = '#0f766e'
 
-const APP_THEMES: AppTheme[] = ['default', 'mo-blog']
-const MO_BLOG_CLASS = 'theme-mo-blog'
-
-export function normalizeAppTheme(value: unknown): AppTheme {
-  return APP_THEMES.includes(value as AppTheme) ? (value as AppTheme) : 'default'
-}
-
-export function getStoredAppTheme(storage: Storage | undefined = localStorage): AppTheme {
-  try {
-    return normalizeAppTheme(storage?.getItem(APP_THEME_STORAGE_KEY))
-  } catch {
-    return 'default'
-  }
-}
-
-export function applyAppTheme(
-  theme: AppTheme,
-  root: HTMLElement = document.documentElement,
-  storage: Storage | undefined = localStorage
-): void {
-  const nextTheme = normalizeAppTheme(theme)
-  root.classList.remove(MO_BLOG_CLASS)
-
-  if (nextTheme === 'mo-blog') {
-    root.classList.add(MO_BLOG_CLASS)
-  }
-
-  try {
-    storage?.setItem(APP_THEME_STORAGE_KEY, nextTheme)
-  } catch {
-    // Storage can be unavailable in private mode or tests; class application still matters.
-  }
-}
-
-/** Mo-Blog 默认主色：与 mo-blog.scss 里的 --mo-p600 一致（手调过的 Teal 色阶） */
-export const MO_BLOG_DEFAULT_PRIMARY = '#0f766e'
-
-/** 由 theme_color 派生的 Mo-Blog 色阶变量（浅色 10 阶 + 深色 3 个覆写） */
-const MO_BLOG_PALETTE_VARS = [
+/** 由 theme_color 派生的设计色阶变量（浅色 10 阶 + 深色 3 个覆写） */
+const THEME_PALETTE_VARS = [
   '--mo-p50',
   '--mo-p100',
   '--mo-p200',
@@ -69,15 +34,15 @@ export function normalizeHexColor(value: unknown): string | null {
 }
 
 /**
- * 由主题色生成 Mo-Blog 的 10 阶色板。
+ * 由主题色生成 --mo-p* 的 10 阶色板。
  *
  * 约定：选中的颜色就是 --mo-p600（主色），浅阶混白、深阶混黑；
  * 深色模式的 3 个重映射变量另出。默认竹青返回 null——
- * 它用 mo-blog.scss 里手调过的 Teal 色阶，不应被混色公式覆盖。
+ * 它用 tokens.scss 里手调过的 Teal 色阶，不应被混色公式覆盖。
  */
-export function buildMoBlogPalette(theme: string): Record<string, string> | null {
+export function buildThemePalette(theme: string): Record<string, string> | null {
   const normalized = normalizeHexColor(theme)
-  if (!normalized || normalized === MO_BLOG_DEFAULT_PRIMARY) return null
+  if (!normalized || normalized === DEFAULT_THEME_PRIMARY) return null
   // 过浅的颜色统一压暗到白底 ≥4.5:1；暗色原样返回
   const color = ensureReadablePrimary(normalized)
   const [r, g, b] = hexToRgb(color)
@@ -101,11 +66,11 @@ export function buildMoBlogPalette(theme: string): Record<string, string> | null
 }
 
 /** 把 theme_color 写入/清除 documentElement 上的 --mo-p* 内联变量 */
-export function applyMoBlogPalette(theme: string): void {
+export function applyThemePalette(theme: string): void {
   const style = document.documentElement.style
-  const palette = buildMoBlogPalette(theme)
+  const palette = buildThemePalette(theme)
   if (!palette) {
-    for (const name of MO_BLOG_PALETTE_VARS) {
+    for (const name of THEME_PALETTE_VARS) {
       style.removeProperty(name)
     }
     return
@@ -123,7 +88,7 @@ export function handleThemeStyle(theme: string): void {
   }
   // 过浅的主色自动压暗到白底文字 ≥4.5:1，再派生整条色阶与 Element 变体
   theme = ensureReadablePrimary(theme)
-  applyMoBlogPalette(theme)
+  applyThemePalette(theme)
   document.documentElement.style.setProperty('--el-color-primary', theme)
   for (let i = 1; i <= 9; i++) {
     document.documentElement.style.setProperty(
@@ -165,9 +130,9 @@ function contrastRatio(foreground: number[], background: number[]): number {
 /**
  * 主色上的可读前景色。
  *
- * 默认主题的主色偏亮（Element Plus 默认 #409eff、Tech Blue 深色 #00d4ff），
- * 白字对比度只有 2.78:1 / 1.77:1；Mo-Blog 主题的竹青（#0f766e / #0d9488）
- * 则相反，白字更清楚。这里取两者中对比度更高的一个，避免任何一侧被改坏。
+ * 亮色主色（例如 #409eff）配白字可能不达 AA；
+ * 深色主色（例如竹青 #0f766e）白字更清楚。
+ * 这里取两者中对比度更高的一个，避免任何一侧被改坏。
  */
 export function readableOnPrimary(theme: string): string {
   const background = hexToRgb(theme)

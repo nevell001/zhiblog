@@ -213,20 +213,6 @@
               <span class="setting-tip">「跟随系统」会随操作系统的深/浅色偏好自动切换</span>
             </el-form-item>
 
-            <el-form-item label="应用主题">
-              <el-radio-group :model-value="settingsStore.appTheme" @change="handleAppThemeChange">
-                <el-radio-button
-                  v-for="option in appThemeOptions"
-                  :key="option.value"
-                  :data-app-theme="option.value"
-                  :label="option.value"
-                >
-                  {{ option.label }}
-                </el-radio-button>
-              </el-radio-group>
-              <span class="setting-tip">切换后自动记住当前浏览器的后台布局主题</span>
-            </el-form-item>
-
             <el-form-item label="主题颜色" prop="theme_color">
               <div class="theme-color-control">
                 <el-color-picker
@@ -259,28 +245,6 @@
               />
               <span class="setting-tip">首页文章列表每页显示多少篇（含头条），默认 5</span>
             </el-form-item>
-
-            <div class="theme-preview-grid">
-              <button
-                v-for="option in appThemeOptions"
-                :key="option.value"
-                type="button"
-                class="theme-preview-card"
-                :class="[{ active: settingsStore.appTheme === option.value }, option.value]"
-                @click="handleAppThemeChange(option.value)"
-              >
-                <span class="theme-preview-title">{{ option.label }}</span>
-                <span class="theme-preview-desc">{{ option.description }}</span>
-                <span class="theme-preview-surface">
-                  <span class="theme-preview-sidebar"></span>
-                  <span class="theme-preview-content">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </span>
-                </span>
-              </button>
-            </div>
           </el-form>
         </el-tab-pane>
 
@@ -527,12 +491,7 @@ import { checkPermi } from '@/utils/permission'
 import BackupPanel from './BackupPanel.vue'
 import { ref, computed, onMounted, getCurrentInstance, watch } from 'vue'
 import { useSettingsStore, type ThemeMode } from '@/stores/settings'
-import {
-  MO_BLOG_DEFAULT_PRIMARY,
-  handleThemeStyle,
-  normalizeHexColor,
-  type AppTheme
-} from '@/utils/theme'
+import { DEFAULT_THEME_PRIMARY, handleThemeStyle, normalizeHexColor } from '@/utils/theme'
 import { ElMessage } from '@/plugins/element-plus-service'
 import {
   Link as LinkIcon,
@@ -577,11 +536,6 @@ const mailForm = ref({
 })
 const mailSaving = ref(false)
 const mailTesting = ref(false)
-
-const appThemeOptions: { label: string; value: AppTheme; description: string }[] = [
-  { label: '默认主题', value: 'default', description: '保留管理后台的默认布局和交互习惯' },
-  { label: 'Mo-Blog', value: 'mo-blog', description: '与前台博客一致的低饱和竹青、石色背景风格' }
-]
 
 const themeModeOptions: { label: string; value: ThemeMode }[] = [
   { label: '跟随系统', value: 'system' },
@@ -706,7 +660,7 @@ const defaultSettings: Record<string, any> = {
   seo_robots: 'index,follow',
   seo_favicon: '',
   // 主题
-  theme_color: MO_BLOG_DEFAULT_PRIMARY,
+  theme_color: DEFAULT_THEME_PRIMARY,
   page_size: 5,
   // 功能开关
   comment_enabled: true,
@@ -801,7 +755,7 @@ watch(tabTitle, newVal => {
 
 // theme_color 只来自 blog_setting，与后台布局自己的 theme（localStorage）互不同步；
 // 否则打开这个页面会把后台布局主题当成博客主题写回，两处各说各话。
-let lastValidThemeColor = MO_BLOG_DEFAULT_PRIMARY
+let lastValidThemeColor = DEFAULT_THEME_PRIMARY
 
 function handleThemeColorChange(value: unknown) {
   const nextColor = normalizeHexColor(value)
@@ -813,22 +767,6 @@ function handleThemeColorChange(value: unknown) {
   settingsMap.value.theme_color = nextColor
   lastValidThemeColor = nextColor
   handleThemeStyle(nextColor)
-}
-
-function handleAppThemeChange(value: unknown) {
-  const nextTheme: AppTheme = value === 'mo-blog' ? 'mo-blog' : 'default'
-  settingsStore.setAppTheme(nextTheme)
-
-  if (
-    nextTheme === 'mo-blog' &&
-    (!settingsMap.value.theme_color ||
-      settingsMap.value.theme_color === '#409EFF' ||
-      settingsMap.value.theme_color === '#409eff')
-  ) {
-    settingsMap.value.theme_color = MO_BLOG_DEFAULT_PRIMARY
-  }
-
-  handleThemeColorChange(settingsMap.value.theme_color)
 }
 
 function handleThemeModeChange(mode: unknown) {
@@ -1336,170 +1274,6 @@ html.dark .blog-setting-card {
   color: var(--el-text-color-secondary, #909399);
   font-size: var(--el-font-size-extra-small);
   line-height: 1.5;
-}
-
-.theme-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--mo-sp-4);
-  margin-top: var(--mo-sp-2);
-}
-
-.theme-preview-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mo-sp-2);
-  width: 100%;
-  padding: var(--mo-sp-4);
-  text-align: left;
-  cursor: pointer;
-  background: var(--el-bg-color-overlay, #ffffff);
-  border: 1px solid var(--el-border-color-light, #e5e7eb);
-  border-radius: 8px;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-
-.theme-preview-card:hover,
-.theme-preview-card.active {
-  border-color: var(--el-color-primary, #409eff);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-  transform: translateY(-1px);
-}
-
-.theme-preview-title {
-  color: var(--el-text-color-primary, #303133);
-  font-size: var(--el-font-size-base);
-  font-weight: 700;
-}
-
-.theme-preview-desc {
-  min-height: 36px;
-  color: var(--el-text-color-secondary, #606266);
-  font-size: var(--el-font-size-extra-small);
-  line-height: 1.5;
-}
-
-.theme-preview-surface {
-  display: grid;
-  grid-template-columns: 42px 1fr;
-  gap: var(--mo-sp-2);
-  height: 86px;
-  padding: var(--mo-sp-2);
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-}
-
-.theme-preview-sidebar {
-  background: #1f2937;
-  border-radius: 4px;
-}
-
-.theme-preview-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mo-sp-2);
-}
-
-.theme-preview-content span {
-  display: block;
-  height: 12px;
-  background: #e2e8f0;
-  border-radius: 4px;
-}
-
-.theme-preview-content span:first-child {
-  width: 64%;
-  background: var(--el-color-primary-light-7, #99f6e4);
-}
-
-.theme-preview-card.mo-blog .theme-preview-surface {
-  background: #f8f7f4;
-  border-color: #dedbd2;
-}
-
-.theme-preview-card.mo-blog .theme-preview-sidebar {
-  background: #2f3a4a;
-}
-
-.theme-preview-card.mo-blog .theme-preview-content span:first-child {
-  background: #99f6e4;
-}
-
-/* 表单 */
-.el-form {
-  padding: 0;
-  background-color: transparent;
-}
-
-:deep(.el-form-item__label) {
-  color: var(--el-text-color-primary, #303133);
-  font-weight: 700;
-}
-
-.el-form-item {
-  margin-bottom: var(--mo-sp-5);
-}
-
-/* 暗色主题 */
-html.dark .theme-preview-card {
-  background: var(--el-bg-color-overlay, #1d1e1f);
-  border-color: var(--el-border-color-light, #3f3f46);
-}
-
-html.dark .theme-preview-card:hover,
-html.dark .theme-preview-card.active {
-  border-color: var(--el-color-primary, #0f766e);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-}
-
-html.dark .theme-preview-title {
-  color: var(--el-text-color-primary, #e5e8eb);
-}
-
-html.dark .theme-preview-desc {
-  color: var(--el-text-color-secondary, #a3a8ad);
-}
-
-/* 默认深色主题预览：zinc 色阶不在 --mo-* 色板内，保留字面量 */
-html.dark .theme-preview-surface {
-  background: #27272a;
-  border-color: #3f3f46;
-}
-
-/* 默认深色侧边栏预览 */
-html.dark .theme-preview-sidebar {
-  background: #1f2937;
-}
-
-/* 默认深色内容条预览 */
-html.dark .theme-preview-content span {
-  background: #3f3f46;
-}
-
-html.dark .theme-preview-content span:first-child {
-  background: rgba(15, 118, 110, 0.3);
-}
-
-/* Mo-Blog 深色主题预览：用 --mo-n* 令牌（:root 作用域下解析为棕色色阶原值） */
-html.dark .theme-preview-card.mo-blog .theme-preview-surface {
-  background: var(--mo-n800);
-  border-color: var(--mo-n700);
-}
-
-html.dark .theme-preview-card.mo-blog .theme-preview-sidebar {
-  background: var(--mo-n900);
-}
-
-html.dark .theme-preview-card.mo-blog .theme-preview-content span {
-  background: var(--mo-n700);
-}
-
-html.dark .theme-preview-card.mo-blog .theme-preview-content span:first-child {
-  background: rgba(13, 148, 136, 0.3);
 }
 
 html.dark .feature-card {

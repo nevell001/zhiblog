@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
  *   n0 / n50 / n800 / n900  → 背景色（深色下是深色！）
  *   n100 / n200 / n600      → 主文字色
  *   n300 / n400 / n500      → 次要文字色
- *   p300 / p500             → 主题主色（默认主题 = --el-color-primary，Mo-Blog = #5eead4）
+ *   p300 / p500             → 主题主色（由 theme_color 派生）
  *   p600 / p700 / p800 / p900 → 不参与重映射，仍是浅色主题的深竹青
  *
  * 因此在 `html.dark` 规则里把「背景色阶」或「未重映射的深色强调色」当作 `color` 用，

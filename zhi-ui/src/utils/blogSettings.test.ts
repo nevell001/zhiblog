@@ -23,7 +23,6 @@ describe('blogSettings 工具', () => {
     vi.clearAllMocks()
     localStorage.clear()
     document.documentElement.removeAttribute('style')
-    document.documentElement.classList.remove('theme-mo-blog')
     setActivePinia(createPinia())
     vi.mocked(getConfigKey).mockImplementation(async key => ({
       configKey: key,

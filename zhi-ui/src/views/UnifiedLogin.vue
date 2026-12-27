@@ -372,23 +372,13 @@ onMounted(() => {
 }
 
 /* 选中态只改 --unified-switch-* 钩子，由上面的浅色规则消费，避免再叠一层
-   !important。两种主题的胶囊底色不同：Mo-Blog 用与容器同系的 n700 + n100 文字；
-   默认主题（EP 灰阶）的容器已经是 n700，胶囊再用 n700 就看不出选中态，
-   改走更深的页面底色 n900。 */
+   !important。深色下容器已是 n700，胶囊改用更深的页面底色 n900 才看得出选中态。 */
 html.dark .switch-item.active {
   --unified-switch-active-color: var(--mo-n100);
   --unified-switch-active-bg: var(--mo-n900);
   --unified-switch-active-shadow: none;
 }
-
-html.dark.theme-mo-blog .switch-item.active {
-  --unified-switch-active-color: var(--mo-n100);
-  --unified-switch-active-bg: var(--mo-n700);
-  --unified-switch-active-shadow: none;
-}
-
-html.dark .auth-switch,
-html.dark.theme-mo-blog .auth-switch {
+html.dark .auth-switch {
   background: var(--mo-n700, #292524) !important;
 }
 
@@ -501,10 +491,7 @@ html.dark.theme-mo-blog .auth-switch {
 }
 
 /* ===== 深色模式 =====
-   统一走 --mo-* 令牌：theme-dark.css 会在 .mo-auth-page 上反转色阶，
-   默认主题解析到 --el-*（Tech Blue 深蓝系），Mo-Blog 主题解析到棕色系。
-   这里此前每个属性都写成一对「html.dark 字面棕色 + html.dark.theme-mo-blog 令牌」，
-   等于把 Mo-Blog 的配色硬塞进默认主题；合并后两条规则变成一条。 */
+   统一走 --mo-* 令牌：theme-dark.css 会在 .mo-auth-page 上反转色阶。 */
 
 html.dark .mo-auth-page {
   background: var(--mo-n900);

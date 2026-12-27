@@ -821,8 +821,7 @@ watch(
 }
 
 /* ===== 深色模式：博文详情页 =====
-   默认主题深色映射到 --el-* 变量（Tech Blue 深蓝），Mo-Blog 深色恢复棕色色阶。
-   所有引用 --mo-n* 的亮色/深色覆盖规则自动适配。 */
+   深色映射到 --el-* 变量，所有引用 --mo-n* 的覆盖规则自动适配。 */
 html.dark .article-detail-container {
   background: var(--el-bg-color);
   color: var(--el-text-color-primary);
@@ -840,28 +839,6 @@ html.dark .mo-article-page {
   --mo-n100: var(--el-text-color-primary);
   background: var(--el-bg-color);
   color: var(--el-text-color-primary);
-}
-
-/* Mo-Blog 主题深色：恢复棕色色阶 */
-html.dark.theme-mo-blog .article-detail-container {
-  /* 容器在 .mo-article-page 重映射作用域之外，取到的是浅色阶的原始值：
-     n900 = #1c1917、n300 = #d6d3d1，与原写死值全等。 */
-  color: var(--mo-n300);
-}
-
-html.dark.theme-mo-blog .mo-article-page {
-  --mo-n900: #1c1917;
-  --mo-n800: #292524;
-  --mo-n700: #44403c;
-  --mo-n600: #d6d3d1;
-  --mo-n500: #a8a29e;
-  /* 次要文字色，深色下必须保持浅灰（原 #78716c/#57534e 比背景还深） */
-  --mo-n400: #a8a29e;
-  --mo-n300: #a8a29e;
-  --mo-n200: #d6d3d1;
-  --mo-n100: #f5f5f4;
-  background: var(--mo-n900);
-  color: var(--mo-n200);
 }
 
 /* 特殊覆盖 */
@@ -928,8 +905,7 @@ html.dark .mo-article-page .toc :deep(.article-toc) {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
-/* 强调色文字：浅色用 p700（p300 在浅底只有 ≈1.9:1），深色回到 p300
-   （默认主题=主色，Mo-Blog=#5eead4） */
+/* 强调色文字：浅色用 p700（p300 在浅底只有 ≈1.9:1），深色回到 p300 */
 html.dark .mo-article-page .toc :deep(.toc-item:hover),
 html.dark .mo-article-page .toc :deep(.toc-item-active),
 html.dark .mo-article-page .content-body :deep(code),
@@ -952,9 +928,7 @@ html.dark .mo-article-page .article-actions :deep(.el-button.is-plain:hover) {
 }
 
 html.dark .mo-article-page .btn-primary {
-  /* 默认主题深色下 --mo-p600 被重映射成主色（#00d4ff），白字只有 1.77:1；
-     --mo-on-primary 按主题给出配对前景（默认 #06272e，Mo-Blog 仍是白色）。
-     浅色不动：那里 p600 = #0f766e，白字 7:1 才是对的。 */
+  /* 深色下 --mo-p600 被重映射成主色，--mo-on-primary 按实际主色对比度给出配对前景。 */
   color: var(--mo-on-primary);
 }
 
@@ -1053,7 +1027,7 @@ html.dark .mo-article-page .content-body :deep(li) {
   font-weight: 600;
 }
 
-/* n700 在深色作用域被重映射成描边色（默认主题 #3f3f46 / Mo-Blog #44403c），
+/* n700 在深色作用域被重映射成描边色，
    拿来当文字色只有 1.6~1.7:1，「目录」标题在深色下几乎看不见。 */
 html.dark .mo-article-page .toc :deep(.toc-title) {
   color: var(--mo-n100);
@@ -1591,11 +1565,6 @@ html.dark .mo-article-page .reply-item + .reply-item {
 
 html.dark .article-detail-container {
   background: var(--el-bg-color);
-}
-
-html.dark.theme-mo-blog .article-detail-container {
-  /* 容器继承的是浅色阶：--mo-n900 在 :root / html.theme-mo-blog 里都是 #1c1917 */
-  background: var(--mo-n900);
 }
 
 .mo-article-page .article-cover img {

@@ -468,15 +468,9 @@ const goToHome = () => {
     0 0 0 3px var(--mo-p50);
 }
 
-/* ===== 深色模式 =====
-   默认深色模式：使用直接颜色值
-   Mo-Blog 主题深色模式：使用 CSS 变量 */
+/* ===== 深色模式 ===== */
 
 html.dark .mo-auth-page {
-  background: var(--mo-bg);
-}
-
-html.dark.theme-mo-blog .mo-auth-page {
   background: var(--mo-bg);
 }
 
@@ -487,29 +481,16 @@ html.dark .forgot-password-card {
     0 18px 45px rgba(0, 0, 0, 0.25),
     0 1px 2px rgba(0, 0, 0, 0.2);
 }
-
-html.dark.theme-mo-blog .forgot-password-card {
-  background: var(--mo-bg-card);
-  border-color: var(--mo-n700);
-}
-
-html.dark .forgot-password-header h1,
-html.dark.theme-mo-blog .forgot-password-header h1 {
+html.dark .forgot-password-header h1 {
   color: var(--mo-n100, #f5f5f4);
 }
-
-html.dark .forgot-password-header p,
-html.dark.theme-mo-blog .forgot-password-header p {
+html.dark .forgot-password-header p {
   color: var(--mo-n400, #78716c);
 }
-
-html.dark .forgot-password-footer .link,
-html.dark.theme-mo-blog .forgot-password-footer .link {
+html.dark .forgot-password-footer .link {
   color: var(--mo-p300, #5eead4);
 }
-
-html.dark .forgot-password-footer .link:hover,
-html.dark.theme-mo-blog .forgot-password-footer .link:hover {
+html.dark .forgot-password-footer .link:hover {
   color: var(--mo-p200, #99f6e4);
 }
 

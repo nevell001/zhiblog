@@ -66,20 +66,6 @@
       </span>
     </div>
 
-    <div class="drawer-item">
-      <span>界面主题</span>
-      <span class="comp-style theme-select">
-        <el-select
-          :model-value="settingsStore.appTheme"
-          size="small"
-          style="width: 112px"
-          @change="appThemeChange"
-        >
-          <el-option label="默认主题" value="default" />
-          <el-option label="Mo-Blog" value="mo-blog" />
-        </el-select>
-      </span>
-    </div>
     <el-divider />
 
     <h3 class="drawer-title">系统布局配置</h3>
@@ -153,7 +139,7 @@ import { getCurrentInstance } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useSettingsStore } from '@/stores/settings'
 import { usePermissionStore } from '@/stores/permission'
-import { APP_THEME_STORAGE_KEY, handleThemeStyle, type AppTheme } from '@/utils/theme'
+import { handleThemeStyle } from '@/utils/theme'
 
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
@@ -197,10 +183,6 @@ function themeChange(val) {
   handleThemeStyle(val)
 }
 
-function appThemeChange(val: AppTheme) {
-  settingsStore.setAppTheme(val)
-}
-
 function handleTheme(val) {
   settingsStore.sideTheme = val
   sideTheme.value = val
@@ -217,8 +199,7 @@ function saveSetting() {
     dynamicTitle: storeSettings.value.dynamicTitle,
     footerVisible: storeSettings.value.footerVisible,
     sideTheme: storeSettings.value.sideTheme,
-    theme: storeSettings.value.theme,
-    appTheme: storeSettings.value.appTheme
+    theme: storeSettings.value.theme
   }
   localStorage.setItem('layout-setting', JSON.stringify(layoutSetting))
   setTimeout(() => proxy.$modal.closeLoading(), 1000)
@@ -227,7 +208,6 @@ function saveSetting() {
 function resetSetting() {
   proxy.$modal.loading('正在清除设置缓存并刷新，请稍候...')
   localStorage.removeItem('layout-setting')
-  localStorage.removeItem(APP_THEME_STORAGE_KEY)
   localStorage.removeItem('admin-theme')
   setTimeout(() => {
     window.location.reload()

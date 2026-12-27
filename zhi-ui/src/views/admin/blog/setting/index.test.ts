@@ -103,7 +103,7 @@ describe('BlogSetting 视图（行为）', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
-    document.documentElement.classList.remove('dark', 'theme-mo-blog')
+    document.documentElement.classList.remove('dark')
     // 返回一行，跳过空结果时的重试；其余键回落到默认值
     listSetting.mockResolvedValue({
       code: 200,
@@ -184,16 +184,12 @@ describe('BlogSetting 视图（行为）', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
-  it('选择 Mo-Blog 应用主题会给 <html> 加上 theme-mo-blog 类', async () => {
+  it('不再提供 Mo-Blog 应用主题入口', async () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const groups = wrapper.findAllComponents(ElRadioGroupStub)
-    // 第二个 el-radio-group 是应用主题
-    groups[1].vm.$emit('change', 'mo-blog')
-    await flushPromises()
-
-    expect(document.documentElement.classList.contains('theme-mo-blog')).toBe(true)
+    expect(wrapper.find('[data-app-theme]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Mo-Blog')
   })
 
   it('挂载时读取邮件服务配置', async () => {

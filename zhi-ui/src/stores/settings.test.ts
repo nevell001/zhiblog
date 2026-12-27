@@ -6,7 +6,6 @@ describe('Settings Store 测试', () => {
   beforeEach(() => {
     localStorage.clear()
     document.documentElement.classList.remove('dark')
-    document.documentElement.classList.remove('theme-mo-blog')
     setActivePinia(createPinia())
   })
 
@@ -15,7 +14,6 @@ describe('Settings Store 测试', () => {
       const store = useSettingsStore()
       expect(store.theme).toBeDefined()
       expect(store.theme).toBe('#0f766e')
-      expect(store.appTheme).toBe('default')
       expect(store.sideTheme).toBeDefined()
       expect(store.showSettings).toBeDefined()
       expect(store.topNav).toBeDefined()
@@ -45,38 +43,12 @@ describe('Settings Store 测试', () => {
       expect(store.theme).toBe('#FF0000')
     })
 
-    it('应该初始化应用主题为持久化值', () => {
+    it('旧的 Mo-Blog 主题偏好不会再生效', () => {
       localStorage.setItem('app-theme', 'mo-blog')
-      const store = useSettingsStore()
-      expect(store.appTheme).toBe('mo-blog')
-    })
-
-    it('应该优先从布局设置中恢复应用主题', () => {
       localStorage.setItem('layout-setting', JSON.stringify({ appTheme: 'mo-blog' }))
       const store = useSettingsStore()
-      expect(store.appTheme).toBe('mo-blog')
-      expect(document.documentElement.classList.contains('theme-mo-blog')).toBe(true)
-    })
-
-    it('应该设置应用主题并同步根节点 class', () => {
-      const store = useSettingsStore()
-      store.setAppTheme('mo-blog')
-      expect(store.appTheme).toBe('mo-blog')
-      expect(document.documentElement.classList.contains('theme-mo-blog')).toBe(true)
-    })
-
-    it('切换主题后应同步 layout-setting，刷新不再回退', () => {
-      // 模拟此前保存过 mo-blog
-      localStorage.setItem('layout-setting', JSON.stringify({ appTheme: 'mo-blog' }))
-      const store = useSettingsStore()
-      store.setAppTheme('default')
-      // 切换后 layout-setting 应同步更新
-      const stored = JSON.parse(localStorage.getItem('layout-setting') || '{}')
-      expect(stored.appTheme).toBe('default')
-      // 模拟刷新：用全新 pinia 实例重新初始化
-      setActivePinia(createPinia())
-      const refreshed = useSettingsStore()
-      expect(refreshed.appTheme).toBe('default')
+      expect((store as unknown as Record<string, unknown>).appTheme).toBeUndefined()
+      expect(document.documentElement.classList.contains('theme-mo-blog')).toBe(false)
     })
 
     it('应该支持切换侧边栏主题', () => {

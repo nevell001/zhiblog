@@ -555,58 +555,37 @@ onUnmounted(() => {
     gap: 0;
   }
 }
-
-:global(html.dark.theme-mo-blog .auth-card),
 :global(html.dark .auth-card) {
   background: var(--mo-bg-card) !important;
   border-color: var(--mo-border, #44403c) !important;
 }
-
-/* 深色下 --mo-n900 被重映射成背景色，直接用作文字色会与卡片同色而隐形，这里显式改回前景色 */
-:global(html.dark.theme-mo-blog .auth-head h2),
 :global(html.dark .auth-head h2),
-:global(html.dark.theme-mo-blog .auth-brand),
 :global(html.dark .auth-brand) {
   color: var(--mo-n100, #f5f5f4) !important;
 }
-
-:global(html.dark.theme-mo-blog .auth-switch),
 :global(html.dark .auth-switch) {
   background: var(--mo-n700) !important;
 }
-
-:global(html.dark.theme-mo-blog .switch-item),
 :global(html.dark .switch-item) {
   color: var(--mo-n300, #57534e) !important;
 }
-
-:global(html.dark.theme-mo-blog .switch-item:hover),
 :global(html.dark .switch-item:hover) {
   color: var(--mo-n100, #f5f5f4) !important;
 }
-
-:global(html.dark.theme-mo-blog .switch-item.active),
 :global(html.dark .switch-item.active) {
   background: var(--mo-n700) !important;
   color: var(--mo-n100, #f5f5f4) !important;
   box-shadow: none !important;
   border-color: transparent !important;
 }
-
-:global(html.dark.theme-mo-blog .auth-submit),
 :global(html.dark .auth-submit) {
   background: var(--mo-p600) !important;
   color: var(--mo-n100, #f5f5f4) !important;
   border-color: transparent !important;
 }
-
-:global(html.dark.theme-mo-blog .auth-footer a),
 :global(html.dark .auth-footer a) {
   color: var(--mo-p300, #5eead4) !important;
 }
-
-/* 深色下 .remember 内的协议链接沿用浅色 p600 会太暗（色阶被重映射），与 auth-footer 链接同口径 */
-:global(html.dark.theme-mo-blog .remember a),
 :global(html.dark .remember a) {
   color: var(--mo-p300, #5eead4);
 }
@@ -617,8 +596,7 @@ onUnmounted(() => {
 }
 
 /* 默认深色下 .el-input__wrapper 的描边：浅色规则用的 --mo-n300 在深色作用域被重映射成
-   次要文字色（#cfd3dc），会画出一条近乎白色的边框，这里换成边框令牌 --mo-n700。
-   Mo-Blog 深色由 theme-dark.css / mo-blog.scss 的同名规则覆盖，值也是 #44403c。 */
+   次要文字色（#cfd3dc），会画出一条近乎白色的边框，这里换成边框令牌 --mo-n700。 */
 html.dark .mo-auth-page :deep(.el-input__wrapper) {
   box-shadow: 0 0 0 1px var(--mo-n700) inset;
 }
@@ -630,8 +608,8 @@ html.dark .mo-auth-page :deep(.el-input__wrapper.is-focus) {
     0 0 0 3px var(--mo-p50);
 }
 
-/* 输入框 / 占位符的深色样式由 theme-dark.css 与 mo-blog.scss 的
-   「Auth 表单」块负责。这里原先还有一批 :global(html.dark :deep(...)) 规则，
+/* 输入框 / 占位符的深色样式由 theme-dark.css 的全局规则负责。
+   这里原先还有一批 :global(html.dark :deep(...)) 规则，
    :deep() 嵌在 :global() 里不会被编译器展开，浏览器把整条选择器当作非法
    规则丢弃（实测 CSSOM 里查不到），删掉不改变任何渲染结果。 */
 </style>

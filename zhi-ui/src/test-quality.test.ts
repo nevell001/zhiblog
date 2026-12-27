@@ -17,7 +17,7 @@ const ROOT = join(__dirname, '..')
 /** 允许保留源码级断言的跨产物契约测试（理由见 AGENTS.md「Tests must assert behaviour」一节）。 */
 const SOURCE_LEVEL_ALLOWLIST = new Set([
   'src/assets/icons/svg-icons.test.ts',
-  'src/assets/styles/themes/mo-blog.test.ts',
+  'src/assets/styles/themes/tokens.test.ts',
   'src/components/ArticleCard.test.ts',
   'src/components/SvgIcon/index.test.ts',
   'src/index-html-loading.test.ts',

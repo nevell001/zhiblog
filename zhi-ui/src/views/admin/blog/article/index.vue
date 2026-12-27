@@ -2447,9 +2447,7 @@ onMounted(async () => {
 }
 
 /* ===== 深色模式：编辑器作用域内映射 mo 中性色阶 =====
-   为与各主题深色配色一致：
-   - 默认主题（后台石墨色）：将 --mo-n* 映射到 --el-* 变量
-   - Mo-Blog 主题（中性深棕）：用棕色色阶反转（特异性更高，覆盖默认） */
+   将 --mo-n* 映射到 Element Plus 的 --el-* 变量，跟随全局深色配色。 */
 
 html.dark .mo-editor-form {
   --mo-n0: var(--el-bg-color-overlay);
@@ -2467,28 +2465,10 @@ html.dark .mo-editor-form {
   --mo-p100: rgba(0, 212, 255, 0.2);
   --mo-p200: rgba(0, 212, 255, 0.3);
   /* 强调色文字：p600 不参与深色重映射（浅色主题的深竹青在深色底上仅 ≈2:1），
-     改为按主题主色即时混出的浅色强调（默认主题=浅青，Mo-Blog=浅靛） */
+     改为按主题主色即时混出的浅色强调 */
   --mo-p300: color-mix(in srgb, var(--el-color-primary) 45%, #ffffff);
   color: var(--mo-n700);
   background: var(--mo-n50);
-}
-
-html.dark.theme-mo-blog .mo-editor-form {
-  --mo-n0: #292524;
-  --mo-n50: #1c1917;
-  --mo-n100: #292524;
-  --mo-n200: #44403c;
-  --mo-n300: #57534e;
-  --mo-n400: #78716c;
-  --mo-n500: #a8a29e;
-  --mo-n600: #d6d3d1;
-  --mo-n700: #e7e5e4;
-  --mo-n800: #f5f5f4;
-  --mo-n900: #fafaf9;
-  --mo-p50: rgba(13, 148, 136, 0.12);
-  --mo-p100: rgba(13, 148, 136, 0.2);
-  --mo-p200: rgba(13, 148, 136, 0.3);
-  --mo-p300: color-mix(in srgb, var(--el-color-primary) 45%, #ffffff);
 }
 
 /* 顶栏 / 工具栏 / 编辑区 / 预览区 / 侧面板背景 */
@@ -2582,7 +2562,7 @@ html.dark .mo-editor-form .editor-preview :deep(blockquote) {
 
 /* 空预览提示 */
 html.dark .mo-editor-form .preview-empty {
-  /* n400 在 Mo-Blog 深色作用域里是深灰 #78716c（3.65:1），改用 n500 */
+  /* n400 在深色作用域里是深灰 #78716c（3.65:1），改用 n500 */
   color: var(--mo-n500);
 }
 
@@ -2619,7 +2599,7 @@ html.dark .mo-editor-form :deep(.el-textarea__inner:focus) {
   box-shadow: 0 0 0 1px var(--mo-p600) inset;
 }
 
-/* Mo-Blog 深色下全局 .el-input__wrapper 会用 --mo-n800（编辑器作用域里是浅色文字令牌）
+/* 全局 .el-input__wrapper 在深色下会用 --mo-n800（编辑器作用域里是浅色文字令牌）
    刷成浅底，编辑器表单必须显式用深色 --mo-n0 覆盖；标题框保持透明。 */
 html.dark .mo-editor-form :deep(.el-input__wrapper),
 html.dark .mo-editor-form :deep(.el-textarea__inner) {

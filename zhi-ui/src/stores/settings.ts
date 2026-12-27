@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import defaultSettings from '@/settings'
-import { applyAppTheme, getStoredAppTheme, normalizeAppTheme, type AppTheme } from '@/utils/theme'
 
 const ADMIN_THEME_STORAGE_KEY = 'admin-theme'
 const THEME_MODE_KEY = 'admin-theme-mode'
@@ -10,7 +9,6 @@ export type ThemeMode = 'light' | 'dark' | 'system'
 
 interface SettingsState {
   title: string
-  appTheme: AppTheme
   theme: string
   sideTheme: string
   showSettings: boolean
@@ -31,9 +29,7 @@ interface SettingsState {
   themeMode: ThemeMode
 }
 
-type StoredLayoutSetting = Partial<Omit<SettingsState, 'appTheme'>> & {
-  appTheme?: unknown
-}
+type StoredLayoutSetting = Partial<SettingsState>
 
 function getStoredLayoutSetting(): StoredLayoutSetting {
   try {
@@ -89,18 +85,6 @@ function persistThemeMode(mode: ThemeMode): void {
   }
 }
 
-// 切换应用主题时同步更新 layout-setting 中的 appTheme 字段，
-// 避免刷新后因 layout-setting 旧值回退到之前的主题。
-function persistLayoutSettingAppTheme(theme: AppTheme): void {
-  try {
-    const stored = getStoredLayoutSetting()
-    const merged = { ...stored, appTheme: theme }
-    localStorage.setItem('layout-setting', JSON.stringify(merged))
-  } catch {
-    // Ignore storage failures; applyAppTheme already persisted the app-theme key.
-  }
-}
-
 // 系统主题变化监听器
 let mediaQueryListener: ((this: MediaQueryList, ev: MediaQueryListEvent) => any) | null = null
 
@@ -125,11 +109,9 @@ function setupSystemThemeListener(callback: (isDark: boolean) => void): void {
 export const useSettingsStore = defineStore('settings', {
   state: (): SettingsState => {
     const storedLayout = getStoredLayoutSetting()
-    const appTheme = normalizeAppTheme(storedLayout.appTheme ?? getStoredAppTheme())
     const themeMode = getStoredThemeMode()
     const isDark = getEffectiveDarkMode(themeMode)
 
-    applyAppTheme(appTheme)
     applyAdminDarkMode(isDark)
 
     // 如果是跟随系统模式，设置监听器
@@ -143,7 +125,6 @@ export const useSettingsStore = defineStore('settings', {
 
     return {
       title: defaultSettings.title,
-      appTheme,
       theme: typeof storedLayout.theme === 'string' ? storedLayout.theme : defaultSettings.theme,
       sideTheme:
         storedLayout.sideTheme === 'theme-light' || storedLayout.sideTheme === 'theme-dark'
@@ -212,13 +193,6 @@ export const useSettingsStore = defineStore('settings', {
           applyAdminDarkMode(systemIsDark)
         })
       }
-    },
-
-    setAppTheme(theme: unknown): void {
-      const nextTheme = normalizeAppTheme(theme)
-      this.appTheme = nextTheme
-      applyAppTheme(nextTheme)
-      persistLayoutSettingAppTheme(nextTheme)
     },
 
     setServerMessage(message: string): void {
