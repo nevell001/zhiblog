@@ -1,5 +1,6 @@
 package com.zhi.system.service.impl;
 
+import java.util.Collections;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,6 +89,16 @@ public class BlogCommentServiceImpl implements IBlogCommentService
     public List<BlogComment> selectFrontCommentList(BlogComment blogComment)
     {
         return blogCommentMapper.selectFrontCommentList(blogComment);
+    }
+
+    @Override
+    public List<BlogComment> selectFrontRepliesByRootIds(Long articleId, List<Long> rootIds)
+    {
+        if (articleId == null || rootIds == null || rootIds.isEmpty())
+        {
+            return Collections.emptyList();
+        }
+        return blogCommentMapper.selectFrontRepliesByRootIds(articleId, rootIds);
     }
 
     /**

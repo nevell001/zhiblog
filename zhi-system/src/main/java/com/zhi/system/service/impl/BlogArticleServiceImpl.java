@@ -832,14 +832,15 @@ public class BlogArticleServiceImpl implements IBlogArticleService
             return 0;
         }
         
-        int result = 0;
+        // 一条 INSERT ... VALUES (...),(...) 写入全部关联，避免每个标签一次往返
+        List<BlogArticleTag> relations = new ArrayList<>(tagIds.size());
         for (Long tagId : tagIds) {
             BlogArticleTag articleTag = new BlogArticleTag();
             articleTag.setArticleId(articleId);
             articleTag.setTagId(tagId);
-            result += blogArticleTagMapper.insertBlogArticleTag(articleTag);
+            relations.add(articleTag);
         }
-        return result;
+        return blogArticleTagMapper.batchInsertArticleTag(relations);
     }
 
     /**

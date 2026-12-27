@@ -15,13 +15,12 @@
 -- ✅ 完整的示例数据
 -- ✅ 博客管理、系统管理、系统监控、数据统计菜单和权限配置
 --
--- 🎯 使用方法：
+-- 🎯 使用方法（脚本不创建、不切换数据库：库名由连接参数或 Docker 的 MYSQL_DATABASE 决定，
+-- 因此可以和 .env 的 DB_NAME 对齐，不再写死 zhiblog）：
 -- 1. 创建数据库：CREATE DATABASE zhiblog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- 2. 导入本脚本：mysql -u root -p zhiblog < 00_init_database.sql
--- 3. 完成！不再需要单独执行 index 或 fix 脚本
--- 2. 选择数据库：USE zhiblog;
--- 3. 执行脚本：source /path/to/init_database.sql;
--- 4. 验证结果：查看最后的统计信息
+--    Docker Compose 首次启动时，mysql 镜像会按 MYSQL_DATABASE 建库并用它执行本脚本
+-- 3. 验证结果：查看最后的统计信息
 --
 -- ⚠️  注意事项：
 -- - 请确保MySQL版本 >= 8.0
@@ -35,9 +34,8 @@
 -- 客户端未显式指定 --default-character-set 时，保证脚本中的中文别名/注释按 utf8mb4 解析
 SET NAMES utf8mb4;
 
--- 1. 创建数据库（应用账号不由本脚本创建，见 sql/README.md「手动安装（非 Docker）」）
-CREATE DATABASE IF NOT EXISTS zhiblog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE zhiblog;
+-- 1. 数据库由调用方创建并选定（mysql 命令行传库名 / Docker 的 MYSQL_DATABASE）；
+--    应用账号不由本脚本创建，见 sql/README.md「手动安装（非 Docker）」
 
 -- 应用账号不在仓库脚本里写死密码/权限：由 DBA 用最小权限单独创建（Docker Compose 由
 -- MYSQL_USER / MYSQL_PASSWORD 自动创建）。详见 sql/README.md。
@@ -62,6 +60,28 @@ BEGIN
         PREPARE create_index_stmt FROM @create_index_sql;
         EXECUTE create_index_stmt;
         DEALLOCATE PREPARE create_index_stmt;
+    END IF;
+END$$
+DROP PROCEDURE IF EXISTS sp_drop_index_if_exists$$
+CREATE PROCEDURE sp_drop_index_if_exists(
+    IN table_name_param VARCHAR(64),
+    IN index_name_param VARCHAR(64)
+)
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.STATISTICS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = table_name_param
+          AND INDEX_NAME = index_name_param
+    ) THEN
+        SET @drop_index_sql = CONCAT(
+            'ALTER TABLE `', REPLACE(table_name_param, '`', '``'),
+            '` DROP INDEX `', REPLACE(index_name_param, '`', '``'), '`'
+        );
+        PREPARE drop_index_stmt FROM @drop_index_sql;
+        EXECUTE drop_index_stmt;
+        DEALLOCATE PREPARE drop_index_stmt;
     END IF;
 END$$
 DELIMITER ;
@@ -1606,7 +1626,6 @@ DEALLOCATE PREPARE stmt_drop_page_slug;
 CALL sp_create_index_if_not_exists('blog_page', 'uk_page_slug_alive', 'CREATE UNIQUE INDEX uk_page_slug_alive ON blog_page ((CASE WHEN del_flag = 0 THEN slug END))');
 
 -- 博客设置表索引优化
-CALL sp_create_index_if_not_exists('blog_setting', 'idx_config_key', 'CREATE INDEX idx_config_key ON blog_setting(config_key)');
 
 -- 文章标签关联表索引优化
 CALL sp_create_index_if_not_exists('blog_article_tag', 'idx_tag_id', 'CREATE INDEX idx_tag_id ON blog_article_tag(tag_id)');
@@ -1620,7 +1639,6 @@ CALL sp_create_index_if_not_exists('blog_article_tag', 'idx_tag_id', 'CREATE IND
 CALL sp_create_index_if_not_exists('blog_article', 'idx_article_status_del_flag', 'CREATE INDEX idx_article_status_del_flag ON blog_article(status, del_flag)');
 
 -- 文章创建时间索引（用于排序和归档）
-CALL sp_create_index_if_not_exists('blog_article', 'idx_article_create_time', 'CREATE INDEX idx_article_create_time ON blog_article(create_time)');
 
 -- 文章浏览量索引（用于热门文章排序）
 CALL sp_create_index_if_not_exists('blog_article', 'idx_article_view_count', 'CREATE INDEX idx_article_view_count ON blog_article(view_count DESC)');
@@ -1637,13 +1655,10 @@ CALL sp_create_index_if_not_exists('blog_article', 'ft_article_title_content', '
 CALL sp_create_index_if_not_exists('blog_comment', 'idx_comment_article_status_time', 'CREATE INDEX idx_comment_article_status_time ON blog_comment(article_id, status, create_time DESC)');
 
 -- 分类排序索引
-CALL sp_create_index_if_not_exists('blog_category', 'idx_category_sort_order', 'CREATE INDEX idx_category_sort_order ON blog_category(sort_order)');
 
 -- 标签使用次数索引（用于热门标签）
-CALL sp_create_index_if_not_exists('blog_tag', 'idx_tag_article_count', 'CREATE INDEX idx_tag_article_count ON blog_tag(article_count DESC)');
 
 -- 文章标签关联复合唯一索引（防止重复关联）
-CALL sp_create_index_if_not_exists('blog_article_tag', 'uk_article_tag_unique', 'CREATE UNIQUE INDEX uk_article_tag_unique ON blog_article_tag(article_id, tag_id)');
 
 -- 链接排序索引
 CALL sp_create_index_if_not_exists('blog_friend_link', 'idx_friend_link_sort', 'CREATE INDEX idx_friend_link_sort ON blog_friend_link(sort DESC)');
@@ -1653,6 +1668,15 @@ CALL sp_create_index_if_not_exists('blog_friend_link', 'idx_friend_link_status',
 
 -- 设置更新时间索引（用于缓存失效判断）
 CALL sp_create_index_if_not_exists('blog_setting', 'idx_setting_update_time', 'CREATE INDEX idx_setting_update_time ON blog_setting(update_time)');
+
+-- 清理历史遗留的重复索引：与上面保留的规范索引列完全相同，只删旧名字（幂等，保留的索引如下）：
+--   blog_article.idx_create_time / blog_article_tag.uk_article_tag / blog_setting.uk_config_key
+--   blog_category.idx_sort_order / blog_tag.idx_article_count
+CALL sp_drop_index_if_exists('blog_article', 'idx_article_create_time');
+CALL sp_drop_index_if_exists('blog_article_tag', 'uk_article_tag_unique');
+CALL sp_drop_index_if_exists('blog_setting', 'idx_config_key');
+CALL sp_drop_index_if_exists('blog_category', 'idx_category_sort_order');
+CALL sp_drop_index_if_exists('blog_tag', 'idx_tag_article_count');
 
 -- 性能监控视图
 CREATE OR REPLACE VIEW v_slow_queries AS

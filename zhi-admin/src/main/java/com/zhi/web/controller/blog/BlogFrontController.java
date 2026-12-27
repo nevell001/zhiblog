@@ -547,7 +547,7 @@ public class BlogFrontController extends BaseController
     }
 
     /**
-     * 取回文章的全部回复，按所属楼层（顶级评论）挂到当前页的 rows 上。
+     * 取回当前页顶级评论线程的回复（含楼中楼），挂到对应楼层上。
      * 回复列表固定按时间正序，保持对话先后；不属于当前页楼层的回复直接跳过。
      */
     private void attachReplies(Long articleId, List<FrontCommentVo> rows)
@@ -556,22 +556,19 @@ public class BlogFrontController extends BaseController
         {
             return;
         }
-        BlogComment replyQuery = new BlogComment();
-        replyQuery.setArticleId(articleId);
-        replyQuery.setStatus("1");
-        replyQuery.getParams().put("repliesOnly", Boolean.TRUE);
-        replyQuery.getParams().put("sort", "oldest");
-        List<BlogComment> replies = blogCommentService.selectFrontCommentList(replyQuery);
-        if (replies.isEmpty())
-        {
-            return;
-        }
-
         Map<Long, FrontCommentVo> rowById = new HashMap<>();
         for (FrontCommentVo row : rows)
         {
             rowById.put(row.getId(), row);
         }
+        // 只取当前页楼层的回复树（含楼中楼），不再把整篇文章的全部回复拉回来
+        List<Long> rootIds = rows.stream().map(FrontCommentVo::getId).collect(Collectors.toList());
+        List<BlogComment> replies = blogCommentService.selectFrontRepliesByRootIds(articleId, rootIds);
+        if (replies.isEmpty())
+        {
+            return;
+        }
+
         Map<Long, Long> parentByReplyId = new HashMap<>();
         for (BlogComment reply : replies)
         {

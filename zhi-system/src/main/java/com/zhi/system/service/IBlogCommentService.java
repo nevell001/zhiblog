@@ -35,6 +35,15 @@ public interface IBlogCommentService
     public List<BlogComment> selectFrontCommentList(BlogComment blogComment);
 
     /**
+     * 查询当前页顶级评论线程下的全部已发布回复（含楼中楼）
+     *
+     * @param articleId 文章ID
+     * @param rootIds 当前页顶级评论ID
+     * @return 回复集合
+     */
+    public List<BlogComment> selectFrontRepliesByRootIds(Long articleId, List<Long> rootIds);
+
+    /**
      * 新增博客评论
      * 
      * @param blogComment 博客评论

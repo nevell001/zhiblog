@@ -755,15 +755,20 @@ class BlogArticleServiceImplTest {
      */
     @Test
     void testInsertArticleTagRelations() {
-        // 模拟数据
-        when(blogArticleTagMapper.insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class))).thenReturn(1);
+        // 模拟数据：一次批量插入返回全部 3 行
+        when(blogArticleTagMapper.batchInsertArticleTag(anyList())).thenReturn(3);
 
         // 执行测试
         int result = blogArticleService.insertArticleTagRelations(1L, Arrays.asList(1L, 2L, 3L));
 
         // 验证结果
         assertEquals(3, result);
-        verify(blogArticleTagMapper, times(3)).insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class));
+        ArgumentCaptor<List<com.zhi.system.domain.BlogArticleTag>> captor = ArgumentCaptor.forClass(List.class);
+        verify(blogArticleTagMapper).batchInsertArticleTag(captor.capture());
+        assertEquals(3, captor.getValue().size());
+        assertEquals(1L, captor.getValue().get(0).getArticleId());
+        assertEquals(Arrays.asList(1L, 2L, 3L), captor.getValue().stream().map(com.zhi.system.domain.BlogArticleTag::getTagId).toList());
+        verify(blogArticleTagMapper, never()).insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class));
     }
 
     /**
@@ -776,6 +781,7 @@ class BlogArticleServiceImplTest {
 
         // 验证结果
         assertEquals(0, result);
+        verify(blogArticleTagMapper, never()).batchInsertArticleTag(anyList());
         verify(blogArticleTagMapper, never()).insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class));
     }
 
@@ -789,6 +795,7 @@ class BlogArticleServiceImplTest {
 
         // 验证结果
         assertEquals(0, result);
+        verify(blogArticleTagMapper, never()).batchInsertArticleTag(anyList());
         verify(blogArticleTagMapper, never()).insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class));
     }
 
@@ -799,7 +806,7 @@ class BlogArticleServiceImplTest {
     void testUpdateArticleTagRelations() {
         // 模拟数据
         when(blogArticleTagMapper.deleteByArticleId(1L)).thenReturn(2);
-        when(blogArticleTagMapper.insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class))).thenReturn(1);
+        when(blogArticleTagMapper.batchInsertArticleTag(anyList())).thenReturn(3);
 
         // 执行测试
         int result = blogArticleService.updateArticleTagRelations(1L, Arrays.asList(1L, 2L, 3L));
@@ -807,7 +814,8 @@ class BlogArticleServiceImplTest {
         // 验证结果
         assertEquals(3, result);
         verify(blogArticleTagMapper).deleteByArticleId(1L);
-        verify(blogArticleTagMapper, times(3)).insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class));
+        verify(blogArticleTagMapper).batchInsertArticleTag(anyList());
+        verify(blogArticleTagMapper, never()).insertBlogArticleTag(any(com.zhi.system.domain.BlogArticleTag.class));
     }
 
     /**
@@ -1172,6 +1180,7 @@ class BlogArticleServiceImplTest {
         verify(blogArticleMapper).updateBlogArticle(any(BlogArticle.class));
         // 标签处理已移到 controller 层：tagIds 为 null 时不得删除原有关联
         verify(blogArticleTagMapper, never()).deleteByArticleId(anyLong());
+        verify(blogArticleTagMapper, never()).batchInsertArticleTag(anyList());
         verify(blogArticleTagMapper, never()).insertBlogArticleTag(any());
     }
 
@@ -1192,6 +1201,7 @@ class BlogArticleServiceImplTest {
         verify(blogArticleMapper).updateBlogArticle(any(BlogArticle.class));
         // 标签处理已移到 controller 层：tagIds 为空时不得删除原有关联
         verify(blogArticleTagMapper, never()).deleteByArticleId(anyLong());
+        verify(blogArticleTagMapper, never()).batchInsertArticleTag(anyList());
         verify(blogArticleTagMapper, never()).insertBlogArticleTag(any());
     }
 
@@ -1612,6 +1622,7 @@ class BlogArticleServiceImplTest {
         when(blogArticleRevisionMapper.selectMaxVersionNo(1L)).thenReturn(1);
         when(blogArticleTagMapper.selectTagIdsByArticleId(1L)).thenReturn(List.of(2L, 3L));
         when(blogArticleTagMapper.deleteByArticleId(1L)).thenReturn(1);
+        when(blogArticleTagMapper.batchInsertArticleTag(anyList())).thenReturn(2);
 
         assertEquals(1, blogArticleService.restoreArticleRevision(9L));
 
@@ -1622,7 +1633,8 @@ class BlogArticleServiceImplTest {
         ArgumentCaptor<BlogArticleRevision> captor = ArgumentCaptor.forClass(BlogArticleRevision.class);
         verify(blogArticleRevisionMapper).insertRevision(captor.capture());
         assertEquals("restore", captor.getValue().getChangeType());
-        verify(blogArticleTagMapper, times(2)).insertBlogArticleTag(any());
+        verify(blogArticleTagMapper).batchInsertArticleTag(anyList());
+        verify(blogArticleTagMapper, never()).insertBlogArticleTag(any());
         verify(blogArticleRevisionMapper).updateLatestRevisionTagIds(1L, "2,3");
     }
 }

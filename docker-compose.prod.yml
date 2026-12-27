@@ -153,10 +153,6 @@ services:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
       DOCKER: "true"
-      VUE_APP_BASE_API: http://localhost
-      VUE_APP_ENV: production
-      NGINX_HOST: ${NGINX_HOST:-localhost}
-      NGINX_PORT: 80
     volumes:
       - ./zhi-ui/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./zhi-ui/ssl:/etc/nginx/ssl:ro  # SSL证书目录

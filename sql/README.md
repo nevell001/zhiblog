@@ -132,6 +132,9 @@ mysql -u root -p -e "CREATE DATABASE zhiblog CHARACTER SET utf8mb4 COLLATE utf8m
 mysql -u root -p zhiblog < sql/00_init_database.sql
 ```
 
+> `00_init_database.sql` 不再写 `CREATE DATABASE` / `USE`：库名由导入命令或 Docker 的
+> `MYSQL_DATABASE`（即 `.env` 的 `DB_NAME`）决定，所以 `DB_NAME` 可以自定义——建库、连接、导入用同一个名字即可。
+
 ### 手动安装（非 Docker）的应用账号
 
 `00_init_database.sql` 不再创建带写死密码的应用账号。首次初始化后，由 DBA 单独建号（最小权限）：

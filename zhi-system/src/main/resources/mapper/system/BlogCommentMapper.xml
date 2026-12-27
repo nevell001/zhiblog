@@ -79,6 +79,30 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </choose>
     </select>
 
+    <!-- 当前页回复：只递归当前页顶级评论的后代，回复再多也不会把整篇文章的回复拉回来；
+         用 UNION DISTINCT 而不是 UNION ALL，脏数据里的父子环会因 id 去重而停止递归 -->
+    <select id="selectFrontRepliesByRootIds" resultMap="BlogCommentResult">
+        WITH RECURSIVE comment_tree(id) AS (
+            SELECT id FROM blog_comment
+            WHERE article_id = #{articleId} AND status = '1'
+              AND id IN
+              <foreach item="rootId" collection="rootIds" open="(" separator="," close=")">
+                  #{rootId}
+              </foreach>
+            UNION DISTINCT
+            SELECT c.id FROM blog_comment c
+            INNER JOIN comment_tree t ON c.parent_id = t.id
+            WHERE c.article_id = #{articleId} AND c.status = '1'
+        )
+        select c.id, c.article_id, c.user_id, c.nickname, c.content, c.parent_id, c.status, c.like_count, c.create_time,
+               COALESCE(u.avatar, '') as avatar
+        from blog_comment c
+        inner join comment_tree t on c.id = t.id
+        left join sys_user u on c.user_id = u.user_id
+        where c.parent_id is not null and c.parent_id &gt; 0
+        order by c.create_time asc, c.id asc
+    </select>
+
     <select id="selectBlogCommentById" parameterType="Long" resultMap="BlogCommentResult">
         <include refid="selectBlogCommentVo"/>
         where c.id = #{id}

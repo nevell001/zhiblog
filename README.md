@@ -46,7 +46,7 @@
 ```bash
 git clone https://gitee.com/nevell/zhiblog.git
 cd ZhiBlog
-cp .env.example .env          # 按需修改关键配置，DB_NAME 保持 zhiblog
+cp .env.example .env          # 按需修改关键配置；DB_NAME 可自定义，但须与库名一致
 docker compose -f docker-compose.dev.yml up -d --build
 
 docker compose -f docker-compose.dev.yml ps            # 查看状态

@@ -132,6 +132,28 @@ class BlogCommentMapperFrontQueryTest {
     }
 
     /**
+     * 回复按当前页顶级评论线程取数：只返回传入楼层的后代（含楼中楼），
+     * 不属于当前页楼层的整棵线程不应被拉出来，未发布回复也要过滤掉。
+     */
+    @Test
+    @Sql(scripts = "/schema-blog-comment.sql", statements = {
+        "DELETE FROM blog_comment",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (10, 1, '楼主甲', '顶层甲', 0, 1, '2026-10-01 09:00:00')",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (20, 1, '楼主乙', '顶层乙', 0, 1, '2026-10-01 09:05:00')",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (11, 1, '回复甲1', '甲的第一条回复', 10, 1, '2026-10-01 10:00:00')",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (12, 1, '回复甲2', '甲的楼中楼', 11, 1, '2026-10-01 10:30:00')",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (13, 1, '待审甲', '甲未发布的回复', 10, 0, '2026-10-01 10:40:00')",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (21, 1, '回复乙', '乙的回复不应被甲页拉出', 20, 1, '2026-10-01 11:00:00')",
+        "INSERT INTO blog_comment (id, article_id, nickname, content, parent_id, status, create_time) VALUES (31, 2, '其他文章', '其他文章回复', 10, 1, '2026-10-01 12:00:00')"
+    })
+    void repliesByRootIdsMustOnlyReturnDescendantsOfRequestedThreads() {
+        List<BlogComment> rows = blogCommentMapper.selectFrontRepliesByRootIds(1L, List.of(10L));
+
+        assertEquals(List.of("甲的第一条回复", "甲的楼中楼"), contents(rows),
+                "只应返回顶层甲线程下的已发布回复（含楼中楼），不含待审核、乙线程或其他文章");
+    }
+
+    /**
      * 状态与文章过滤：前台只展示本文章的已发布评论；计数口径为「本文章已发布评论总数（含回复）」。
      */
     @Test

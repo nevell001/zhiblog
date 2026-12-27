@@ -1,6 +1,7 @@
 package com.zhi.system.mapper;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.zhi.system.domain.BlogComment;
 
 /**
@@ -33,6 +34,15 @@ public interface BlogCommentMapper
      * @return 评论集合
      */
     public List<BlogComment> selectFrontCommentList(BlogComment blogComment);
+
+    /**
+     * 只取当前页顶级评论线程下的全部已发布回复（含楼中楼），避免每页加载整篇文章的回复
+     *
+     * @param articleId 文章ID
+     * @param rootIds 当前页顶级评论ID
+     * @return 回复集合（按时间正序）
+     */
+    public List<BlogComment> selectFrontRepliesByRootIds(@Param("articleId") Long articleId, @Param("rootIds") List<Long> rootIds);
 
     /**
      * 新增博客评论

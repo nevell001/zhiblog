@@ -158,8 +158,8 @@ sudo ls -l /opt/zhiblog/.env    # 应为 -rw------- deploy deploy
 - `.env` **绝不进仓库**（本仓库 `.env.example` 只有占位符；已确认 `.gitignore` 忽略 `.env`）；
 - 生产用 `SECURITY_VALIDATION_ENABLED` 保持默认（让 `SecurityConfigValidator` 在缺密钥时**阻止启动**），
   只有本地调试才设 `false`；
-- `docker-compose.prod.yml` 已把 admin/前端端口绑到 `127.0.0.1`，对外只经 nginx —— 保持这样，
-  不要让 8080/3000 暴露到公网。
+- `docker-compose.prod.yml` 已把 admin/MySQL/Redis 端口绑到 `127.0.0.1`（前端 80/443 是对外入口），
+  对外只经 nginx —— 保持这样，不要让 8080/3000 暴露到公网；dev compose 的 MySQL/Redis 同样只绑本机。
 
 ### 2.5 `[P1]` Docker 权限就是 root 权限
 
@@ -317,7 +317,7 @@ crontab -l -u deploy                            # 备份任务存在
 
 ## 6. 本仓库已做的相关加固（对照用，勿回退）
 
-- 生产 compose 的 admin/前端端口绑定 `127.0.0.1`，对外只经 nginx；
+- 生产 compose 的 admin/MySQL/Redis 端口绑定 `127.0.0.1`，前端 80/443 是对外入口（只经 nginx）；
 - `docker-compose.prod.yml` 的 `zhi-admin` 使用 `env_file: .env`，密钥不写进编排文件；
 - 生产 `application-prod.yml` 显式 `email-code.dev-print-code: false`（不在日志里打印验证码）；
 - `SecurityConfigValidator` 在生产缺 `R_TOKEN_SECRET`/`DRUID_PASSWORD`/`REDIS_PASSWORD`/`DB_PASSWORD` 时**阻止启动**；
@@ -325,11 +325,11 @@ crontab -l -u deploy                            # 备份任务存在
 - 客户端 IP 只信任可信代理链，nginx 覆写 `X-Forwarded-For`（限流/去重不被伪造头绕过）；
 - 前台暴露接口收敛了 `email` 字段（友链/评论列表走专用投影）；
 - 所有管理接口都有 `@PreAuthorize`，并由 `ControllerPermissionPolicyTest` 反射扫描兜底；
-- 依赖已升到 Boot 3.3.13（Spring 6.1.21 / Security 6.3.10 / Tomcat 10.1.42），去掉了主动降级的 BOM 覆盖；
+- 依赖已升到 Boot 3.5.16（Spring 6.2.19 / Security 6.5.11 / Tomcat 10.1.55），去掉了主动降级的 BOM 覆盖；
 - 产线依赖审计 `npm run audit` 已进 `ci.yml` 与 `release.yml`（发 tag 也过这道闸；命令本体在
   `zhi-ui/package.json`，审计端点钉在 npmjs，因为 npmmirror 未实现 `/-/npm/v1/security/*`），
   `.github/dependabot.yml` 覆盖 maven / npm / github-actions 三个生态（见 3.4）；
-- 前端依赖已修掉两个高危传递项：`axios` 1.18.1 → 1.20.0（原型污染 gadget / ReDoS / header 注入 / SSRF 一串）、
+- 前端依赖已修掉两个高危传递项：`axios` 1.18.1 → 1.23.0（原型污染 gadget / ReDoS / header 注入 / SSRF 一串）、
   `brace-expansion` → 1.1.21 / 2.1.7（CPU DoS），当前 `--omit=dev` 口径为 0 漏洞。
 
 > 相关文档：`docs/SECURITY_CONFIG.md`（启动校验与必需密钥）、`AGENTS.md`（开发约定）、

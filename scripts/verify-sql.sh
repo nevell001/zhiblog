@@ -26,7 +26,8 @@ MYSQL=(mysql --protocol=tcp -h "${MYSQL_HOST}" -P "${MYSQL_PORT}" -u "${MYSQL_US
 
 run_file() {
   local file="$1"
-  "${MYSQL[@]}" < "${file}"
+  # 00 脚本不再 CREATE/USE 数据库，库名完全由这里传入（默认 zhiblog，可用 MYSQL_DATABASE 覆盖）
+  "${MYSQL[@]}" --database="${MYSQL_DATABASE}" < "${file}"
 }
 
 query() {
@@ -56,6 +57,7 @@ assert_core_schema() {
   assert_eq "已下线死表残留" "0" "$(query "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${MYSQL_DATABASE}' AND table_name IN ('sys_post','sys_user_post','sys_notice','sys_job','sys_job_log','gen_table','gen_table_column','blog_bookmark','blog_message','QRTZ_JOB_DETAILS','QRTZ_TRIGGERS','QRTZ_SIMPLE_TRIGGERS','QRTZ_CRON_TRIGGERS','QRTZ_BLOB_TRIGGERS','QRTZ_CALENDARS','QRTZ_PAUSED_TRIGGER_GRPS','QRTZ_FIRED_TRIGGERS','QRTZ_SCHEDULER_STATE','QRTZ_LOCKS','QRTZ_SIMPROP_TRIGGERS');")"
   assert_eq "公告字典残留" "0" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.sys_dict_type WHERE dict_type IN ('sys_notice_type','sys_notice_status');")"
   assert_eq "theme_color 旧副本残留" "0" "$(query "SELECT COUNT(*) FROM \`${MYSQL_DATABASE}\`.sys_config WHERE config_key='theme_color';")"
+  assert_eq "重复索引残留" "0" "$(query "SELECT COUNT(*) FROM (SELECT table_name, cols FROM (SELECT table_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) cols FROM information_schema.STATISTICS WHERE table_schema='${MYSQL_DATABASE}' AND index_name <> 'PRIMARY' GROUP BY table_name, index_name) i GROUP BY table_name, cols HAVING COUNT(*) > 1) dup;")"
 }
 
 echo "== 全新建库两次 =="
@@ -67,7 +69,8 @@ assert_core_schema
 if [[ "${VERIFY_UPGRADE}" == "1" ]]; then
   echo "== 旧库升级（v1.5.0 -> 当前） =="
   reset_database
-  git show v1.5.0:sql/00_init_database.sql > /tmp/zhiblog-v1.5.0.sql
+  # v1.5.0 的脚本自带 CREATE DATABASE/USE zhiblog；去掉这两行，让升级测试也遵循 MYSQL_DATABASE
+  git show v1.5.0:sql/00_init_database.sql | sed -e '/^CREATE DATABASE IF NOT EXISTS zhiblog /d' -e '/^USE zhiblog;/d' > /tmp/zhiblog-v1.5.0.sql
   run_file /tmp/zhiblog-v1.5.0.sql
   # 模拟未执行过版本表迁移的旧库：旧脚本里如果已有该表，删掉后再验证新脚本会补建
   query "DROP TABLE IF EXISTS \`${MYSQL_DATABASE}\`.blog_article_revision;"

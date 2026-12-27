@@ -301,7 +301,8 @@ class BlogFrontControllerTest
         comment.setNickname("访客");
         comment.setContent("你好");
         comment.setEmail("secret@example.com"); // 实体即便带 email，前台接口也不允许输出
-        when(blogCommentService.selectFrontCommentList(any())).thenReturn(List.of(comment), List.of());
+        when(blogCommentService.selectFrontCommentList(any())).thenReturn(List.of(comment));
+        when(blogCommentService.selectFrontRepliesByRootIds(1L, List.of(1L))).thenReturn(List.of());
 
         mockMvc.perform(get("/blog/comment/article/1"))
             .andExpect(status().isOk())
@@ -309,8 +310,9 @@ class BlogFrontControllerTest
             .andExpect(jsonPath("$.rows[0].content").value("你好"))
             .andExpect(jsonPath("$.rows[0].email").doesNotExist());
 
-        // 第一次查顶级评论（分页），第二次查回复用于挂楼层
-        verify(blogCommentService, times(2)).selectFrontCommentList(any());
+        // 顶级评论分页查询一次；回复只按当前页的顶级评论 ID 取，不再重新查整篇文章
+        verify(blogCommentService).selectFrontCommentList(any());
+        verify(blogCommentService).selectFrontRepliesByRootIds(1L, List.of(1L));
         verify(blogCommentService, never()).selectBlogCommentList(any());
     }
 
@@ -321,8 +323,8 @@ class BlogFrontControllerTest
         BlogComment reply = comment(11L, 1L, 10L, "访客", "回复");
         BlogComment nestedReply = comment(12L, 1L, 11L, "路人", "回复的回复"); // 回复的回复也归到同一楼
         BlogComment otherThreadReply = comment(13L, 1L, null, "误标", "不该出现"); // parentId 为空的"回复"不进列表
-        when(blogCommentService.selectFrontCommentList(any()))
-            .thenReturn(List.of(top))
+        when(blogCommentService.selectFrontCommentList(any())).thenReturn(List.of(top));
+        when(blogCommentService.selectFrontRepliesByRootIds(1L, List.of(10L)))
             .thenReturn(List.of(reply, nestedReply, otherThreadReply));
 
         mockMvc.perform(get("/blog/comment/article/1"))
@@ -336,13 +338,14 @@ class BlogFrontControllerTest
             .andExpect(jsonPath("$.total").value(1));
 
         ArgumentCaptor<BlogComment> captor = ArgumentCaptor.forClass(BlogComment.class);
-        verify(blogCommentService, times(2)).selectFrontCommentList(captor.capture());
-        BlogComment topQuery = captor.getAllValues().get(0);
-        BlogComment replyQuery = captor.getAllValues().get(1);
+        verify(blogCommentService).selectFrontCommentList(captor.capture());
+        BlogComment topQuery = captor.getValue();
         assertEquals(Boolean.TRUE, topQuery.getParams().get("topLevelOnly"));
         assertEquals("newest", topQuery.getParams().get("sort"));
-        assertEquals(Boolean.TRUE, replyQuery.getParams().get("repliesOnly"));
-        assertEquals("oldest", replyQuery.getParams().get("sort"));
+        // 回复查询只带当前页楼层 ID，且只调用一次
+        ArgumentCaptor<List<Long>> rootCaptor = ArgumentCaptor.forClass(List.class);
+        verify(blogCommentService).selectFrontRepliesByRootIds(org.mockito.ArgumentMatchers.eq(1L), rootCaptor.capture());
+        assertEquals(List.of(10L), rootCaptor.getValue());
     }
 
     @Test
