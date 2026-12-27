@@ -454,4 +454,25 @@ class BlogArticleMapperTest {
         }
         assertTrue(badClauses.isEmpty(), "以下 ORDER BY 不确定，分页/列表会出现重复或乱序: " + badClauses);
     }
+
+
+    /** 部分更新（不传 publishTime）不得把定时发布时间清空。 */
+    @Test
+    void partialUpdateKeepsScheduledPublishTime() {
+        BlogArticle scheduled = new BlogArticle();
+        scheduled.setTitle("定时文章-保留发布时间");
+        scheduled.setContent("正文");
+        scheduled.setStatus(2L);
+        scheduled.setPublishTime(java.sql.Timestamp.valueOf("2030-01-01 08:00:00"));
+        blogArticleMapper.insertBlogArticle(scheduled);
+
+        BlogArticle partial = new BlogArticle();
+        partial.setId(scheduled.getId());
+        partial.setStatus(1L);
+        blogArticleMapper.updateBlogArticle(partial);
+
+        BlogArticle reloaded = blogArticleMapper.selectBlogArticleById(scheduled.getId());
+        assertEquals(java.sql.Timestamp.valueOf("2030-01-01 08:00:00").getTime(),
+                reloaded.getPublishTime().getTime(), "改状态不应清空定时发布时间");
+    }
 }

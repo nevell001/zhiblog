@@ -162,4 +162,32 @@ class SecurityConfigValidatorTest
                 .withMessageNotContaining("druid-secret")
                 .withMessageNotContaining("redis-secret");
     }
+
+    @Test
+    void templatePlaceholderSecretsAreRejectedInProduction()
+    {
+        String placeholderToken = "your_very_long_and_secure_random_token_secret_key_at_least_64_characters_long_please_change_this";
+        assertThatExceptionOfType(SecurityConfigValidationException.class)
+                .isThrownBy(validator("prod", placeholderToken, "druid-secret", "redis-secret", "db-secret-strong")
+                        ::validateSecurityConfiguration);
+
+        assertThatExceptionOfType(SecurityConfigValidationException.class)
+                .isThrownBy(validator("prod", STRONG_SECRET, "your_strong_druid_password_here", "redis-secret", "db-secret-strong")
+                        ::validateSecurityConfiguration);
+
+        assertThatExceptionOfType(SecurityConfigValidationException.class)
+                .isThrownBy(validator("prod", STRONG_SECRET, "druid-secret", "replace_me", "db-secret-strong")
+                        ::validateSecurityConfiguration);
+
+        assertThatExceptionOfType(SecurityConfigValidationException.class)
+                .isThrownBy(validator("prod", STRONG_SECRET, "druid-secret", "redis-secret", "CHANGE_ME_STRONG_PASSWORD_32_CHARS")
+                        ::validateSecurityConfiguration);
+    }
+
+    @Test
+    void templatePlaceholderInDevOnlyWarns()
+    {
+        assertThatCode(validator("dev", "your_placeholder_token_value", "druid-secret", "redis-secret", "db-secret-strong")
+                ::validateSecurityConfiguration).doesNotThrowAnyException();
+    }
 }

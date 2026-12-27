@@ -14,6 +14,7 @@ html.dark .mo-home-page {
   --mo-n100: var(--el-text-color-primary);
   /* theme_color 生成的深色覆写；未设置（默认竹青）时回落到原“科技蓝”取值 */
   --mo-p50: var(--mo-p50-dark, rgba(0, 212, 255, 0.12));
+  --mo-p100: var(--mo-p100-dark, rgba(0, 212, 255, 0.2));
   --mo-p300: var(--mo-p300-dark, var(--el-color-primary));
   --mo-p500: var(--mo-p500-dark, var(--el-color-primary));
 
@@ -45,6 +46,7 @@ html.dark.theme-mo-blog .mo-home-page {
   --mo-n100: #f5f5f4;
   /* theme_color 生成的深色覆写；未设置（默认竹青）时回落到手调 Teal 色阶 */
   --mo-p50: var(--mo-p50-dark, rgba(13, 148, 136, 0.12));
+  --mo-p100: var(--mo-p100-dark, rgba(13, 148, 136, 0.2));
   --mo-p300: var(--mo-p300-dark, #5eead4);
   --mo-p500: var(--mo-p500-dark, #0d9488);
 

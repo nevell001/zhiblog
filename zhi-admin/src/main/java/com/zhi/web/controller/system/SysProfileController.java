@@ -152,42 +152,47 @@ public class SysProfileController extends BaseController
             recordBlogUpload(file, avatar);
             if (userService.updateUserAvatar(loginUser.getUserId(), avatar))
             {
-                // 同时更新博客设置中的头像，确保前台首页显示最新头像
-                blogSettingService.updateSettingValueByKey("blog_avatar", avatar);
+                // 只有具备博客设置编辑权限的管理员，才把个人头像同步成全站 blog_avatar；
+                // 普通博客用户只能改自己的头像，不能覆盖全站首页头像。
+                if (SecurityUtils.hasPermi("blog:setting:edit"))
+                {
+                    // 同时更新博客设置中的头像，确保前台首页显示最新头像
+                    blogSettingService.updateSettingValueByKey("blog_avatar", avatar);
 
-                // 同时更新 sys_config 表中的 blog_avatar（前台API从这里读取）
-                try {
-                    // 先尝试获取现有配置
-                    SysConfig config = new SysConfig();
-                    config.setConfigKey("blog_avatar");
-                    SysConfig existingConfig = configService.selectConfigList(config).stream()
-                        .filter(c -> "blog_avatar".equals(c.getConfigKey()))
-                        .findFirst()
-                        .orElse(null);
+                    // 同时更新 sys_config 表中的 blog_avatar（前台API从这里读取）
+                    try {
+                        // 先尝试获取现有配置
+                        SysConfig config = new SysConfig();
+                        config.setConfigKey("blog_avatar");
+                        SysConfig existingConfig = configService.selectConfigList(config).stream()
+                            .filter(c -> "blog_avatar".equals(c.getConfigKey()))
+                            .findFirst()
+                            .orElse(null);
 
-                    if (existingConfig != null) {
-                        // 更新现有配置
-                        existingConfig.setConfigValue(avatar);
-                        configService.updateConfig(existingConfig);
-                        logger.info("已更新 sys_config 表中的 blog_avatar: {}", avatar);
-                    } else {
-                        // 创建新配置
-                        config.setConfigName("博客头像");
-                        config.setConfigValue(avatar);
-                        config.setConfigType("Y");
-                        configService.insertConfig(config);
-                        logger.info("已在 sys_config 表中创建 blog_avatar: {}", avatar);
+                        if (existingConfig != null) {
+                            // 更新现有配置
+                            existingConfig.setConfigValue(avatar);
+                            configService.updateConfig(existingConfig);
+                            logger.info("已更新 sys_config 表中的 blog_avatar: {}", avatar);
+                        } else {
+                            // 创建新配置
+                            config.setConfigName("博客头像");
+                            config.setConfigValue(avatar);
+                            config.setConfigType("Y");
+                            configService.insertConfig(config);
+                            logger.info("已在 sys_config 表中创建 blog_avatar: {}", avatar);
+                        }
+                    } catch (Exception e) {
+                        logger.error("更新 sys_config 表中的 blog_avatar 失败", e);
                     }
-                } catch (Exception e) {
-                    logger.error("更新 sys_config 表中的 blog_avatar 失败", e);
-                }
 
-                // 清除博客设置缓存，确保前台能立即看到新头像
-                try {
-                    unifiedCacheManager.delete(CacheConstants.BLOG_SETTINGS_ALL);
-                    logger.info("已清除博客设置缓存");
-                } catch (Exception e) {
-                    logger.error("清除博客设置缓存失败", e);
+                    // 清除博客设置缓存，确保前台能立即看到新头像
+                    try {
+                        unifiedCacheManager.delete(CacheConstants.BLOG_SETTINGS_ALL);
+                        logger.info("已清除博客设置缓存");
+                    } catch (Exception e) {
+                        logger.error("清除博客设置缓存失败", e);
+                    }
                 }
 
                 String oldAvatar = loginUser.getUser().getAvatar();

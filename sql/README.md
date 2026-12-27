@@ -132,6 +132,20 @@ mysql -u root -p -e "CREATE DATABASE zhiblog CHARACTER SET utf8mb4 COLLATE utf8m
 mysql -u root -p zhiblog < sql/00_init_database.sql
 ```
 
+### 手动安装（非 Docker）的应用账号
+
+`00_init_database.sql` 不再创建带写死密码的应用账号。首次初始化后，由 DBA 单独建号（最小权限）：
+
+```sql
+CREATE USER 'zhiblog_app'@'%' IDENTIFIED BY '<至少32位强密码>';
+GRANT SELECT, INSERT, UPDATE, DELETE ON zhiblog.* TO 'zhiblog_app'@'%';
+```
+
+- 用 root/管理员账号执行 00 初始化脚本（脚本需要 DDL 权限）；应用运行时账号只需 DML。
+- `.env` 的 `DB_USERNAME` / `DB_PASSWORD` 与这里保持一致。
+- Docker Compose 的 mysql 镜像会按 `MYSQL_USER` / `MYSQL_PASSWORD`（即 `.env` 的 `DB_USERNAME` / `DB_PASSWORD`）
+  自动建号并授予该库全部权限，沿用即可。
+
 ### 已有部署（升级补丁）
 
 如果是从 v1.3.4 或更早版本升级，**直接重跑 00 脚本即可**：

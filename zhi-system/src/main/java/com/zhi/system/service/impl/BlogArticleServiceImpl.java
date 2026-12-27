@@ -872,6 +872,7 @@ public class BlogArticleServiceImpl implements IBlogArticleService
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @BlogCacheEvict(keyPattern = "blog:*")
     public int updateArticleStatus(List<Long> ids, Integer status) {
         if (ids == null || ids.isEmpty()) {
             return 0;

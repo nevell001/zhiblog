@@ -125,6 +125,12 @@ public class SecurityConfigValidator
                 return false;
             }
         }
+        else if (isPlaceholderSecret(tokenSecret))
+        {
+            log.error("❌ 安全错误：JWT密钥仍是模板占位值，请换成随机密钥！");
+            log.error(GENERATE_CMD_64);
+            return isProduction;
+        }
         else if (tokenSecret.length() < 64)
         {
             log.warn("⚠️  JWT密钥长度不足（当前：{} 字符，建议至少 64 字符）", tokenSecret.length());
@@ -159,6 +165,12 @@ public class SecurityConfigValidator
                 return false;
             }
         }
+        else if (isPlaceholderSecret(druidPassword))
+        {
+            log.error("❌ 安全错误：Druid监控密码仍是模板占位值！");
+            log.error(GENERATE_CMD_32);
+            return isProduction;
+        }
         else
         {
             log.info("✅ Druid监控密码：已设置");
@@ -188,6 +200,12 @@ public class SecurityConfigValidator
                 return false;
             }
         }
+        else if (isPlaceholderSecret(redisPassword))
+        {
+            log.error("❌ 安全错误：Redis密码仍是模板占位值！");
+            log.error(GENERATE_CMD_32);
+            return isProduction;
+        }
         else
         {
             log.info("✅ Redis密码：已设置");
@@ -204,6 +222,12 @@ public class SecurityConfigValidator
         {
             log.error("❌ 数据库密码未设置！");
             log.error("   解决方法：设置环境变量 DB_PASSWORD");
+            return true;
+        }
+        else if (isPlaceholderSecret(dbPassword))
+        {
+            log.error("❌ 安全错误：数据库密码仍是模板占位值！");
+            log.error("   解决方法：设置强密码环境变量 DB_PASSWORD");
             return true;
         }
         else if (isProduction && isInsecurePassword(dbPassword))
@@ -226,6 +250,21 @@ public class SecurityConfigValidator
     private boolean isProductionEnvironment()
     {
         return "prod".equalsIgnoreCase(activeProfile) || "production".equalsIgnoreCase(activeProfile);
+    }
+
+    /** 模板占位值（.env.example 里的 your_ / CHANGE_ME 等）不是真密码，生产环境必须拒绝。 */
+    private boolean isPlaceholderSecret(String value)
+    {
+        if (value == null)
+        {
+            return false;
+        }
+        String lower = value.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("your_") || lower.contains("your-")
+            || lower.contains("change_me") || lower.contains("change-me") || lower.contains("changeme")
+            || lower.contains("change_this") || lower.contains("change-this")
+            || lower.contains("please_change") || lower.contains("please-change")
+            || lower.contains("placeholder") || lower.contains("replace_me") || lower.contains("replace-me");
     }
 
     /**

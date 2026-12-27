@@ -52,6 +52,7 @@ const MO_BLOG_PALETTE_VARS = [
   '--mo-p800',
   '--mo-p900',
   '--mo-p50-dark',
+  '--mo-p100-dark',
   '--mo-p300-dark',
   '--mo-p500-dark'
 ]
@@ -93,6 +94,7 @@ export function buildMoBlogPalette(theme: string): Record<string, string> | null
     '--mo-p900': getDarkColor(color, 0.55),
     // 深色模式：文字强调色要亮、背景色要淡（与手调 Teal 的 5eead4 / 0d9488 / rgba(13,148,136,.12) 同角色）
     '--mo-p50-dark': `rgba(${r}, ${g}, ${b}, 0.15)`,
+    '--mo-p100-dark': `rgba(${r}, ${g}, ${b}, 0.2)`,
     '--mo-p300-dark': getLightColor(color, 0.65),
     '--mo-p500-dark': getLightColor(color, 0.3)
   }

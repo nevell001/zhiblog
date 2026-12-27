@@ -35,22 +35,12 @@
 -- 客户端未显式指定 --default-character-set 时，保证脚本中的中文别名/注释按 utf8mb4 解析
 SET NAMES utf8mb4;
 
--- 1. 创建数据库和设置应用账号
+-- 1. 创建数据库（应用账号不由本脚本创建，见 sql/README.md「手动安装（非 Docker）」）
 CREATE DATABASE IF NOT EXISTS zhiblog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE zhiblog;
 
--- 创建专用应用账号，避免应用服务依赖root远程访问
--- ⚠️ 安全警告：部署前必须修改此密码为强密码
--- ⚠️ Docker Compose 环境无需修改这里：mysql 容器启动时会根据 .env 中的
---    MYSQL_USER / MYSQL_PASSWORD（即 DB_USERNAME / DB_PASSWORD）自动创建同名用户，
---    本语句因 IF NOT EXISTS 会被跳过，不会覆盖 .env 配置的密码。
---    仅当不使用 Docker、手动执行本脚本初始化数据库时，才需要把下面的
---    'CHANGE_ME_STRONG_PASSWORD_32_CHARS' 改成与 .env 的 DB_PASSWORD 一致；
---    若库中已存在 zhiblog_app（旧密码），还需 ALTER USER 同步密码。
-CREATE USER IF NOT EXISTS 'zhiblog_app'@'%' IDENTIFIED BY 'CHANGE_ME_STRONG_PASSWORD_32_CHARS';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
-ON zhiblog.* TO 'zhiblog_app'@'%';
-FLUSH PRIVILEGES;
+-- 应用账号不在仓库脚本里写死密码/权限：由 DBA 用最小权限单独创建（Docker Compose 由
+-- MYSQL_USER / MYSQL_PASSWORD 自动创建）。详见 sql/README.md。
 
 -- ========== 幂等索引创建辅助存储过程（早期定义，全文使用） ==========
 DELIMITER $$

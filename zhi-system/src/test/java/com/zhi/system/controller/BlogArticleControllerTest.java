@@ -776,4 +776,64 @@ class BlogArticleControllerTest {
         }
         return current;
     }
+
+
+    /** 编辑文章漏传 tagIds 时不得改动标签关联；显式传 [] 才清空。 */
+    @Test
+    void editWithoutTagIdsKeepsTagsAndFormat() throws Exception {
+        when(blogArticleService.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", 1L);
+        params.put("title", "只改标题");
+        params.put("content", "正文");
+
+        mockMvc.perform(put("/system/article")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(params)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        verify(blogArticleService, never()).updateArticleTagRelations(anyLong(), anyList());
+        org.mockito.ArgumentCaptor<BlogArticle> captor = org.mockito.ArgumentCaptor.forClass(BlogArticle.class);
+        verify(blogArticleService).updateBlogArticle(captor.capture());
+        assertThat(captor.getValue().getFormat()).isNull();
+    }
+
+    @Test
+    void editWithExplicitEmptyTagIdsClearsTags() throws Exception {
+        when(blogArticleService.updateBlogArticle(any(BlogArticle.class))).thenReturn(1);
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", 1L);
+        params.put("title", "清空标签");
+        params.put("tagIds", new ArrayList<Long>());
+
+        mockMvc.perform(put("/system/article")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(params)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        verify(blogArticleService).updateArticleTagRelations(eq(1L), argThat(List::isEmpty));
+    }
+
+    /** JSON 数字默认反序列化成 Integer，批量改状态不能 ClassCastException。 */
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateStatusConvertsJsonIntegerIdsToLong() throws Exception {
+        when(blogArticleService.updateArticleStatus(anyList(), anyInt())).thenReturn(1);
+        Map<String, Object> body = new HashMap<>();
+        body.put("ids", new ArrayList<>(List.of(1, 2)));
+        body.put("status", 1);
+
+        mockMvc.perform(put("/system/article/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(200));
+
+        org.mockito.ArgumentCaptor<List<Long>> captor = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(blogArticleService).updateArticleStatus(captor.capture(), eq(1));
+        assertThat(captor.getValue()).containsExactly(1L, 2L);
+        assertThat(captor.getValue()).allMatch(Long.class::isInstance);
+    }
 }

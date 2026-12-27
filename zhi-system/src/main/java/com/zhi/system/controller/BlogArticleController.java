@@ -169,6 +169,9 @@ public class BlogArticleController extends BaseController
     {
         // 解析文章信息
         BlogArticle blogArticle = parseArticleFromParams(params);
+        if (blogArticle.getFormat() == null) {
+            blogArticle.setFormat("html");
+        }
 
         // 解析标签ID列表
         List<Long> tagIds = parseTagIds(params.get("tagIds"));
@@ -302,12 +305,14 @@ public class BlogArticleController extends BaseController
     @PutMapping("/status")
     public AjaxResult updateStatus(@RequestBody Map<String, Object> params)
     {
-        @SuppressWarnings("unchecked")
-        List<Long> ids = (List<Long>) params.get("ids");
-        Integer status = (Integer) params.get("status");
+        List<Long> ids = toLongIds(params.get("ids"));
+        Integer status = toInteger(params.get("status"));
 
         if (ids == null || ids.isEmpty()) {
             return error(MSG_SELECT_ARTICLES_TO_UPDATE);
+        }
+        if (status == null) {
+            return error("文章状态值无效");
         }
 
         int result = blogArticleService.updateArticleStatus(ids, status);
@@ -322,12 +327,14 @@ public class BlogArticleController extends BaseController
     @PutMapping("/top")
     public AjaxResult updateTopStatus(@RequestBody Map<String, Object> params)
     {
-        @SuppressWarnings("unchecked")
-        List<Long> ids = (List<Long>) params.get("ids");
-        Integer isTop = (Integer) params.get(PARAM_IS_TOP);
+        List<Long> ids = toLongIds(params.get("ids"));
+        Integer isTop = toInteger(params.get(PARAM_IS_TOP));
 
         if (ids == null || ids.isEmpty()) {
             return error(MSG_SELECT_ARTICLES_TO_UPDATE);
+        }
+        if (isTop == null) {
+            return error("置顶状态值无效");
         }
 
         int result = blogArticleService.updateArticleTopStatus(ids, isTop);
@@ -342,12 +349,14 @@ public class BlogArticleController extends BaseController
     @PutMapping("/recommend")
     public AjaxResult updateRecommendStatus(@RequestBody Map<String, Object> params)
     {
-        @SuppressWarnings("unchecked")
-        List<Long> ids = (List<Long>) params.get("ids");
-        Integer isRecommend = (Integer) params.get(PARAM_IS_RECOMMEND);
+        List<Long> ids = toLongIds(params.get("ids"));
+        Integer isRecommend = toInteger(params.get(PARAM_IS_RECOMMEND));
 
         if (ids == null || ids.isEmpty()) {
             return error(MSG_SELECT_ARTICLES_TO_UPDATE);
+        }
+        if (isRecommend == null) {
+            return error("推荐状态值无效");
         }
 
         int result = blogArticleService.updateArticleRecommendStatus(ids, isRecommend);
@@ -451,41 +460,68 @@ public class BlogArticleController extends BaseController
             article.setAuthorName(params.get("authorName").toString());
         }
 
-        // Markdown 文章：保存源码并由服务端渲染 HTML 双写
+        // Markdown 文章：保存源码并由服务端渲染 HTML 双写。
+        // 没传 format 时不要强行改成 html —— 编辑接口是部分更新，漏传不能把 Markdown 文章打回 html。
         String formatValue = params.get("format") == null ? null : params.get("format").toString();
-        boolean markdown = "markdown".equalsIgnoreCase(formatValue);
-        article.setFormat(markdown ? "markdown" : "html");
         if (params.get("contentMd") != null) {
             article.setContentMd(params.get("contentMd").toString());
         }
-        if (markdown && StringUtils.isNotEmpty(article.getContentMd())) {
-            article.setContent(MarkdownUtil.toHtml(article.getContentMd()));
+        if (formatValue != null) {
+            boolean markdown = "markdown".equalsIgnoreCase(formatValue);
+            article.setFormat(markdown ? "markdown" : "html");
+            if (markdown && StringUtils.isNotEmpty(article.getContentMd())) {
+                article.setContent(MarkdownUtil.toHtml(article.getContentMd()));
+            }
         }
 
         return article;
     }
     
+    /** JSON 数组经 Jackson 反序列化后元素常是 Integer；统一转成 Long，避免 ClassCastException。 */
+    private static List<Long> toLongIds(Object idsObj) {
+        if (!(idsObj instanceof List<?> raw)) {
+            return null;
+        }
+        List<Long> ids = new java.util.ArrayList<>(raw.size());
+        for (Object value : raw) {
+            try {
+                ids.add(Long.valueOf(String.valueOf(value)));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return ids;
+    }
+
+    private static Integer toInteger(Object value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(String.valueOf(value));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     /**
      * 解析标签ID列表
      */
     @SuppressWarnings("unchecked")
     private List<Long> parseTagIds(Object tagIdsObj) {
+        // 没传（或不是数组）返回 null，表示“不动标签”；显式传 [] 才表示“清空标签”。
+        if (!(tagIdsObj instanceof List)) {
+            return null;
+        }
         List<Long> tagIds = new java.util.ArrayList<>();
-        if (tagIdsObj != null) {
-            if (tagIdsObj instanceof List) {
-                List<Object> tagIdObjs = (List<Object>) tagIdsObj;
-                for (Object tagIdObj : tagIdObjs) {
-                    if (tagIdObj instanceof Long) {
-                        tagIds.add((Long) tagIdObj);
-                    } else if (tagIdObj instanceof Integer) {
-                        tagIds.add(((Integer) tagIdObj).longValue());
-                    } else if (tagIdObj instanceof String) {
-                        try {
-                            tagIds.add(Long.parseLong((String) tagIdObj));
-                        } catch (NumberFormatException e) {
-                            // 忽略无效的数字
-                        }
-                    }
+        for (Object tagIdObj : (List<Object>) tagIdsObj) {
+            if (tagIdObj instanceof Number) {
+                tagIds.add(((Number) tagIdObj).longValue());
+            } else if (tagIdObj instanceof String) {
+                try {
+                    tagIds.add(Long.parseLong((String) tagIdObj));
+                } catch (NumberFormatException e) {
+                    // 忽略无效的数字
                 }
             }
         }
