@@ -1079,9 +1079,10 @@ public class BlogArticleServiceImpl implements IBlogArticleService
             BlogArticle query = new BlogArticle();
             query.setStatus(1L);
             query.setDelFlag(0L);
+            query.getParams().put("limit", 6); // 只查 6 条，不再全表加载后 subList
             relatedList = blogArticleMapper.selectHotArticles(query);
             if (relatedList != null && relatedList.size() > 6) {
-                relatedList = relatedList.subList(0, 6);
+                relatedList = relatedList.subList(0, 6); // 防御：非 SQL 调用方可能忽略 limit
             }
         }
         return relatedList;

@@ -354,6 +354,9 @@
             AND ba.status = #{status}
         </if>
         ORDER BY ba.view_count DESC, ba.create_time DESC, ba.id DESC
+        <if test="params.limit != null">
+            LIMIT #{params.limit}
+        </if>
     </select>
 
     <!-- 根据归档月份获取文章列表：归档列表只读标题/摘要，不把 longtext 正文拉回前端 -->

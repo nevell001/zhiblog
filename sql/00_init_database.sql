@@ -493,7 +493,7 @@ CREATE TABLE IF NOT EXISTS `blog_page` (
   `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `del_flag` tinyint DEFAULT '0' COMMENT '删除标志（0代表存在 1代表删除）',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_page_slug` (`slug`),
+  KEY `idx_page_slug` (`slug`),
   KEY `idx_page_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='博客自定义页面表';
 
@@ -1036,24 +1036,30 @@ CALL sp_insert_sample_articles();
 DROP PROCEDURE IF EXISTS sp_insert_sample_articles;
 
 -- 插入文章标签关联数据（建立文章与标签的多对多关系）
-INSERT IGNORE INTO `blog_article_tag` (`article_id`, `tag_id`) VALUES
--- 文章1：Spring Boot + Vue.js 全栈开发实战（Java / Vue.js / Spring Boot）
-(1, 1), (1, 2), (1, 3),
-
--- 文章2：MySQL数据库优化实战指南（Java / MySQL / 后端开发）
-(2, 1), (2, 4), (2, 6),
-
--- 文章3：Vue.js 3.0 Composition API 深度解析（Vue.js / 前端开发 / JavaScript / TypeScript）
-(3, 2), (3, 5), (3, 7), (3, 8),
-
--- 文章4：Docker容器化部署最佳实践（Docker / 后端开发 / Linux）
-(4, 16), (4, 6), (4, 18),
-
--- 文章5：Redis缓存设计与实战（Redis / 后端开发）
-(5, 14), (5, 6),
-
--- 文章6：Git工作流程与团队协作规范（Git）
-(6, 17);
+-- 示例文章标签关联：按「标题 + 标签名」定位（不能硬编码 article_id 1~6：
+-- 存量库的自增 ID 可能已被用户文章占用，重跑 00 会把标签挂到别人的文章上）。
+INSERT IGNORE INTO `blog_article_tag` (`article_id`, `tag_id`)
+SELECT a.id, t.id
+FROM (
+        SELECT 'Spring Boot + Vue.js 全栈开发实战' AS article_title, 'Java' AS tag_name UNION ALL
+    SELECT 'Spring Boot + Vue.js 全栈开发实战' AS article_title, 'Vue.js' AS tag_name UNION ALL
+    SELECT 'Spring Boot + Vue.js 全栈开发实战' AS article_title, 'Spring Boot' AS tag_name UNION ALL
+    SELECT 'MySQL数据库优化实战指南' AS article_title, 'Java' AS tag_name UNION ALL
+    SELECT 'MySQL数据库优化实战指南' AS article_title, 'MySQL' AS tag_name UNION ALL
+    SELECT 'MySQL数据库优化实战指南' AS article_title, '后端开发' AS tag_name UNION ALL
+    SELECT 'Vue.js 3.0 Composition API 深度解析' AS article_title, 'Vue.js' AS tag_name UNION ALL
+    SELECT 'Vue.js 3.0 Composition API 深度解析' AS article_title, '前端开发' AS tag_name UNION ALL
+    SELECT 'Vue.js 3.0 Composition API 深度解析' AS article_title, 'JavaScript' AS tag_name UNION ALL
+    SELECT 'Vue.js 3.0 Composition API 深度解析' AS article_title, 'TypeScript' AS tag_name UNION ALL
+    SELECT 'Docker容器化部署最佳实践' AS article_title, 'Docker' AS tag_name UNION ALL
+    SELECT 'Docker容器化部署最佳实践' AS article_title, '后端开发' AS tag_name UNION ALL
+    SELECT 'Docker容器化部署最佳实践' AS article_title, 'Linux' AS tag_name UNION ALL
+    SELECT 'Redis缓存设计与实战' AS article_title, 'Redis' AS tag_name UNION ALL
+    SELECT 'Redis缓存设计与实战' AS article_title, '后端开发' AS tag_name UNION ALL
+    SELECT 'Git工作流程与团队协作规范' AS article_title, 'Git' AS tag_name
+) pairs
+JOIN blog_article a ON a.title = pairs.article_title AND a.del_flag = '0'
+JOIN blog_tag t ON t.name = pairs.tag_name AND t.del_flag = '0';
 
 -- ========== 更新分类文章数量 ==========
 
@@ -1589,6 +1595,16 @@ CALL sp_create_index_if_not_exists('blog_article', 'idx_top_status_time', 'CREAT
 -- MySQL 8.0.13+ 函数索引；建前需保证存量未删除行无重复标题
 CALL sp_create_index_if_not_exists('blog_article', 'uk_article_title_alive', 'CREATE UNIQUE INDEX uk_article_title_alive ON blog_article ((CASE WHEN del_flag = 0 THEN title END))');
 
+-- 页面 slug 唯一只对未删除行生效（旧的 uk_page_slug 覆盖软删行 → 删页面后同 slug 建不回来）
+-- 先幂等删掉旧的全表唯一键，再建存活行唯一索引
+SET @has_old_page_slug_idx := (SELECT COUNT(*) FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_page' AND INDEX_NAME = 'uk_page_slug');
+SET @drop_old_page_slug_idx := IF(@has_old_page_slug_idx > 0, 'ALTER TABLE blog_page DROP INDEX uk_page_slug', 'SELECT 1');
+PREPARE stmt_drop_page_slug FROM @drop_old_page_slug_idx;
+EXECUTE stmt_drop_page_slug;
+DEALLOCATE PREPARE stmt_drop_page_slug;
+CALL sp_create_index_if_not_exists('blog_page', 'uk_page_slug_alive', 'CREATE UNIQUE INDEX uk_page_slug_alive ON blog_page ((CASE WHEN del_flag = 0 THEN slug END))');
+
 -- 博客设置表索引优化
 CALL sp_create_index_if_not_exists('blog_setting', 'idx_config_key', 'CREATE INDEX idx_config_key ON blog_setting(config_key)');
 
@@ -1688,6 +1704,10 @@ DETERMINISTIC
 BEGIN
     DECLARE category_exists BOOLEAN;
 
+    IF count_change = 0 THEN
+        RETURN TRUE;
+    END IF;
+
     -- 检查分类是否存在且未删除
     SELECT COUNT(*) > 0 INTO category_exists
     FROM blog_category
@@ -1715,8 +1735,26 @@ BEGIN
     DECLARE new_valid_articles INT DEFAULT 0;
     DECLARE category_count_updated BOOLEAN DEFAULT FALSE;
 
-    -- 更新时间总是设置
-    SET NEW.update_time = NOW();
+    -- 只有在业务字段真的变化时才刷新 update_time；浏览量/点赞/评论数等统计字段不算
+    -- （否则每次浏览同步都会改 update_time，sitemap 的 lastmod 会天天变）
+    -- 应用若显式传了新的 update_time，也不要覆盖它
+    IF NEW.update_time IS NULL OR NEW.update_time = OLD.update_time THEN
+        IF NOT (NEW.title <=> OLD.title)
+           OR NOT (NEW.summary <=> OLD.summary)
+           OR NOT (NEW.content <=> OLD.content)
+           OR NOT (NEW.content_md <=> OLD.content_md)
+           OR NOT (NEW.status <=> OLD.status)
+           OR NOT (NEW.category_id <=> OLD.category_id)
+           OR NOT (NEW.del_flag <=> OLD.del_flag)
+           OR NOT (NEW.is_top <=> OLD.is_top)
+           OR NOT (NEW.is_recommend <=> OLD.is_recommend)
+           OR NOT (NEW.publish_time <=> OLD.publish_time)
+           OR NOT (NEW.cover_url <=> OLD.cover_url)
+           OR NOT (NEW.format <=> OLD.format)
+        THEN
+            SET NEW.update_time = NOW();
+        END IF;
+    END IF;
 
     -- 如果禁用了触发器（用于批量更新），直接返回（不执行后续逻辑）
     IF @DISABLE_TRIGGERS IS NULL THEN
@@ -1733,7 +1771,7 @@ BEGIN
     END IF;
 
     -- 处理分类变更
-    IF OLD.category_id != NEW.category_ID THEN
+    IF NOT (OLD.category_id <=> NEW.category_id) THEN
         -- 从旧分类中减去
         IF old_valid_articles = 1 THEN
             SET category_count_updated = update_category_article_count(OLD.category_id, -1);
@@ -1744,8 +1782,8 @@ BEGIN
             SET category_count_updated = update_category_article_count(NEW.category_id, 1);
         END IF;
     ELSE
-        -- 同一分类内的状态变更
-        IF OLD.category_id IS NOT NULL THEN
+        -- 同一分类内的状态变更：只有有效状态真的变了才更新（delta=0 不写分类行）
+        IF OLD.category_id IS NOT NULL AND old_valid_articles != new_valid_articles THEN
             SET category_count_updated = update_category_article_count(OLD.category_id, new_valid_articles - old_valid_articles);
         END IF;
     END IF;

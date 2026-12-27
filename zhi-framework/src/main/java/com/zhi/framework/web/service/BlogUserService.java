@@ -7,6 +7,7 @@ import com.zhi.common.core.domain.AjaxResult;
 import com.zhi.common.core.domain.entity.SysRole;
 import com.zhi.common.core.domain.entity.SysUser;
 import com.zhi.common.core.domain.model.BlogRegisterBody;
+import com.zhi.common.exception.ServiceException;
 import com.zhi.common.exception.user.CaptchaException;
 import com.zhi.common.exception.user.CaptchaExpireException;
 import com.zhi.common.utils.DateUtils;
@@ -79,35 +80,38 @@ public class BlogUserService
             validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
         }
 
-        // 2. 校验邮箱验证码
-        if (!emailService.verifyCode(email, emailCode, IBlogEmailService.CODE_TYPE_REGISTER))
-        {
-            return AjaxResult.error("邮箱验证码错误或已过期");
-        }
-
-        // 3. 校验用户名和邮箱唯一性
+        // 2. 无副作用的校验全部前置：唯一性、密码一致性、角色配置
+        //    只有全部通过才消费邮箱验证码，失败用异常抛出让 @Transactional 回滚（不能 return error）
         SysUser checkUser = new SysUser();
         checkUser.setUserName(username);
         if (!userService.checkUserNameUnique(checkUser))
         {
             return AjaxResult.error("用户名已存在");
         }
-
         if (!checkEmailUnique(email))
         {
             return AjaxResult.error("邮箱已被使用");
         }
-
-        // 4. 校验密码一致性
         if (!password.equals(registerBody.getConfirmPassword()))
         {
             return AjaxResult.error("两次输入的密码不一致");
         }
+        SysRole blogRole = roleMapper.checkRoleKeyUnique(BLOG_USER_ROLE_KEY);
+        if (blogRole == null)
+        {
+            log.error("博客用户角色不存在：role_key={}，请检查数据库初始化", BLOG_USER_ROLE_KEY);
+            throw new ServiceException("系统配置异常，注册暂不可用，请联系管理员");
+        }
 
-        // 5. 创建博客用户
+        // 3. 校验邮箱验证码（这步会消费验证码，必须放在所有可能失败的校验之后）
+        if (!emailService.verifyCode(email, emailCode, IBlogEmailService.CODE_TYPE_REGISTER))
+        {
+            return AjaxResult.error("邮箱验证码错误或已过期");
+        }
+
+        // 4. 创建博客用户
         SysUser blogUser = new SysUser();
         blogUser.setUserName(username);
-        // 昵称优先使用用户输入的 nickname，如果没有则使用 username
         blogUser.setNickName(StringUtils.isNotEmpty(registerBody.getNickname())
             ? registerBody.getNickname()
             : username);
@@ -117,39 +121,20 @@ public class BlogUserService
         blogUser.setPwdUpdateDate(DateUtils.getNowDate());
         blogUser.setUserType(USER_TYPE_BLOG); // 设置为博客用户类型
 
-        try
+        // 5. 保存用户并分配角色：任何一步失败都要抛异常让事务回滚（验证码已消费则恢复）
+        boolean regFlag = userService.registerUser(blogUser);
+        if (!regFlag)
         {
-            // 6. 保存用户
-            boolean regFlag = userService.registerUser(blogUser);
-            if (!regFlag)
-            {
-                return AjaxResult.error("注册失败，请联系系统管理人员");
-            }
-
-            // 7. 分配博客用户角色（关键！）
-            SysRole blogRole = roleMapper.checkRoleKeyUnique(BLOG_USER_ROLE_KEY);
-            if (blogRole == null)
-            {
-                log.error("博客用户角色不存在：role_key={}，请检查数据库初始化", BLOG_USER_ROLE_KEY);
-                return AjaxResult.error("系统配置异常，注册暂不可用，请联系管理员");
-            }
-            else
-            {
-                userService.insertUserAuth(blogUser.getUserId(), new Long[]{blogRole.getRoleId()});
-                log.info("博客用户注册成功并分配角色：username={}, roleId={}", username, blogRole.getRoleId());
-            }
-
-            // 8. 记录注册日志
-            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER,
-                    MessageUtils.message("user.register.success")));
-
-            return AjaxResult.success("注册成功");
+            throw new ServiceException("注册失败，请联系系统管理人员");
         }
-        catch (Exception e)
-        {
-            log.error("博客用户注册失败：username={}, error={}", username, e.getMessage());
-            return AjaxResult.error("注册失败：" + e.getMessage());
-        }
+        userService.insertUserAuth(blogUser.getUserId(), new Long[]{blogRole.getRoleId()});
+        log.info("博客用户注册成功并分配角色：username={}, roleId={}", username, blogRole.getRoleId());
+
+        // 6. 记录注册日志
+        AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER,
+                MessageUtils.message("user.register.success")));
+
+        return AjaxResult.success("注册成功");
     }
 
     /**
