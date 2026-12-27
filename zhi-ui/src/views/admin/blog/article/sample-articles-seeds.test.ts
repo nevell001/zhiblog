@@ -61,20 +61,30 @@ function seededIds(table: string): Set<number> {
   return ids
 }
 
-/** 标签关联块里引用的 article_id / tag_id 对 */
-function articleTagLinks(): { articleId: number; tagId: number }[] {
-  const start = lines.findIndex(l =>
-    l.startsWith('INSERT IGNORE INTO `blog_article_tag` (`article_id`, `tag_id`) VALUES')
-  )
+/** 标签关联块（按 标题 + 标签名）里引用的对 */
+function articleTagLinks(): { articleTitle: string; tagName: string }[] {
+  const start = lines.findIndex(l => l.startsWith('INSERT IGNORE INTO `blog_article_tag`'))
   expect(start, '找不到标签关联块').toBeGreaterThanOrEqual(0)
-  const links: { articleId: number; tagId: number }[] = []
-  for (let i = start; i < lines.length; i++) {
-    for (const m of lines[i].matchAll(/\((\d+),\s*(\d+)\)/g)) {
-      links.push({ articleId: Number(m[1]), tagId: Number(m[2]) })
-    }
+  const links: { articleTitle: string; tagName: string }[] = []
+  for (let i = start + 1; i < lines.length; i++) {
+    const m = /^SELECT '(.+)' AS article_title, '(.+)' AS tag_name/.exec(lines[i].trim())
+    if (m) links.push({ articleTitle: m[1], tagName: m[2] })
     if (lines[i].trim().endsWith(';')) break
   }
   return links
+}
+
+/** 种子里所有标签名（blog_tag 的第二列） */
+function seededTagNames(): Set<string> {
+  const start = lines.findIndex(l => l.startsWith('INSERT IGNORE INTO `blog_tag`'))
+  expect(start, '找不到 blog_tag 的种子').toBeGreaterThanOrEqual(0)
+  const names = new Set<string>()
+  for (let i = start + 1; i < lines.length; i++) {
+    const m = /^\(\d+, '([^']+)'/.exec(lines[i].trim())
+    if (m) names.add(m[1])
+    if (lines[i].trim().endsWith(';')) break
+  }
+  return names
 }
 
 describe('示例文章种子', () => {
@@ -110,23 +120,28 @@ describe('示例文章种子', () => {
   })
 
   it('标签关联只能引用真实存在的标签', () => {
-    const tags = seededIds('blog_tag')
+    const tags = seededTagNames()
+    const titles = new Set(articles.map(a => a.title))
     const links = articleTagLinks()
     expect(links.length).toBeGreaterThan(10)
     for (const l of links) {
-      expect(tags.has(l.tagId), `幽灵关联 article_id=${l.articleId} tag_id=${l.tagId}`).toBe(true)
+      expect(tags.has(l.tagName), `幽灵关联 tag=${l.tagName}`).toBe(true)
+      expect(titles.has(l.articleTitle), `幽灵文章标题=${l.articleTitle}`).toBe(true)
     }
   })
 
   it('每篇示例文章都至少有一个标签，且主题相关', () => {
     const links = articleTagLinks()
-    for (const [i, a] of articles.entries()) {
-      const ids = links.filter(l => l.articleId === i + 1).map(l => l.tagId)
-      expect(ids.length, `${a.title} 没有标签`).toBeGreaterThan(0)
+    for (const a of articles) {
+      const tags = links.filter(l => l.articleTitle === a.title).map(l => l.tagName)
+      expect(tags.length, `${a.title} 没有标签`).toBeGreaterThan(0)
     }
-    const idsOf = (n: number) => links.filter(l => l.articleId === n).map(l => l.tagId)
-    expect(idsOf(6), '《Git工作流》应挂 Git(17)').toContain(17) // Git
-    expect(idsOf(5), '《Redis》应挂 Redis(14) 而不是 MongoDB(15)').toContain(14)
-    expect(idsOf(3), '《Vue.js 3.0》应挂 Vue.js(2)').toContain(2)
+    const tagsOf = (title: string) =>
+      links.filter(l => l.articleTitle === title).map(l => l.tagName)
+    expect(tagsOf('Git工作流程与团队协作规范'), '《Git工作流》应挂 Git').toContain('Git')
+    expect(tagsOf('Redis缓存设计与实战'), '《Redis》应挂 Redis 而不是 MongoDB').toContain('Redis')
+    expect(tagsOf('Vue.js 3.0 Composition API 深度解析'), '《Vue.js 3.0》应挂 Vue.js').toContain(
+      'Vue.js'
+    )
   })
 })
