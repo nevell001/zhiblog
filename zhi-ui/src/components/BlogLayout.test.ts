@@ -185,4 +185,16 @@ describe('BlogLayout 顶部导航用户区（行为）', () => {
     expect(router.currentRoute.value.path).toBe('/admin/blog/article')
     wrapper.unmount()
   })
+
+  it('通知铃铛是可聚焦按钮，并把未读数写进无障碍名称', async () => {
+    getUnreadCount.mockResolvedValue({ data: 3 })
+    const { wrapper } = await mountLayout({ token: 'token-1', name: '博主', userType: '01' })
+
+    const bell = wrapper.find('.notif-trigger')
+    expect(bell.element.tagName).toBe('BUTTON')
+    expect(bell.attributes('type')).toBe('button')
+    expect(bell.attributes('aria-label')).toContain('3')
+    expect(bell.attributes('tabindex')).not.toBe('-1')
+    wrapper.unmount()
+  })
 })

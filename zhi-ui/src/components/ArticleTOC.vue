@@ -25,7 +25,12 @@
               'toc-item-active': activeIndex === index,
               [`toc-level-${item.level}`]: true
             }"
+            role="button"
+            tabindex="0"
+            :aria-current="activeIndex === index ? 'location' : undefined"
             @click="scrollToHeading(item.id)"
+            @keydown.enter.prevent="scrollToHeading(item.id)"
+            @keydown.space.prevent="scrollToHeading(item.id)"
           >
             <span class="toc-dot" :class="{ 'dot-active': activeIndex === index }"></span>
             <span class="toc-text">{{ item.text }}</span>
@@ -190,8 +195,11 @@ const getHeadingElements = () => {
     return
   }
 
-  const headingElements = articleContent.querySelectorAll('h1, h2, h3, h4, h5, h6')
-  headings.value = Array.from(headingElements)
+  // 与 extractHeadings 保持同一集合：只有非空 H2/H3 才进入目录，
+  // 否则 H1/H4 会把 activeIndex 顶偏、高亮对应到错误的目录项。
+  headings.value = Array.from(articleContent.querySelectorAll('h2, h3')).filter(heading =>
+    heading.textContent?.trim()
+  )
 }
 
 // 设置 watch 监听器，Vue 3 会自动清理

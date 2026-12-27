@@ -527,7 +527,12 @@ import { checkPermi } from '@/utils/permission'
 import BackupPanel from './BackupPanel.vue'
 import { ref, computed, onMounted, getCurrentInstance, watch } from 'vue'
 import { useSettingsStore, type ThemeMode } from '@/stores/settings'
-import { handleThemeStyle, normalizeHexColor, type AppTheme } from '@/utils/theme'
+import {
+  MO_BLOG_DEFAULT_PRIMARY,
+  handleThemeStyle,
+  normalizeHexColor,
+  type AppTheme
+} from '@/utils/theme'
 import { ElMessage } from '@/plugins/element-plus-service'
 import {
   Link as LinkIcon,
@@ -701,7 +706,7 @@ const defaultSettings: Record<string, any> = {
   seo_robots: 'index,follow',
   seo_favicon: '',
   // 主题
-  theme_color: '#0f766e',
+  theme_color: MO_BLOG_DEFAULT_PRIMARY,
   page_size: 5,
   // 功能开关
   comment_enabled: true,
@@ -794,22 +799,19 @@ watch(tabTitle, newVal => {
   settingsStore.setTitle(newVal)
 })
 
-function normalizeThemeColor(value: unknown): string {
-  if (typeof value === 'string' && value.trim()) {
-    return value.trim()
-  }
-  return settingsStore.appTheme === 'mo-blog' ? '#0f766e' : '#409EFF'
-}
+// theme_color 只来自 blog_setting，与后台布局自己的 theme（localStorage）互不同步；
+// 否则打开这个页面会把后台布局主题当成博客主题写回，两处各说各话。
+let lastValidThemeColor = MO_BLOG_DEFAULT_PRIMARY
 
 function handleThemeColorChange(value: unknown) {
-  const nextColor = normalizeHexColor(normalizeThemeColor(value))
+  const nextColor = normalizeHexColor(value)
   if (!nextColor) {
     ElMessage.warning('主题色需为 #RRGGBB 的十六进制颜色')
-    settingsMap.value.theme_color = settingsStore.theme || '#0f766e'
+    settingsMap.value.theme_color = lastValidThemeColor
     return
   }
   settingsMap.value.theme_color = nextColor
-  settingsStore.changeSetting({ key: 'theme', value: nextColor })
+  lastValidThemeColor = nextColor
   handleThemeStyle(nextColor)
 }
 
@@ -823,7 +825,7 @@ function handleAppThemeChange(value: unknown) {
       settingsMap.value.theme_color === '#409EFF' ||
       settingsMap.value.theme_color === '#409eff')
   ) {
-    settingsMap.value.theme_color = '#0f766e'
+    settingsMap.value.theme_color = MO_BLOG_DEFAULT_PRIMARY
   }
 
   handleThemeColorChange(settingsMap.value.theme_color)
@@ -1099,8 +1101,10 @@ onMounted(() => {
   fetchMailConfig()
 
   getAllSettings().then(() => {
-    if (settingsMap.value.theme_color) {
-      handleThemeStyle(settingsMap.value.theme_color)
+    const loadedThemeColor = normalizeHexColor(settingsMap.value.theme_color)
+    if (loadedThemeColor) {
+      lastValidThemeColor = loadedThemeColor
+      handleThemeStyle(loadedThemeColor)
     }
   })
 })

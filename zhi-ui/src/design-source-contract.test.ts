@@ -43,7 +43,6 @@ const DARK_HEX_CEILING: Record<string, number> = {
 // 降为 0 的文件从表里删除，再写回来会被当成「新增」直接报错。
 const LIGHT_ONLY_HEX_CEILING: Record<string, number> = {
   'components/AvatarUpload.vue': 5,
-  'components/BlogLayout.vue': 1,
   'components/Breadcrumb/index.vue': 1,
   'components/Editor/index.vue': 5,
   'components/HeaderSearch/index.vue': 1,

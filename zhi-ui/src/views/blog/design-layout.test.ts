@@ -114,6 +114,9 @@ describe('blog design layout guards', () => {
     expect(articleTOC).toContain('html.dark .article-toc')
     expect(articleTOC).toContain('const handleScroll')
     expect(articleTOC).not.toContain("window.addEventListener('scroll', () =>")
+    // 目录条目与高亮扫描必须是同一集合：只收非空 H2/H3，不能扫 H1~H6
+    expect(articleTOC).toContain("querySelectorAll('h2, h3')")
+    expect(articleTOC).not.toContain("querySelectorAll('h1, h2, h3, h4, h5, h6')")
   })
 
   it('分类和标签页主布局不应横向溢出', () => {

@@ -8,6 +8,7 @@
         size="large"
         prefix-icon="Search"
         placeholder="菜单搜索，支持标题、URL模糊查询"
+        aria-label="菜单搜索"
         clearable
         @input="querySearch"
         @keyup.enter="selectActiveResult"

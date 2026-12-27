@@ -11,6 +11,7 @@
             v-model="keyword"
             type="text"
             placeholder="输入关键词搜索文章..."
+            aria-label="搜索文章"
             @keyup.enter="runSearch"
           />
           <button type="button" @click="runSearch">搜索</button>

@@ -13,6 +13,7 @@
                 v-model="searchKeyword"
                 type="text"
                 placeholder="搜索文章、作者、标签..."
+                aria-label="搜索文章"
                 @keyup.enter="handleSearch"
               />
               <button type="button" @click="handleSearch">搜索</button>
@@ -96,11 +97,16 @@
                 {{ article.summary || '这篇文章暂时没有摘要，点击进入阅读全文。' }}
               </p>
               <div class="meta">
-                <span
-                  class="author"
-                  :class="{ clickable: article.authorId }"
-                  @click.stop="goAuthor(article.authorId)"
+                <router-link
+                  v-if="article.authorId"
+                  class="author clickable"
+                  :to="`/blog/author/${article.authorId}`"
+                  @click.stop
                 >
+                  <span class="avatar-sm">{{ (article.authorName || '作').charAt(0) }}</span>
+                  {{ article.authorName || '作者' }}
+                </router-link>
+                <span v-else class="author">
                   <span class="avatar-sm">{{ (article.authorName || '作').charAt(0) }}</span>
                   {{ article.authorName || '作者' }}
                 </span>
@@ -205,11 +211,11 @@
 
           <div class="sidebar-widget">
             <div class="widget-title">热门文章</div>
-            <div
+            <router-link
               v-for="(article, index) in popularArticles.slice(0, 5)"
               :key="article.id"
               class="hot-item"
-              @click="goToArticle(article.id)"
+              :to="`/blog/article/${article.id}`"
             >
               <span class="rank" :class="{ top: index < 3 }">{{ index + 1 }}</span>
               <div>
@@ -221,23 +227,37 @@
                   {{ article.commentCount || 0 }}
                 </div>
               </div>
-            </div>
+            </router-link>
           </div>
 
           <div class="sidebar-widget">
             <div class="widget-title">联系我们</div>
-            <button class="contact-entry" type="button" @click="showContact = true">
-              与博主取得联系
-            </button>
+            <button class="contact-entry" type="button" @click="openContact">与博主取得联系</button>
           </div>
         </aside>
       </main>
 
       <!-- 联系弹窗 -->
-      <div v-if="showContact" class="contact-modal" @click.self="showContact = false">
+      <div
+        v-if="showContact"
+        ref="contactModalRef"
+        class="contact-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-modal-title"
+        tabindex="-1"
+        @click.self="closeContact"
+      >
         <div class="contact-card">
-          <button class="contact-close" @click="showContact = false">&times;</button>
-          <h3>联系我们</h3>
+          <button
+            class="contact-close"
+            type="button"
+            aria-label="关闭联系我们弹窗"
+            @click="closeContact"
+          >
+            &times;
+          </button>
+          <h3 id="contact-modal-title">联系我们</h3>
           <p>邮箱：{{ blogSettings.blog_email || 'hello@example.com' }}</p>
         </div>
       </div>
@@ -246,7 +266,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { View, ChatDotRound } from '@element-plus/icons-vue'
 import BlogLayout from '@/components/BlogLayout.vue'
@@ -291,6 +311,32 @@ const pageSize = computed(() => {
 const total = ref(0)
 const searchKeyword = ref('')
 const showContact = ref(false)
+const contactModalRef = ref<HTMLElement | null>(null)
+let contactReturnFocus: HTMLElement | null = null
+
+function openContact() {
+  contactReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  showContact.value = true
+}
+
+function closeContact() {
+  showContact.value = false
+}
+
+// 打开时把焦点移入对话框，关闭时还给触发按钮；ESC 由全局监听处理
+watch(showContact, async open => {
+  if (open) {
+    await nextTick()
+    contactModalRef.value?.focus()
+  } else if (contactReturnFocus && document.contains(contactReturnFocus)) {
+    contactReturnFocus.focus()
+    contactReturnFocus = null
+  }
+})
+
+function handleContactKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && showContact.value) closeContact()
+}
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
 const pageItems = computed<(number | '…')[]>(() =>
@@ -320,11 +366,6 @@ const tagClass = (index: number) => {
 
 const goToArticle = (id: number) => {
   if (id) router.push(`/blog/article/${id}`)
-}
-
-// 跳转到作者主页
-const goAuthor = (authorId?: number) => {
-  if (authorId) router.push(`/blog/author/${authorId}`)
 }
 
 const handleCurrentChange = (page: number) => {
@@ -397,10 +438,15 @@ const loadBlogSettings = async () => {
 }
 
 onMounted(async () => {
+  window.addEventListener('keydown', handleContactKeydown)
   // 先拿 blog_setting（含 page_size），再决定首页每页拉多少篇
   await loadBlogSettings()
   pageSizeReady = true
   await Promise.all([loadArticles(), loadPopularArticles(), loadSidebarData()])
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleContactKeydown)
 })
 
 // 设置里改了每页文章数后：回到第 1 页并重新按新 pageSize 拉取
@@ -691,6 +737,7 @@ watch(pageSize, () => {
   gap: var(--mo-sp-2);
   color: var(--mo-n600);
   font-weight: 500;
+  text-decoration: none;
 }
 .mo-home-page .feed-item .meta .author.clickable {
   cursor: pointer;
@@ -707,7 +754,8 @@ watch(pageSize, () => {
   align-items: center;
   justify-content: center;
   background: var(--mo-p100);
-  color: var(--mo-p600);
+  /* p600 在 p100 上只有 3.55:1，小字号用 p700 达到 AA（4.68:1） */
+  color: var(--mo-p700);
   font-size: var(--mo-fs-xs);
   font-weight: 600;
 }
@@ -853,7 +901,14 @@ watch(pageSize, () => {
   gap: var(--mo-sp-2);
   align-items: flex-start;
   margin-bottom: var(--mo-sp-3);
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.mo-home-page .hot-item:focus-visible {
+  outline: 2px solid var(--mo-p600);
+  outline-offset: 2px;
 }
 
 .mo-home-page .rank {
@@ -963,15 +1018,29 @@ watch(pageSize, () => {
 }
 
 .mo-home-page .flag-top {
-  color: var(--el-color-danger);
-  background: var(--el-color-danger-light-9);
-  border: 1px solid var(--el-color-danger-light-5);
+  /* 浅色下 EP 的 danger 文字在 light-9 上只有 2.6:1，改用同色系深色字 */
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
 }
 
 .mo-home-page .flag-rec {
+  /* warning 文字在 light-9 上只有 2.0:1，改用 amber-700 */
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+html.dark .mo-home-page .flag-top {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+  border-color: var(--el-color-danger-light-5);
+}
+
+html.dark .mo-home-page .flag-rec {
   color: var(--el-color-warning);
   background: var(--el-color-warning-light-9);
-  border: 1px solid var(--el-color-warning-light-5);
+  border-color: var(--el-color-warning-light-5);
 }
 
 .mo-home-page .tag {
@@ -1036,6 +1105,7 @@ watch(pageSize, () => {
 }
 
 .contact-modal {
+  outline: none;
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -1321,6 +1391,10 @@ html.dark .mo-home-page .contact-entry:hover {
 /* p600 不参与深色重映射（Mo-Blog 下仍是深竹青），深色下强调色文字改用 p300 */
 html.dark .mo-home-page .avatar-sm,
 html.dark .mo-home-page .rank.top {
+  color: var(--mo-p300);
+}
+
+html.dark .mo-home-page .feed-item .meta .author.clickable:hover {
   color: var(--mo-p300);
 }
 </style>

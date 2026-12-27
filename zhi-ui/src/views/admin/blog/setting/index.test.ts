@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { useSettingsStore } from '@/stores/settings'
 import BlogSetting from './index.vue'
 
 /**
@@ -55,10 +56,17 @@ const ElRadioGroupStub = {
   template: '<div class="rg"><slot /></div>'
 }
 
-function mountPage() {
+const ElColorPickerStub = {
+  name: 'ElColorPickerStub',
+  props: ['modelValue'],
+  emits: ['change', 'update:modelValue'],
+  template: '<span class="cp" />'
+}
+
+function mountPage(pinia = createPinia()) {
   return mount(BlogSetting, {
     global: {
-      plugins: [createPinia()],
+      plugins: [pinia],
       stubs: {
         'el-card': { template: '<div class="card"><slot /></div>' },
         'el-tabs': { template: '<div><slot /></div>' },
@@ -74,7 +82,7 @@ function mountPage() {
         'el-divider': { template: '<hr />' },
         'el-select': { template: '<div><slot /></div>' },
         'el-option': { template: '<span><slot /></span>' },
-        'el-color-picker': { props: ['modelValue'], template: '<span class="cp" />' },
+        'el-color-picker': ElColorPickerStub,
         'el-radio-group': ElRadioGroupStub,
         'el-radio-button': { template: '<span class="rb"><slot /></span>' },
         'el-switch': {
@@ -323,5 +331,28 @@ describe('BlogSetting 视图（行为）', () => {
 
     expect(updateSettingValueByKey).toHaveBeenCalledWith('sys.account.registerUser', 'false')
     expect(ElMessage.success).toHaveBeenCalled()
+  })
+
+  it('博客主题色只来自 blog_setting，修改它不写后台布局主题', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const settingsStore = useSettingsStore()
+    settingsStore.theme = '#123456'
+    listSetting.mockResolvedValueOnce({
+      code: 200,
+      rows: [{ configKey: 'theme_color', configValue: '#1d4ed8' }]
+    })
+
+    const wrapper = mountPage(pinia)
+    await flushPromises()
+
+    const picker = wrapper.findComponent({ name: 'ElColorPickerStub' })
+    expect(picker.props('modelValue')).toBe('#1d4ed8')
+
+    picker.vm.$emit('change', '#9a3412')
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'ElColorPickerStub' }).props('modelValue')).toBe('#9a3412')
+    expect(settingsStore.theme).toBe('#123456')
+    expect(updateSettingValueByKey).not.toHaveBeenCalled()
   })
 })

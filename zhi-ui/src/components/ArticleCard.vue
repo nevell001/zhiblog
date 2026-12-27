@@ -160,15 +160,17 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
 }
 
 .card-flag.flag-top {
-  color: var(--el-color-danger);
-  background: var(--el-color-danger-light-9);
-  border: 1px solid var(--el-color-danger-light-5);
+  /* 浅色下 EP 的 danger 文字在 light-9 上只有 2.6:1，改用同色系深色字 */
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
 }
 
 .card-flag.flag-rec {
-  color: var(--el-color-warning);
-  background: var(--el-color-warning-light-9);
-  border: 1px solid var(--el-color-warning-light-5);
+  /* warning 文字在 light-9 上只有 2.0:1，改用 amber-700 */
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
 }
 
 .article-card-title {
@@ -366,6 +368,18 @@ const stripHtmlTags = (html?: string) => (html ? html.replace(/<[^>]*>/g, '') : 
     font-size: var(--mo-fs-sm);
     -webkit-line-clamp: 2;
   }
+}
+
+html.dark .card-flag.flag-top {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+  border-color: var(--el-color-danger-light-5);
+}
+
+html.dark .card-flag.flag-rec {
+  color: var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
+  border-color: var(--el-color-warning-light-5);
 }
 
 html.dark .article-card-badge {

@@ -1,14 +1,30 @@
 <template>
-  <component :is="tag" class="mo-content-card" :class="{ 'mo-content-card--clickable': clickable }">
+  <component
+    :is="tag"
+    class="mo-content-card"
+    :class="{ 'mo-content-card--clickable': clickable }"
+    :role="clickable ? 'link' : undefined"
+    :tabindex="clickable ? 0 : undefined"
+    @keydown.enter="activate"
+    @keydown.space="activate"
+  >
     <slot></slot>
   </component>
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ tag?: string; clickable?: boolean }>(), {
+const props = withDefaults(defineProps<{ tag?: string; clickable?: boolean }>(), {
   tag: 'div',
   clickable: false
 })
+
+// 可点击卡片必须能用键盘聚焦并激活；只处理卡片自身获得焦点的情况，
+// 卡片内部还有链接/按钮时，它们的 Enter/Space 不能冒泡成整卡跳转。
+function activate(event: KeyboardEvent) {
+  if (!props.clickable || event.target !== event.currentTarget) return
+  event.preventDefault()
+  ;(event.currentTarget as HTMLElement).click()
+}
 </script>
 
 <style scoped>

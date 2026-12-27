@@ -25,11 +25,15 @@
               @show="handleNotifShow"
             >
               <template #reference>
-                <div class="notif-trigger">
+                <button
+                  type="button"
+                  class="notif-trigger"
+                  :aria-label="unreadCount > 0 ? `站内通知，${unreadCount} 条未读` : '站内通知'"
+                >
                   <el-badge :value="unreadCount" :hidden="unreadCount <= 0" :max="99">
                     <el-icon :size="19"><Bell /></el-icon>
                   </el-badge>
-                </div>
+                </button>
               </template>
               <div class="notif-panel">
                 <div class="notif-panel-head">
@@ -52,7 +56,11 @@
                     :key="n.id"
                     class="notif-item"
                     :class="{ 'is-unread': n.isRead !== 1 }"
+                    role="button"
+                    tabindex="0"
                     @click="handleNotifClick(n)"
+                    @keydown.enter.prevent="handleNotifClick(n)"
+                    @keydown.space.prevent="handleNotifClick(n)"
                   >
                     <div class="notif-item-title">
                       <span v-if="n.isRead !== 1" class="notif-dot"></span>
@@ -817,10 +825,20 @@ function fetchPublishedPages() {
   align-items: center;
   padding: var(--mo-sp-2);
   margin-right: var(--mo-sp-1);
+  border: 0;
   border-radius: var(--mo-r-md);
+  background: transparent;
+  font: inherit;
   cursor: pointer;
   color: var(--mo-p600);
   transition: background 0.2s;
+}
+.notif-trigger:focus-visible,
+.hamburger-btn:focus-visible,
+.theme-btn:focus-visible,
+.notif-item:focus-visible {
+  outline: 2px solid var(--mo-p600);
+  outline-offset: 2px;
 }
 .notif-trigger:hover {
   background: var(--mo-p50);
@@ -942,7 +960,7 @@ function fetchPublishedPages() {
     gap: 2px;
     padding: var(--mo-sp-2) var(--mo-sp-4) var(--mo-sp-3);
     background: var(--mo-n50);
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-top: 1px solid var(--mo-n700);
   }
   .mobile-nav-link {
     padding: var(--mo-sp-2) var(--mo-sp-2);
@@ -963,5 +981,18 @@ function fetchPublishedPages() {
   .footer-links {
     gap: var(--mo-sp-7);
   }
+}
+
+/* 深色下 n800 被重映射为背景色：通知标题/移动菜单文字必须用主文字色 */
+html.dark .notif-panel-title,
+html.dark .notif-item-title,
+html.dark .mobile-nav-link {
+  color: var(--mo-n100);
+}
+
+html.dark .notif-trigger,
+html.dark .notif-more,
+html.dark .mobile-nav-link:hover {
+  color: var(--mo-p300);
 }
 </style>
