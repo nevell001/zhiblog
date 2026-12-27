@@ -886,17 +886,27 @@ public class BlogArticleServiceImpl implements IBlogArticleService
             return 0;
         }
         
+        // 批量取 id/title（不查 longtext 正文）→ 校验 → 一条 SQL 批量更新，避免 2N 次查询
+        List<BlogArticle> titleRows = blogArticleMapper.selectArticleTitlesByIds(ids);
+        if (titleRows != null && !titleRows.isEmpty()) {
+            if (status == 1) {
+                for (BlogArticle row : titleRows) {
+                    if (row.getTitle() == null || row.getTitle().trim().isEmpty()) {
+                        throw new IllegalArgumentException("文章标题不能为空");
+                    }
+                }
+            }
+            return blogArticleMapper.updateArticleStatusByIds(ids, status.longValue());
+        }
+
+        // 兼容旧 mock / 查不到 id：维持逐条逻辑
         int result = 0;
         for (Long id : ids) {
-            // 先查询文章，验证标题是否为空
             BlogArticle existingArticle = blogArticleMapper.selectBlogArticleById(id);
             if (existingArticle != null) {
-                // 当状态为发布时，校验标题是否为空
                 if (status == 1 && (existingArticle.getTitle() == null || existingArticle.getTitle().trim().isEmpty())) {
                     throw new IllegalArgumentException("文章标题不能为空");
                 }
-                
-                // 创建更新对象，仅设置必要字段
                 BlogArticle article = new BlogArticle();
                 article.setId(id);
                 article.setStatus(status.longValue());

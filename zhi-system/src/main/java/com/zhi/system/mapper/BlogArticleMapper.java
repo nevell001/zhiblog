@@ -159,6 +159,12 @@ public interface BlogArticleMapper
      * @param year 年份
      * @return 年-月-日与文章数
      */
+    /** 批量取 id/title（专供状态变更时的标题校验，不拉 longtext 正文） */
+    List<BlogArticle> selectArticleTitlesByIds(@Param("ids") List<Long> ids);
+
+    /** 批量改状态：一条 SQL 更新全部 id，避免 2N 次查询 */
+    int updateArticleStatusByIds(@Param("ids") List<Long> ids, @Param("status") Long status);
+
     List<Map<String, Object>> getArticleCalendar(@Param("year") Integer year,
                                                  @Param("startTime") Date startTime,
                                                  @Param("endTime") Date endTime);

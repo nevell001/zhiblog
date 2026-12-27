@@ -38,6 +38,8 @@ interface BlogSettingsState {
 interface BlogSettingsStoreState {
   blogSettings: BlogSettingsState
   lastUpdate: number
+  /** 头像 lastUpdate：仅 avatar 变化时更新，避免每次设置刷新都重新下载头像 */
+  avatarStamp: number
 }
 
 export const useBlogSettingsStore = defineStore('blogSettings', {
@@ -78,7 +80,8 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
       author_location: '',
       personal_website: ''
     },
-    lastUpdate: 0
+    lastUpdate: 0,
+    avatarStamp: 0
   }),
 
   getters: {
@@ -90,7 +93,7 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
       }
 
       try {
-        const timestamp = state.lastUpdate || Date.now()
+        const timestamp = state.avatarStamp || state.lastUpdate || Date.now()
         let finalUrl = processAvatarUrl(avatar)
 
         const separator = finalUrl.includes('?') ? '&' : '?'
@@ -116,14 +119,20 @@ export const useBlogSettingsStore = defineStore('blogSettings', {
 
   actions: {
     updateBlogSettings(newSettings: Partial<BlogSettingsState>): void {
+      const avatarChanged =
+        newSettings.blog_avatar !== undefined &&
+        newSettings.blog_avatar !== this.blogSettings.blog_avatar
       this.blogSettings = { ...this.blogSettings, ...newSettings }
       this.lastUpdate = Date.now()
+      if (avatarChanged) this.avatarStamp = Date.now()
       this.applyThemeColor(newSettings.theme_color)
     },
 
     setBlogSettings(settings: BlogSettingsState): void {
+      const avatarChanged = settings.blog_avatar !== this.blogSettings.blog_avatar
       this.blogSettings = settings
       this.lastUpdate = Date.now()
+      if (avatarChanged) this.avatarStamp = Date.now()
       this.applyThemeColor(settings.theme_color)
     },
 

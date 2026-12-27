@@ -37,7 +37,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         union all
         select 'page' as ref_type, count(*) as ref_count
           from blog_page
-         where del_flag = 0
+         where del_flag = '0'
            and content like <include refid="escapedUrlLike"/> escape '!'
         union all
         select 'setting' as ref_type, count(*) as ref_count
@@ -46,7 +46,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         union all
         select 'friendLink' as ref_type, count(*) as ref_count
           from blog_friend_link
-         where del_flag = 0
+         where del_flag = '0'
            and logo like <include refid="escapedUrlLike"/> escape '!'
         union all
         select 'userAvatar' as ref_type, count(*) as ref_count

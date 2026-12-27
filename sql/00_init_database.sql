@@ -2236,6 +2236,10 @@ CREATE TABLE IF NOT EXISTS blog_notification (
     KEY idx_create_time (create_time)
 ) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='站内信通知表';
 
+-- 通知按文章查询（删除文章时清理通知）与邮箱验证码按 IP 限流所需的索引
+CALL sp_create_index_if_not_exists('blog_notification', 'idx_notification_article', 'CREATE INDEX idx_notification_article ON blog_notification(article_id)');
+CALL sp_create_index_if_not_exists('blog_email_code', 'idx_email_code_ip_time', 'CREATE INDEX idx_email_code_ip_time ON blog_email_code(ip_address, create_time)');
+
 -- 「关于」内置页面（slug=about）：页面管理列表中直接管理，前台 /blog/about 仅渲染此页（无其他兜底来源）；
 -- 幂等：INSERT IGNORE 依赖 slug 唯一键，重跑不覆盖站长在页面管理里的修改；被逻辑删除的行也会阻止重新插入（删除即删除）
 INSERT IGNORE INTO `blog_page` (`title`, `slug`, `summary`, `content`, `status`, `show_in_nav`, `sort`, `create_by`, `create_time`, `update_time`)

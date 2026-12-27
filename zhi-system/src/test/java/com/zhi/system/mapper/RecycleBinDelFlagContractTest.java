@@ -81,7 +81,7 @@ class RecycleBinDelFlagContractTest
                 continue;
             }
             boolean hasWhen = body.contains("<when test=\"delFlag != null");
-            boolean safeDefault = Pattern.compile("<otherwise>\\s*(and\\s+)?(ba\\.)?del_flag\\s*=\\s*0\\s*</otherwise>")
+            boolean safeDefault = Pattern.compile("<otherwise>\\s*(and\\s+)?(ba\\.)?del_flag\\s*=\\s*'?0'?\\s*</otherwise>")
                     .matcher(body).find();
             if (!hasWhen || !safeDefault)
             {
